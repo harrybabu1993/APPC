@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.6.33815.320
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "APPCAPI", "APPCAPI.csproj", "{0B09C7E4-9E9C-4DFF-A194-6EA0DDB3AAFF}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "appcAPI", "appcAPI\appcAPI.csproj", "{F760DB40-5F33-498E-8238-92FE13A67BDB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -11,15 +11,15 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{0B09C7E4-9E9C-4DFF-A194-6EA0DDB3AAFF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0B09C7E4-9E9C-4DFF-A194-6EA0DDB3AAFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0B09C7E4-9E9C-4DFF-A194-6EA0DDB3AAFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0B09C7E4-9E9C-4DFF-A194-6EA0DDB3AAFF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F760DB40-5F33-498E-8238-92FE13A67BDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F760DB40-5F33-498E-8238-92FE13A67BDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F760DB40-5F33-498E-8238-92FE13A67BDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F760DB40-5F33-498E-8238-92FE13A67BDB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {DFC98C41-90EE-4541-B598-FDDEC8D03A82}
+		SolutionGuid = {A01A9DF7-5BBC-43B2-A83D-1229FB0F0DFB}
 	EndGlobalSection
 EndGlobal

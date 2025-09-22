@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "jSbRWmF+J8/uUIScvDlnCMGodjg9EQAZNPvbAvGDFryD7W9AqFU08q13xAHOmrnsdpsor52BGTgWcF2cMTXPbQ==",
+  "dgSpecHash": "RyNSXAurGq2671KkEJxCxeabkvXMginblbD0cZ3886ukIM794g5SuMhuj73mm0CSlt4IxmL/pQ8Vqdp8Y6Mv/w==",
   "success": true,
-  "projectFilePath": "C:\\Users\\x0133881\\source\\repos\\appc\\APPCAPI\\APPCAPI.csproj",
+  "projectFilePath": "C:\\Users\\x0133881\\source\\repos\\appc\\appcAPI\\appcAPI\\appcAPI.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\x0133881\\.nuget\\packages\\microsoft.extensions.apidescription.server\\3.0.0\\microsoft.extensions.apidescription.server.3.0.0.nupkg.sha512",
     "C:\\Users\\x0133881\\.nuget\\packages\\microsoft.openapi\\1.2.3\\microsoft.openapi.1.2.3.nupkg.sha512",

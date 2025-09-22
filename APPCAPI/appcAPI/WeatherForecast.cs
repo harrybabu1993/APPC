@@ -1,4 +1,4 @@
-namespace APPCAPI
+namespace appcAPI
 {
     public class WeatherForecast
     {

@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\x0133881\\source\\repos\\appc\\APPCAPI\\APPCAPI.csproj": {}
+    "C:\\Users\\x0133881\\source\\repos\\appc\\appcAPI\\appcAPI\\appcAPI.csproj": {}
   },
   "projects": {
-    "C:\\Users\\x0133881\\source\\repos\\appc\\APPCAPI\\APPCAPI.csproj": {
+    "C:\\Users\\x0133881\\source\\repos\\appc\\appcAPI\\appcAPI\\appcAPI.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\x0133881\\source\\repos\\appc\\APPCAPI\\APPCAPI.csproj",
-        "projectName": "APPCAPI",
-        "projectPath": "C:\\Users\\x0133881\\source\\repos\\appc\\APPCAPI\\APPCAPI.csproj",
+        "projectUniqueName": "C:\\Users\\x0133881\\source\\repos\\appc\\appcAPI\\appcAPI\\appcAPI.csproj",
+        "projectName": "appcAPI",
+        "projectPath": "C:\\Users\\x0133881\\source\\repos\\appc\\appcAPI\\appcAPI\\appcAPI.csproj",
         "packagesPath": "C:\\Users\\x0133881\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\x0133881\\source\\repos\\appc\\APPCAPI\\obj\\",
+        "outputPath": "C:\\Users\\x0133881\\source\\repos\\appc\\appcAPI\\appcAPI\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
