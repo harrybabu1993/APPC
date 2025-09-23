@@ -1,0 +1,80 @@
+.ag-theme-quartz {
+    --ag-font-size: 9px !important;
+    --ag-row-height: 30px !important;
+    --ag-header-height: 50px !important;
+}
+
+
+/* 🌙 Dark grid background */
+.dark-grid-theme {
+  background-color: #1c1f26 !important;
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-family: "Segoe UI", sans-serif;
+  font-size: 13px;
+  overflow-x: auto;
+  overflow-y: auto;
+}
+
+/* 🔹 Header */
+.dark-grid-theme .ag-header {
+  background: #173a70;
+  color: #ffffff !important;
+  font-weight: 600;
+  font-size: 13px;
+  border-bottom: 2px solid #1565c0;
+}
+.dark-grid-theme .ag-header-cell-label {
+  justify-content: left;
+  text-align: left;
+  white-space: normal !important;
+}
+
+/* 🔹 Rows */
+.dark-grid-theme .ag-row {
+  transition: background 0.2s ease;
+  font-size: 14px;
+}
+.dark-grid-theme .ag-row-odd {
+  background: #242a36;
+}
+.dark-grid-theme .ag-row-even {
+  background: #1c1f26;
+}
+.dark-grid-theme .ag-row-hover {
+  background: #2a3344 !important;
+  cursor: pointer;
+}
+
+/* 🔹 Cells */
+.dark-grid-theme .ag-cell {
+  padding: 8px;
+  color: #e2e8f0;
+}
+
+/* 🔹 Pagination */
+.dark-grid-theme .ag-paging-panel {
+  background: #11151c;
+  border-top: 1px solid #333;
+  color: #ddd;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* 🔹 Buttons inside grid (example for "Open" status column) */
+.dark-grid-theme .status-btn {
+  padding: 4px 10px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.dark-grid-theme .status-btn:hover {
+  background: #0d47a1;
+}
+.custom-header{
+    color: white;
+}
