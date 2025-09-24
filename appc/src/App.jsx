@@ -99,7 +99,7 @@ function App() {
       </AppBar>
 
       {/* Tabs */}
-      <Paper square>
+      <Paper square backgroungColor="#e0f4fbff">
         <Tabs
           value={activeTab}
           onChange={handleChange}
@@ -115,7 +115,7 @@ function App() {
       </Paper>
 
       {/* Content */}
-      <Box sx={{ flex: 1, overflow: "auto", p: 1, bgcolor: "#f9f9f9" }}>
+      <Box sx={{ flex: 1, overflow: "auto", p: 1, bgcolor: "#e0f4fbff" }}>
         {activeTab === 3 ? (
           <AppList />
         ) : (

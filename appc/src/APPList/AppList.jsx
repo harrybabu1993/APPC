@@ -4,8 +4,12 @@ import { ModuleRegistry } from "ag-grid-community";
 import { AllCommunityModule } from "ag-grid-community";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import { gridTheme } from "../Styles/GridTheme";
+import CloseIcon from "@mui/icons-material/Close";
 import {
   Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
   FormControl,
   InputLabel,
   MenuItem,
@@ -21,6 +25,7 @@ import {
   FileUploadTwoTone,
   SearchRounded,
 } from "@mui/icons-material";
+import VendorForm from "../Pages/VendorForm";
 
 // Register all community features
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -28,6 +33,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 export default function AppList() {
   const [loading, setLoading] = useState(false);
   const [rowData, setRowData] = useState(staticData);
+  const [openForm, setOpenForm] = useState(false);
   const wrapIfLong = (params) => {
     if (params.value && params.value.length > 8) {
       return { whiteSpace: "normal", lineHeight: "1.5" };
@@ -235,6 +241,14 @@ export default function AppList() {
     },
   ];
 
+  const handleAddClick = () => {
+    setOpenForm(true);
+  };
+
+  const handleCloseForm = () => {
+    setOpenForm(false);
+  };
+
   return (
     <Stack direction="column" gap={1}>
       {/* Toolbar */}
@@ -249,7 +263,7 @@ export default function AppList() {
           <Stack direction="row" sx={{ borderRight: "1px solid" }}>
             <Button
               color="primary"
-              // onClick={onClick}
+              onClick={handleAddClick}
               size="small"
               sx={{
                 flexDirection: "column",
@@ -420,6 +434,32 @@ export default function AppList() {
           }}
         />
       </Stack>
+
+      <Dialog open={openForm} maxWidth="lg" fullWidth>
+        <DialogTitle>
+          {/* Header */}
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            sx={{
+              bgcolor: "#196e93ff",
+              color: "white",
+              px: 2,
+              py: 1,
+              
+            }}
+          >
+            <Typography variant="h6">Add Vendor</Typography>
+            <Button onClick={handleCloseForm} sx={{ color: "white" }}>
+              <CloseIcon />
+            </Button>
+          </Stack>
+        </DialogTitle>
+        <DialogContent>
+          <VendorForm onClose={handleCloseForm} />
+        </DialogContent>
+      </Dialog>
     </Stack>
   );
 }
