@@ -1,0 +1,205 @@
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Stack,
+  Avatar,
+  Box,
+  Tabs,
+  Tab,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import { memo } from "react";
+import PersonIcon from "@mui/icons-material/Person";
+import UserProfile from "../UserProfile";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import SpeedOutlinedIcon from "@mui/icons-material/SpeedOutlined";
+import FlashOnOutlinedIcon from "@mui/icons-material/FlashOnOutlined";
+import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
+import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
+
+const tabNames = [
+  "APP Contracting",
+  "PACE Contracting",
+  "DASH Contracting",
+  "APP Supplier List",
+];
+
+// Tab rendering is controlled by parent (App.jsx)
+
+const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
+  const theme = useTheme();
+
+  return (
+    <>
+      <AppBar
+        position="static"
+        sx={{
+          background: theme.palette.custom.headerGradient,
+          overflow: "visible",
+        }}
+      >
+        <Toolbar sx={{ paddingX: "10px !important", overflow: "visible" }}>
+          <Stack direction="column" width={"100%"}>
+            {/* Header Row 1 */}
+            <Stack
+              direction="row"
+              sx={{
+                justifyContent: "space-between",
+                alignItems: "center",
+                width: "100%",
+                height: "44px",
+              }}
+            >
+              {/* Left Section - Logo, Separator, Title */}
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 2,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {/* Logo */}
+                <img
+                  src={AppliedIcon}
+                  alt="AMAT Logo"
+                  style={{
+                    height: 30,
+                  }}
+                />
+
+                {/* Vertical Separator */}
+                <Box
+                  sx={{
+                    width: "1.5px",
+                    height: "20px",
+                    backgroundColor: "white",
+                    opacity: "0.2",
+                  }}
+                />
+
+                {/* Title */}
+                <Typography
+                  sx={{
+                    fontSize: "16px",
+                    fontWeight: "bold",
+                    fontFamily: "Inter, sans-serif",
+                  }}
+                >
+                  Advance Purchasing Program
+                </Typography>
+              </Box>
+
+              {/* Right - User Info */}
+              <UserProfile name="Gaurav Rawat" role="Admin" />
+            </Stack>
+
+            {/* Header Row 2 */}
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                width: "100%",
+                marginTop: "-20px",
+                overflow: "visible",
+              }}
+            >
+              <Tabs
+                value={selectedTab}
+                onChange={(_, v) => onTabChange?.(v)}
+                TabIndicatorProps={{ style: { display: "none" } }}
+                sx={{
+                  minHeight: 40,
+                  overflow: "visible",
+                  "& .MuiTabs-scroller": {
+                    overflow: "visible !important",
+                  },
+                  "& .MuiTab-root": {
+                    color: theme.palette.custom.paleBlue,
+                    textTransform: "none",
+                    fontSize: "12px",
+                    minHeight: 40,
+                    minWidth: 0,
+                    borderRadius: "10px 10px 0 0",
+                    fontWeight: 700,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.5,
+                    background: "none",
+                    position: "relative",
+                  },
+                  "& .MuiTab-root:not(:first-of-type)::before": {
+                    content: '""',
+                    position: "absolute",
+                    left: 0,
+                    top: "25%",
+                    height: "50%",
+                    width: "1px",
+                    background: theme.palette.custom.paleBlue,
+                    opacity: 0.1,
+                  },
+                  // Hide the vertical line on the selected tab 
+                  "& .Mui-selected::before": {
+                    display: "none",
+                  },
+                  "& .Mui-selected + .MuiTab-root::before": {
+                    display: "none",
+                  },
+                  "& .Mui-selected": {
+                    color: theme.palette.primary.main,
+                    background: theme.palette.custom.paleBlue,
+                    boxShadow:
+                      "0 -6px 24px 0 rgb(0 0 0 / 6%), 1px -5px 7px 0px rgb(0 0 0 / 19%)",
+                    borderTopLeftRadius: 10,
+                    borderTopRightRadius: 10,
+                    zIndex: 1,
+                    "& svg": {
+                      color: theme.palette.primary.main,
+                    },
+                  },
+                }}
+              >
+                {tabNames.map((tabName, index) => {
+                  let icon = null;
+                  if (index === selectedTab && index === 0)
+                    icon = (
+                      <AssignmentOutlinedIcon
+                        sx={{ mr: 0.5 }}
+                        fontSize="small"
+                      />
+                    );
+                  else if (index === selectedTab && index === 1)
+                    icon = (
+                      <SpeedOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
+                    );
+                  else if (index === selectedTab && index === 2)
+                    icon = (
+                      <FlashOnOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
+                    );
+                  else if (index === selectedTab && index === 3)
+                    icon = (
+                      <ListAltOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
+                    );
+                  return (
+                    <Tab
+                      key={index}
+                      disableRipple
+                      icon={icon}
+                      iconPosition="start"
+                      label={tabName}
+                    />
+                  );
+                })}
+              </Tabs>
+            </Box>
+          </Stack>
+        </Toolbar>
+      </AppBar>
+      {/* Tab Content is rendered by parent */}
+    </>
+  );
+});
+
+export default TopNavHeader;

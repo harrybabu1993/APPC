@@ -1,0 +1,330 @@
+@font-face {
+  /* icons */
+  font-family: "ag-grid-icons";
+  src: url("https://unpkg.com/ag-grid-community@30.0.6/styles/fonts/ag-grid-icons/ag-grid-icons.woff")
+    format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.ag-theme-mygrid .ag-icon {
+  font-family: "ag-grid-icons" !important;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+}
+
+/* fallback */
+.ag-theme-mygrid .ag-icon {
+  font-family: "ag-grid-icons", "Segoe UI Symbol", "Arial Unicode MS",
+    sans-serif !important;
+}
+
+.ag-theme-mygrid .ag-icon.ag-icon-sort-ascending,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-ascending,
+.ag-theme-mygrid .ag-icon.ag-icon-asc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-asc,
+.ag-theme-mygrid .ag-icon.ag-icon-sort-asc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-asc {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='18 15 12 9 6 15'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-size: 12px 12px;
+  text-indent: -9999px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.ag-theme-mygrid .ag-icon.ag-icon-sort-ascending,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-ascending,
+.ag-theme-mygrid .ag-icon.ag-icon-asc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-asc,
+.ag-theme-mygrid .ag-icon.ag-icon-sort-asc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-asc {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='18 15 12 9 6 15'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-size: 12px 12px;
+  text-indent: -9999px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* desc */
+.ag-theme-mygrid .ag-icon.ag-icon-sort-descending,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-descending,
+.ag-theme-mygrid .ag-icon.ag-icon-desc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-desc,
+.ag-theme-mygrid .ag-icon.ag-icon-sort-desc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-desc {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-size: 12px 12px;
+  text-indent: -9999px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* filter */
+.ag-theme-mygrid .ag-icon.ag-icon-filter,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-filter {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='22 3 2 3 10 12 10 19 14 21 14 12 22 3'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-size: 12px 12px;
+  text-indent: -9999px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* theme */
+.ag-theme-mygrid {
+  --ag-font-size: 12px;
+  --ag-row-height: 30px;
+  --ag-header-height: 30px;
+  --ag-header-background-color: #f4f3f4;
+  --ag-header-foreground-color: #000;
+  --ag-odd-row-background-color: #ffffff;
+  --ag-even-row-background-color: #f7fafe;
+  --ag-font-family: "Open Sans", sans-serif;
+  overflow: hidden;
+  font-family: var(--ag-font-family);
+}
+
+.ag-theme-quartz {
+  --ag-row-height: 30px;
+  --ag-header-height: 30px;
+}
+
+/* header */
+
+.ag-theme-mygrid .ag-header-cell,
+.ag-theme-quartz .ag-header-cell {
+  background-color: #347da2 !important;
+  color: #fff !important;
+}
+
+.ag-theme-mygrid .ag-header,
+.ag-theme-quartz .ag-header {
+  border-bottom: none !important;
+}
+
+/* header */
+.ag-theme-mygrid .ag-header-cell-label {
+  padding: 0 8px !important;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.ag-theme-mygrid .ag-header-icon {
+  margin-left: 4px;
+}
+
+/* Floating filter (2nd row of header) */
+
+.ag-theme-mygrid .ag-floating-filter,
+.ag-theme-quartz .ag-floating-filter {
+  background-color: #b8e5f4 !important;
+  min-height: 30px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  border-bottom: none !important;
+}
+
+.ag-theme-quartz .ag-floating-filter-body,
+.ag-theme-mygrid .ag-floating-filter-body {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  box-sizing: border-box;
+  align-items: center;
+}
+
+/* Add padding on each floating filter header cell itself */
+.ag-theme-quartz .ag-header-cell.ag-floating-filter,
+.ag-theme-mygrid .ag-header-cell.ag-floating-filter {
+  padding: 2px 4px; 
+  box-sizing: border-box;
+}
+
+.ag-theme-mygrid .ag-floating-filter-input,
+.ag-theme-quartz .ag-floating-filter-input {
+  width: 100% !important;
+  background: transparent;
+}
+
+.ag-theme-mygrid .ag-floating-filter-input {
+  height: 22px;
+  font-size: 12px;
+  padding: 2px 6px;
+}
+
+/* Hide floating filter button */
+.ag-theme-quartz .ag-floating-filter-button,
+.ag-theme-mygrid .ag-floating-filter-button {
+  display: none !important;
+}
+
+/* Floating filter input appearance */
+.ag-theme-quartz .ag-floating-filter,
+.ag-theme-mygrid .ag-floating-filter {
+  --ag-input-background-color: #ffffff; 
+  --ag-input-text-color: #333333;
+  --ag-input-border-radius: 3px; 
+  --ag-input-border: 1px solid #a8b1b5; 
+  --ag-input-height: 22px; 
+  --ag-input-focus-background-color: #ffffff; 
+  --ag-input-focus-border-color: #0f4880; 
+  --ag-focus-shadow: none; 
+}
+
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input {
+  max-height: 22px !important;
+  padding: 2px 8px;
+  box-sizing: border-box;
+  border: 1px solid #a8b1b5 !important;
+  border-radius: 3px;
+}
+
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input:focus,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input:focus {
+  border: 1px solid #0f4880 !important;
+}
+
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input:focus,
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input:focus-visible,
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input:focus-within,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input:focus,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input:focus-visible,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input:focus-within {
+  background-color: #ffffff !important;
+  color: #333333 !important;
+  border-color: #0f4880 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Data rows */
+.ag-theme-mygrid .ag-row {
+  font-size: 12px;
+  line-height: 30px;
+}
+
+.ag-theme-quartz .ag-row {
+  line-height: 30px;
+}
+
+.ag-theme-mygrid .ag-row:nth-of-type(even) {
+  background-color: var(--ag-even-row-background-color);
+}
+
+.ag-theme-mygrid .ag-row:nth-of-type(odd) {
+  background-color: var(--ag-odd-row-background-color);
+}
+
+/* Cell padding */
+.ag-theme-mygrid .ag-cell {
+  padding: 8px;
+}
+
+/* Lighter row borders - only horizontal lines */
+.ag-theme-quartz .ag-row,
+.ag-theme-mygrid .ag-row {
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+/* Remove vertical borders between cells */
+.ag-theme-quartz .ag-cell,
+.ag-theme-mygrid .ag-cell {
+  border-right: none !important;
+}
+
+/* Pagination panel */
+.ag-theme-mygrid .ag-paging-panel {
+  background-color: #f4fbff !important;
+}
+
+.ag-theme-quartz .ag-paging-panel {
+  background-color: #f4fbff !important;
+}
+
+.ag-theme-quartz .ag-paging-panel,
+.ag-theme-mygrid .ag-paging-panel {
+  height: 40px;
+  min-height: 40px;
+  line-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+/* Hover edit icon in actions column */
+.ag-theme-quartz .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn,
+.ag-theme-mygrid .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-in-out;
+}
+
+.ag-theme-quartz .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
+.ag-theme-mygrid .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
+.ag-theme-quartz .ag-row:hover .ag-cell[data-col-id="actions"] .action-edit-btn,
+.ag-theme-mygrid
+  .ag-row:hover
+  .ag-cell[data-col-id="actions"]
+  .action-edit-btn {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ag-theme-mygrid .ag-root-wrapper {
+  border: none;
+}
+
+.ag-theme-mygrid.ag-layout-normal {
+  height: 100%;
+}
+
+.ag-theme-quartz .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn,
+.ag-theme-mygrid .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn {
+  opacity: 0;
+  transition: opacity 120ms ease-in-out;
+  padding: 0; 
+}
+
+.ag-theme-quartz .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
+.ag-theme-mygrid
+  .ag-row-hover
+  .ag-cell[data-col-id="actions"]
+  .action-edit-btn {
+  opacity: 1;
+}
+
+.ag-theme-quartz .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn,
+.ag-theme-mygrid .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn {
+  opacity: 0;
+  transition: opacity 120ms ease-in-out;
+}
+.ag-theme-quartz .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
+.ag-theme-mygrid
+  .ag-row-hover
+  .ag-cell[data-col-id="actions"]
+  .action-edit-btn {
+  opacity: 1;
+}
