@@ -9,7 +9,7 @@ import {
   Tab,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
 import PersonIcon from "@mui/icons-material/Person";
 import UserProfile from "../UserProfile";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
@@ -17,6 +17,9 @@ import SpeedOutlinedIcon from "@mui/icons-material/SpeedOutlined";
 import FlashOnOutlinedIcon from "@mui/icons-material/FlashOnOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
+import { PersonPinCircleOutlined } from "@mui/icons-material";
+import { getLoginUserDetails } from "../../../Services/service";
+import { useUser } from "../../../UserProvider/UserProvider";
 
 const tabNames = [
   "APP Contracting",
@@ -29,6 +32,12 @@ const tabNames = [
 
 const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
   const theme = useTheme();
+  // const [user, setUser] = useState(null);
+  const user = useUser();
+
+  useEffect(() => {
+    getLoginUserDetails();
+  }, []);
 
   return (
     <>
@@ -92,7 +101,11 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
               </Box>
 
               {/* Right - User Info */}
-              <UserProfile name="Gaurav Rawat" role="Admin" />
+              {user ? (
+                <UserProfile name={user.userName} role="Admin" />
+              ) : (
+                <Typography variant="body2">Loading...</Typography>
+              )}
             </Stack>
 
             {/* Header Row 2 */}
@@ -140,7 +153,7 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     background: theme.palette.custom.paleBlue,
                     opacity: 0.1,
                   },
-                  // Hide the vertical line on the selected tab 
+                  // Hide the vertical line on the selected tab
                   "& .Mui-selected::before": {
                     display: "none",
                   },

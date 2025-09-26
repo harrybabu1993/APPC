@@ -6,5 +6,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     open: "/",
+    // port: 3000,
+  },
+  define: {
+    "import.meta.env.API_URL": JSON.stringify(process.env.API_URL),
   },
 });

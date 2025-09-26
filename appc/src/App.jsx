@@ -1,9 +1,8 @@
 import "./App.css";
-
 import { Typography, Stack, Box, Paper } from "@mui/material";
 import Copyright from "./components/Shared/copyright/Copyright";
 import TopNavHeader from "./components/Shared/Header/TopNavHeader";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import AppContracting from "./Pages/FourApps/AppContracting/AppContracting";
 import PaceContracting from "./Pages/FourApps/PaceContracting/PaceContracting";
 import DashContracting from "./Pages/FourApps/DashContracting/DashContracting";

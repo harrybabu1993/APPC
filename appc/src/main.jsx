@@ -5,12 +5,19 @@ import { CssBaseline } from "@mui/material";
 import "./index.css";
 import App from "./App.jsx";
 import theme from "./Theme/index.js";
+import UserProvider from "./UserProvider/UserProvider.jsx";
+import { Provider } from "react-redux";
+import store from "./Store/store.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <App />
-    </ThemeProvider>
+    <Provider store={store}>
+      <UserProvider>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+          <App />
+        </ThemeProvider>
+      </UserProvider>
+    </Provider>
   </StrictMode>
 );
