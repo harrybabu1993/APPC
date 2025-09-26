@@ -5,9 +5,10 @@ import "ag-grid-community/styles/ag-theme-alpine.css";
 import "../../../Theme/ag-grid-custom-theme.css";
 import { Stack } from "@mui/material";
 import Toolbar from "./Comps/Toolbar";
-import AddDialog from "./Comps/AddDialog";
+import AddDialog from "./Comps/AddDialog/AddDialog";
 import Table from "./Comps/Table";
 import BulkAction from "./Comps/BulkAction";
+import FlipHeader from "./Comps/FlipHeader";
 import { useRef } from "react";
 import { columnDefs, staticData } from "./AppSupplierData";
 
@@ -50,24 +51,29 @@ export default function AppList() {
       overflow="hidden"
       boxShadow={3}
     >
-      {/* Toolbar or Bulk Actions Bar */}
-      {bulkMode ? (
-        <BulkAction
-          selectedCount={selectedCount}
-          onDelete={() => {
-            /* wire delete handler here */
-          }}
-          onDeactivate={() => {
-            /* wire deactivate handler here */
-          }}
-          onClose={handleExitBulkMode}
-        />
-      ) : (
-        <Toolbar
-          onAddClick={handleAddClick}
-          onEnterBulkMode={handleEnterBulkMode}
-        />
-      )}
+      {/* Flip between Toolbar and BulkAction with a quick vertical flip */}
+      <FlipHeader
+        flipped={bulkMode}
+        height={67}
+        front={
+          <Toolbar
+            onAddClick={handleAddClick}
+            onEnterBulkMode={handleEnterBulkMode}
+          />
+        }
+        back={
+          <BulkAction
+            selectedCount={selectedCount}
+            onDelete={() => {
+              /* Delete handler here */
+            }}
+            onDeactivate={() => {
+              /* Deactivate handler here */
+            }}
+            onClose={handleExitBulkMode}
+          />
+        }
+      />
 
       {/* ag-Grid Table */}
       <Table

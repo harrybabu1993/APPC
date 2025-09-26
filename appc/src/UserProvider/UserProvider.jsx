@@ -1,8 +1,6 @@
-import { createContext, useContext, useEffect } from "react";
+import React from "react";
+import UserContext from "./userContext";
 import { useSelector } from "react-redux";
-
-
-const UserContext = createContext();
 
 export default function UserProvider({ children }) {
   const userDetails = useSelector((state) => state.user);
@@ -20,6 +18,4 @@ export default function UserProvider({ children }) {
   );
 }
 
-export const useUser = () => {
-  return useContext(UserContext);
-};
+// useUser moved to separate file to satisfy react-refresh rule

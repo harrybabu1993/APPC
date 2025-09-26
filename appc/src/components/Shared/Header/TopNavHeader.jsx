@@ -9,7 +9,7 @@ import {
   Tab,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect } from "react";
 import PersonIcon from "@mui/icons-material/Person";
 import UserProfile from "../UserProfile";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
@@ -19,7 +19,7 @@ import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
 import { PersonPinCircleOutlined } from "@mui/icons-material";
 import { getLoginUserDetails } from "../../../Services/service";
-import { useUser } from "../../../UserProvider/UserProvider";
+import useUser from "../../../UserProvider/useUser";
 
 const tabNames = [
   "APP Contracting",

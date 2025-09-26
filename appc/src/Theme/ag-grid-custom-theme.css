@@ -1,3 +1,27 @@
+/* Add cell border for floating filter header cells */
+.ag-theme-mygrid .ag-header-row.ag-floating-filter .ag-header-cell,
+.ag-theme-quartz .ag-header-row.ag-floating-filter .ag-header-cell {
+  border-right: 1px solid #d0d0d0 !important;
+  border-bottom: 1px solid #d0d0d0 !important;
+}
+/* Hide ag-header-cell-resize ::after pseudo-element to remove default handle visual */
+.ag-theme-mygrid .ag-header-cell-resize::after,
+.ag-theme-quartz .ag-header-cell-resize::after {
+  display: none !important;
+  content: none !important;
+}
+/* Make header resize handle look like a normal border */
+.ag-theme-mygrid .ag-header-cell-resize,
+.ag-theme-quartz .ag-header-cell-resize {
+  background: none !important;
+  width: 1px !important;
+  border-right: 1px solid #d0d0d0;
+  cursor: col-resize !important;
+  opacity: 1 !important;
+  right: 0;
+  top: 0;
+  bottom: 0;
+}
 @font-face {
   /* icons */
   font-family: "ag-grid-icons";
@@ -23,23 +47,6 @@
     sans-serif !important;
 }
 
-.ag-theme-mygrid .ag-icon.ag-icon-sort-ascending,
-.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-ascending,
-.ag-theme-mygrid .ag-icon.ag-icon-asc,
-.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-asc,
-.ag-theme-mygrid .ag-icon.ag-icon-sort-asc,
-.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-asc {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='18 15 12 9 6 15'/></svg>");
-  background-repeat: no-repeat;
-  background-position: center;
-  width: 16px;
-  height: 16px;
-  display: inline-block;
-  background-size: 12px 12px;
-  text-indent: -9999px;
-  overflow: hidden;
-  vertical-align: middle;
-}
 .ag-theme-mygrid .ag-icon.ag-icon-sort-ascending,
 .ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-ascending,
 .ag-theme-mygrid .ag-icon.ag-icon-asc,
@@ -94,35 +101,16 @@
 
 /* theme */
 .ag-theme-mygrid {
+  /* Keep font family and misc container styles; sizing/colors come from GridTheme.jsx */
   --ag-font-size: 12px;
-  --ag-row-height: 30px;
-  --ag-header-height: 30px;
-  --ag-header-background-color: #f4f3f4;
-  --ag-header-foreground-color: #000;
-  --ag-odd-row-background-color: #ffffff;
-  --ag-even-row-background-color: #f7fafe;
   --ag-font-family: "Open Sans", sans-serif;
   overflow: hidden;
   font-family: var(--ag-font-family);
 }
 
-.ag-theme-quartz {
-  --ag-row-height: 30px;
-  --ag-header-height: 30px;
-}
-
 /* header */
 
-.ag-theme-mygrid .ag-header-cell,
-.ag-theme-quartz .ag-header-cell {
-  background-color: #347da2 !important;
-  color: #fff !important;
-}
-
-.ag-theme-mygrid .ag-header,
-.ag-theme-quartz .ag-header {
-  border-bottom: none !important;
-}
+/* Header background, height, and border are controlled via GridTheme.jsx */
 
 /* header */
 .ag-theme-mygrid .ag-header-cell-label {
@@ -137,30 +125,67 @@
   margin-left: 4px;
 }
 
+/* Remove header column separators and borders */
+.ag-theme-quartz .ag-header,
+.ag-theme-mygrid .ag-header {
+  border: none !important;
+}
+
+.ag-theme-quartz .ag-header-row,
+.ag-theme-mygrid .ag-header-row {
+  border: none !important;
+}
+
+.ag-theme-quartz .ag-header-cell,
+.ag-theme-mygrid .ag-header-cell {
+  border: none !important;
+}
+
+/* Some themes paint a divider pseudo-element */
+.ag-theme-quartz .ag-header-cell::after,
+.ag-theme-mygrid .ag-header-cell::after {
+  display: none !important;
+  content: none !important;
+}
+
 /* Floating filter (2nd row of header) */
 
+.ag-theme-mygrid .ag-header-row.ag-floating-filter,
+.ag-theme-quartz .ag-header-row.ag-floating-filter,
 .ag-theme-mygrid .ag-floating-filter,
 .ag-theme-quartz .ag-floating-filter {
-  background-color: #b8e5f4 !important;
+  background-color: #ededed !important;
+  height: 30px;
   min-height: 30px;
-  padding-top: 2px;
-  padding-bottom: 2px;
-  border-bottom: none !important;
+  padding: 0;
+  border: none !important;
+  box-sizing: border-box;
 }
 
 .ag-theme-quartz .ag-floating-filter-body,
 .ag-theme-mygrid .ag-floating-filter-body {
-  padding-top: 2px;
-  padding-bottom: 2px;
+  padding: 0;
   box-sizing: border-box;
+  display: flex;
   align-items: center;
+  height: 100%;
 }
 
 /* Add padding on each floating filter header cell itself */
 .ag-theme-quartz .ag-header-cell.ag-floating-filter,
 .ag-theme-mygrid .ag-header-cell.ag-floating-filter {
-  padding: 2px 4px; 
+  padding: 0 4px;
   box-sizing: border-box;
+  border-right: 1px solid #d0d0d0 !important;
+}
+
+/* Ensure pinned left/right floating filter cells inherit same background and height */
+.ag-theme-mygrid .ag-pinned-left-header .ag-header-row.ag-floating-filter,
+.ag-theme-mygrid .ag-pinned-right-header .ag-header-row.ag-floating-filter,
+.ag-theme-quartz .ag-pinned-left-header .ag-header-row.ag-floating-filter,
+.ag-theme-quartz .ag-pinned-right-header .ag-header-row.ag-floating-filter {
+  background-color: #ededed !important;
+  height: 30px;
 }
 
 .ag-theme-mygrid .ag-floating-filter-input,
@@ -184,14 +209,14 @@
 /* Floating filter input appearance */
 .ag-theme-quartz .ag-floating-filter,
 .ag-theme-mygrid .ag-floating-filter {
-  --ag-input-background-color: #ffffff; 
+  --ag-input-background-color: #ffffff;
   --ag-input-text-color: #333333;
-  --ag-input-border-radius: 3px; 
-  --ag-input-border: 1px solid #a8b1b5; 
-  --ag-input-height: 22px; 
-  --ag-input-focus-background-color: #ffffff; 
-  --ag-input-focus-border-color: #0f4880; 
-  --ag-focus-shadow: none; 
+  --ag-input-border-radius: 3px;
+  --ag-input-border: 1px solid #a8b1b5;
+  --ag-input-height: 22px;
+  --ag-input-focus-background-color: #ffffff;
+  --ag-input-focus-border-color: #0f4880;
+  --ag-focus-shadow: none;
 }
 
 .ag-theme-quartz .ag-floating-filter .ag-input-field-input,
@@ -224,20 +249,9 @@
 /* Data rows */
 .ag-theme-mygrid .ag-row {
   font-size: 12px;
-  line-height: 30px;
 }
 
-.ag-theme-quartz .ag-row {
-  line-height: 30px;
-}
-
-.ag-theme-mygrid .ag-row:nth-of-type(even) {
-  background-color: var(--ag-even-row-background-color);
-}
-
-.ag-theme-mygrid .ag-row:nth-of-type(odd) {
-  background-color: var(--ag-odd-row-background-color);
-}
+/* Odd/Even row backgrounds inherit from theme; no hard overrides here */
 
 /* Cell padding */
 .ag-theme-mygrid .ag-cell {
@@ -275,11 +289,13 @@
 }
 
 /* Hover edit icon in actions column */
+/* Hover edit icon in actions column */
 .ag-theme-quartz .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn,
 .ag-theme-mygrid .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn {
   opacity: 0;
   pointer-events: none;
   transition: opacity 120ms ease-in-out;
+  padding: 0;
 }
 
 .ag-theme-quartz .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
@@ -291,40 +307,4 @@
   .action-edit-btn {
   opacity: 1;
   pointer-events: auto;
-}
-
-.ag-theme-mygrid .ag-root-wrapper {
-  border: none;
-}
-
-.ag-theme-mygrid.ag-layout-normal {
-  height: 100%;
-}
-
-.ag-theme-quartz .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn,
-.ag-theme-mygrid .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn {
-  opacity: 0;
-  transition: opacity 120ms ease-in-out;
-  padding: 0; 
-}
-
-.ag-theme-quartz .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
-.ag-theme-mygrid
-  .ag-row-hover
-  .ag-cell[data-col-id="actions"]
-  .action-edit-btn {
-  opacity: 1;
-}
-
-.ag-theme-quartz .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn,
-.ag-theme-mygrid .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn {
-  opacity: 0;
-  transition: opacity 120ms ease-in-out;
-}
-.ag-theme-quartz .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
-.ag-theme-mygrid
-  .ag-row-hover
-  .ag-cell[data-col-id="actions"]
-  .action-edit-btn {
-  opacity: 1;
 }

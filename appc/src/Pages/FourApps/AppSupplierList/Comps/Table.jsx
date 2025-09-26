@@ -18,7 +18,7 @@ const ActionEditRenderer = (props) => {
 
   const onEdit = (e) => {
     e?.stopPropagation?.();
-    // ADD edit flow here
+    // Edit flow comes here
   };
 
   return (
@@ -42,13 +42,12 @@ const ActionEditRenderer = (props) => {
   );
 };
 
-// Custom header renderer to show a tri-state Select All checkbox in bulk mode
+// Custom header
 const HeaderSelectAllRenderer = (props) => {
   const bulkMode = props?.context?.bulkMode;
   if (!bulkMode) return null;
 
   const api = props.api;
-  // Count displayed rows (after filter/sort)
   let displayedCount = 0;
   api?.forEachNodeAfterFilterAndSort?.(() => {
     displayedCount += 1;
@@ -59,10 +58,10 @@ const HeaderSelectAllRenderer = (props) => {
 
   const onToggle = (e) => {
     const checked = !!e.target.checked;
-    // Select only displayed rows (respects current filter/sort)
     api?.forEachNodeAfterFilterAndSort?.((node) => {
-      node.setSelected(checked);
+      node.setSelected(checked, true, true);
     });
+    api?.refreshHeader();
   };
 
   return (
@@ -72,6 +71,9 @@ const HeaderSelectAllRenderer = (props) => {
         alignItems: "center",
         justifyContent: "center",
         width: "100%",
+        height: "100%",
+        p: 0,
+        m: 0,
       }}
     >
       <Checkbox
@@ -80,6 +82,17 @@ const HeaderSelectAllRenderer = (props) => {
         checked={allChecked}
         indeterminate={indeterminate}
         onChange={onToggle}
+        disableRipple
+        sx={{
+          p: 0,
+          m: 0,
+          lineHeight: 1,
+          borderRadius: "4px",
+          "& .MuiSvgIcon-root": { fontSize: 18 },
+          "& .MuiCheckbox-root, & .MuiSvgIcon-root": {
+            borderColor: "#0F4880",
+          },
+        }}
         inputProps={{ "aria-label": "Select all rows" }}
       />
     </Box>
@@ -100,7 +113,6 @@ const Table = forwardRef(function Table(
         return {
           ...col,
           checkboxSelection: !!bulkMode,
-          // Use a custom header so it's always visible and styled consistently
           headerCheckboxSelection: false,
           headerComponent: bulkMode ? HeaderSelectAllRenderer : undefined,
           suppressMenu: true,
@@ -114,16 +126,15 @@ const Table = forwardRef(function Table(
     });
   }, [bulkMode, columnDefs]);
 
-  // Ensure header re-renders when toggling bulk mode so the header checkbox appears/disappears
-  useEffect(() => {
-    gridApiRef.current?.refreshHeader();
-  }, [bulkMode]);
-
   useImperativeHandle(ref, () => ({
     selectAll: () => gridApiRef.current?.selectAll(),
     clearSelection: () => gridApiRef.current?.deselectAll(),
     getSelectedCount: () => gridApiRef.current?.getSelectedRows()?.length || 0,
   }));
+
+  useEffect(() => {
+    gridApiRef.current?.refreshHeader();
+  }, [bulkMode]);
 
   return (
     <Stack
@@ -165,15 +176,14 @@ const Table = forwardRef(function Table(
         }}
         onSelectionChanged={(params) => {
           onSelectionChanged?.(params.api.getSelectedRows().length);
-          // refresh header to update tri-state checkbox
           gridApiRef.current?.refreshHeader();
         }}
         defaultColDef={{
           flex: 1,
           resizable: true,
           sortable: true,
-          wrapText: true,
-          autoHeight: true,
+          wrapText: false,
+          autoHeight: false,
           wrapHeaderText: true,
           autoHeaderHeight: true,
           suppressColumnsToolPanel: true,

@@ -1,5 +1,5 @@
-import { Server } from "../../public/Environment/Server";
-import { Urls } from "../../public/Environment/Urls";
+import { Server } from "../Environment/Server";
+import { Urls } from "../Environment/Urls";
 import * as actions from "../Actions/actions";
 import store from "../Store/store";
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { useTheme } from "@mui/material/styles";
 
-// Renders two small capsule chips: PACE and DASH
+// Two small capsule chips: PACE and DASH
 export default function AgreementChipsRenderer(props) {
   const theme = useTheme();
   const raw = props?.data?.agreementSigned;
@@ -12,7 +12,6 @@ export default function AgreementChipsRenderer(props) {
     pace = (raw.pace || "No").toString();
     dash = (raw.dash || "No").toString();
   } else if (typeof raw === "string") {
-    // Legacy string: assume applies to both
     const val = raw.toLowerCase() === "yes" ? "Yes" : "No";
     pace = val;
     dash = val;
@@ -25,7 +24,6 @@ export default function AgreementChipsRenderer(props) {
       justifyContent: "center",
       width: "100%",
       height: "100%",
-      // gap is set dynamically below to 0 when both chips show so they butt together
       whiteSpace: "nowrap",
     },
     chip: (active, palette, variant = "single") => ({
@@ -50,11 +48,11 @@ export default function AgreementChipsRenderer(props) {
   };
 
   const pacePalette = {
-    bg: theme.palette.primary.main, // main colour for PACE bg
+    bg: theme.palette.primary.main,
     fg: theme.palette.common?.white || "#ffffff",
   };
   const dashPalette = {
-    bg: theme.palette.custom?.yellow || "#F9C642", // yellow from theme for DASH
+    bg: theme.palette.custom?.yellow || "#F9C642",
     fg: theme.palette.primary?.dark || "#2c435a",
   };
 

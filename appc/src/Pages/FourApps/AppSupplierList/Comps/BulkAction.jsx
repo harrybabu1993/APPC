@@ -13,9 +13,15 @@ export default function BulkAction({
       direction="row"
       alignItems="center"
       justifyContent="flex-start"
-      sx={{ backgroundColor: "#FFF200", px: 2, py: 1, maxHeight: "60px" }}
+      sx={{
+        backgroundColor: "#FFF200",
+        px: 2,
+        py: 1,
+        maxHeight: "60px",
+        height: "60px",
+      }}
     >
-      {/* Close button first */}
+      {/* Close button */}
       <IconButton
         aria-label="Close bulk actions"
         onClick={onClose}
