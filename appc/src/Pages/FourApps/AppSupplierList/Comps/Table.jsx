@@ -4,9 +4,10 @@ import React, {
   useMemo,
   useRef,
   useState,
+  useEffect,
 } from "react";
 import { AgGridReact } from "ag-grid-react";
-import { Box, Stack, Typography, IconButton } from "@mui/material";
+import { Box, Stack, Typography, IconButton, Checkbox } from "@mui/material";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { gridTheme } from "../../../../Styles/GridTheme";
 
@@ -41,6 +42,50 @@ const ActionEditRenderer = (props) => {
   );
 };
 
+// Custom header renderer to show a tri-state Select All checkbox in bulk mode
+const HeaderSelectAllRenderer = (props) => {
+  const bulkMode = props?.context?.bulkMode;
+  if (!bulkMode) return null;
+
+  const api = props.api;
+  // Count displayed rows (after filter/sort)
+  let displayedCount = 0;
+  api?.forEachNodeAfterFilterAndSort?.(() => {
+    displayedCount += 1;
+  });
+  const selectedCount = api?.getSelectedRows?.()?.length || 0;
+  const allChecked = displayedCount > 0 && selectedCount >= displayedCount;
+  const indeterminate = selectedCount > 0 && selectedCount < displayedCount;
+
+  const onToggle = (e) => {
+    const checked = !!e.target.checked;
+    // Select only displayed rows (respects current filter/sort)
+    api?.forEachNodeAfterFilterAndSort?.((node) => {
+      node.setSelected(checked);
+    });
+  };
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "100%",
+      }}
+    >
+      <Checkbox
+        size="small"
+        color="primary"
+        checked={allChecked}
+        indeterminate={indeterminate}
+        onChange={onToggle}
+        inputProps={{ "aria-label": "Select all rows" }}
+      />
+    </Box>
+  );
+};
+
 const Table = forwardRef(function Table(
   { rowData, columnDefs, loading, bulkMode = false, onSelectionChanged },
   ref
@@ -54,20 +99,25 @@ const Table = forwardRef(function Table(
       if (col.field === "actions") {
         return {
           ...col,
-          // When bulk mode: Row checkboxes in actions column
           checkboxSelection: !!bulkMode,
+          // Use a custom header so it's always visible and styled consistently
           headerCheckboxSelection: false,
+          headerComponent: bulkMode ? HeaderSelectAllRenderer : undefined,
           suppressMenu: true,
           sortable: false,
           resizable: false,
           filter: false,
-          // When NOT bulk mode: Hover edit icon via renderer
           cellRenderer: !bulkMode ? ActionEditRenderer : undefined,
         };
       }
       return col;
     });
   }, [bulkMode, columnDefs]);
+
+  // Ensure header re-renders when toggling bulk mode so the header checkbox appears/disappears
+  useEffect(() => {
+    gridApiRef.current?.refreshHeader();
+  }, [bulkMode]);
 
   useImperativeHandle(ref, () => ({
     selectAll: () => gridApiRef.current?.selectAll(),
@@ -92,7 +142,7 @@ const Table = forwardRef(function Table(
         paginationPageSizeSelector={[20, 30, 40, 50]}
         suppressCellFocus={true}
         enableCellTextSelection
-        context={{ bulkMode, hoveredRowId }} 
+        context={{ bulkMode, hoveredRowId }}
         onGridReady={(params) => {
           gridApiRef.current = params.api;
           gridColumnApiRef.current = params.columnApi;
@@ -115,6 +165,8 @@ const Table = forwardRef(function Table(
         }}
         onSelectionChanged={(params) => {
           onSelectionChanged?.(params.api.getSelectedRows().length);
+          // refresh header to update tri-state checkbox
+          gridApiRef.current?.refreshHeader();
         }}
         defaultColDef={{
           flex: 1,

@@ -22,16 +22,24 @@ export default function AgreementChipsRenderer(props) {
     container: {
       display: "flex",
       alignItems: "center",
-      gap: 6,
+      justifyContent: "center",
+      width: "100%",
+      height: "100%",
+      // gap is set dynamically below to 0 when both chips show so they butt together
       whiteSpace: "nowrap",
     },
-    chip: (active, palette) => ({
+    chip: (active, palette, variant = "single") => ({
       display: "inline-flex",
       alignItems: "center",
       height: 18,
       padding: "0 8px",
-      borderRadius: 10,
-      fontSize: 11,
+      borderRadius:
+        variant === "left"
+          ? "10px 0 0 10px"
+          : variant === "right"
+          ? "0 10px 10px 0"
+          : 10,
+      fontSize: 10.66,
       fontWeight: 700,
       letterSpacing: 0.2,
       lineHeight: 1,
@@ -51,11 +59,35 @@ export default function AgreementChipsRenderer(props) {
   };
 
   const isYes = (v) => v.toString().toLowerCase() === "yes";
+  const showPace = isYes(pace);
+  const showDash = isYes(dash);
+
+  const gap = showPace && showDash ? 0 : 6;
 
   return (
-    <div style={styles.container}>
-      <span style={styles.chip(isYes(pace), pacePalette)}>PACE</span>
-      <span style={styles.chip(isYes(dash), dashPalette)}>DASH</span>
+    <div style={{ ...styles.container, gap }}>
+      {showPace && (
+        <span
+          style={styles.chip(
+            true,
+            pacePalette,
+            showPace && showDash ? "left" : "single"
+          )}
+        >
+          PACE
+        </span>
+      )}
+      {showDash && (
+        <span
+          style={styles.chip(
+            true,
+            dashPalette,
+            showPace && showDash ? "right" : "single"
+          )}
+        >
+          DASH
+        </span>
+      )}
     </div>
   );
 }

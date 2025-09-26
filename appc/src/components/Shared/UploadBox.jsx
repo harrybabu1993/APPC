@@ -7,7 +7,6 @@ export default function UploadBox({
   children, // any custom content inside (file input / textfield)
   noteText, // bottom muted text
   onDrop, // drag-drop handler
-  accept, // accepted file types (for upload case)
 }) {
   const [isDragging, setDragging] = useState(false);
 

@@ -43,16 +43,17 @@ export default function AppList() {
   };
 
   return (
-    <Stack direction="column" height={"100%"}>
+    <Stack
+      direction="column"
+      height={"100%"}
+      borderRadius={2}
+      overflow="hidden"
+      boxShadow={3}
+    >
       {/* Toolbar or Bulk Actions Bar */}
       {bulkMode ? (
         <BulkAction
           selectedCount={selectedCount}
-          totalCount={rowData.length}
-          onToggleAll={(checked) => {
-            if (checked) tableRef.current?.selectAll();
-            else tableRef.current?.clearSelection();
-          }}
           onDelete={() => {
             /* wire delete handler here */
           }}
