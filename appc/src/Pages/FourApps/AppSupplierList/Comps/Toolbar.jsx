@@ -1,5 +1,5 @@
 import React from "react";
-import { Box, Button, MenuItem, Stack } from "@mui/material";
+import { Box, Button, Stack } from "@mui/material";
 import {
   CheckBox,
   FileDownload,
@@ -7,8 +7,6 @@ import {
   SearchRounded,
 } from "@mui/icons-material";
 import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOutlined";
-import MeasuredTextField from "../../../../components/Shared/TextFields/MeasuredTextField";
-import MeasuredSelect from "../../../../components/Shared/TextFields/MeasuredSelect";
 import IconLabelButton, {
   IconLabelButtonGroup,
 } from "../../../../components/Shared/Buttons/IconLabelButton";
@@ -83,59 +81,120 @@ export default function Toolbar({
             gap: 1,
           }}
         >
-          <MeasuredTextField
-            label="Vendor ID"
-            size="small"
-            variant="outlined"
-            placeholder="Enter Vendor ID"
-            multiline
-            minRows={2}
-            sx={{
-              height: "100%",
-              "& .MuiOutlinedInput-root": {
+          {/* Vendor ID - native textarea with placeholder, no label */}
+          <Box sx={{ height: "100%" }}>
+            <textarea
+              placeholder="Enter Vendor ID"
+              style={{
                 height: "100%",
-                alignItems: "flex-start",
-              },
+                minWidth: 150,
+                boxSizing: "border-box",
+                border: "1px solid rgba(52,125,162,0.35)",
+                borderRadius: 3,
+                background: "#F4FBFF",
+                fontSize: 12,
+                color: "#1f1f1f",
+                padding: "6px 8px",
+                outline: "none",
+                resize: "none",
+              }}
+            />
+          </Box>
+
+          {/* Vendor Name - native select with placeholder */}
+          <select
+            defaultValue=""
+            style={{
+              minWidth: 175,
+              height: 34,
+              boxSizing: "border-box",
+              border: "1px solid rgba(52,125,162,0.35)",
+              borderRadius: 3,
+              background: "#F4FBFF",
+              fontSize: 12,
+              color: "#1f1f1f",
+              padding: "6px 8px",
+              paddingRight: 28,
+              appearance: "none",
+              WebkitAppearance: "none",
+              MozAppearance: "none",
+              backgroundImage:
+                "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F8B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "right 8px center",
+              backgroundSize: "16px 16px",
+              outline: "none",
             }}
-          />
-
-          <MeasuredSelect
-            label="Vendor Name"
-            size="small"
-            variant="outlined"
-            sx={{ minWidth: 175 }}
           >
-            <MenuItem value="">
-              <em>Select Vendor Name</em>
-            </MenuItem>
-            <MenuItem value="Paradigm Manufacturing Incorp...">
+            <option value="" disabled>
+              Select Vendor Name
+            </option>
+            <option value="Paradigm Manufacturing Incorp...">
               Paradigm Manufacturing
-            </MenuItem>
-          </MeasuredSelect>
+            </option>
+          </select>
 
-          <MeasuredSelect
-            label="SAM"
-            size="small"
-            variant="outlined"
-            sx={{ minWidth: 150 }}
+          {/* SAM - native select */}
+          <select
+            defaultValue=""
+            style={{
+              minWidth: 150,
+              height: 34,
+              boxSizing: "border-box",
+              border: "1px solid rgba(52,125,162,0.35)",
+              borderRadius: 3,
+              background: "#F4FBFF",
+              fontSize: 12,
+              color: "#1f1f1f",
+              padding: "6px 8px",
+              paddingRight: 28,
+              appearance: "none",
+              WebkitAppearance: "none",
+              MozAppearance: "none",
+              backgroundImage:
+                "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F8B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "right 8px center",
+              backgroundSize: "16px 16px",
+              outline: "none",
+            }}
           >
-            <MenuItem value="">
-              <em>Select SAM</em>
-            </MenuItem>
-            <MenuItem value="SAM1">SAM1</MenuItem>
-          </MeasuredSelect>
+            <option value="" disabled>
+              Select SAM
+            </option>
+            <option value="SAM1">SAM1</option>
+          </select>
 
-          <MeasuredSelect
-            label="Contracting Focal"
-            size="small"
-            variant="outlined"
-            sx={{ minWidth: 194 }}
+          {/* Contracting Focal - native select */}
+          <select
+            defaultValue=""
+            style={{
+              minWidth: 194,
+              height: 34,
+              boxSizing: "border-box",
+              border: "1px solid rgba(52,125,162,0.35)",
+              borderRadius: 3,
+              background: "#F4FBFF",
+              fontSize: 12,
+              color: "#1f1f1f",
+              padding: "6px 8px",
+              paddingRight: 28,
+              appearance: "none",
+              WebkitAppearance: "none",
+              MozAppearance: "none",
+              backgroundImage:
+                "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F8B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "right 8px center",
+              backgroundSize: "16px 16px",
+              outline: "none",
+            }}
           >
-            <MenuItem value="">
-              <em>Select Contracting Focal</em>
-            </MenuItem>
-            <MenuItem value="Focal1">Focal1</MenuItem>
-          </MeasuredSelect>
+            <option value="" disabled>
+              Select Contracting Focal
+            </option>
+            <option value="Focal1">Focal1</option>
+          </select>
         </Box>
 
         {/* buttons */}

@@ -35,6 +35,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
         const data = (results?.data || []).filter(Boolean);
         const fields = results?.meta?.fields || Object.keys(data[0] || {});
 
+        // Helpers for column sizing and single-line cell style
         const singleLineStyle = () => ({
           whiteSpace: "nowrap",
           overflow: "hidden",
@@ -47,7 +48,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
           return Math.max(80, Math.min(360, base));
         };
 
-        // Ag-Grid column definitions from CSV headers
+        // Generate ag-Grid column definitions from CSV headers with widths
         const generatedColsCore = (fields || []).map((f) => {
           const w = headerMinWidth(f);
           return {
@@ -253,7 +254,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
           </Typography>
         </Stack>
 
-        {/* Table container */}
+        {/* Table container  */}
         <Box sx={{ flex: 1, minHeight: 0, mt: 1 }}>
           <Table
             rowData={rows}

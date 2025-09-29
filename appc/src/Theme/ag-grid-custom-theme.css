@@ -435,3 +435,94 @@
   padding-left: 0 !important;
   padding-right: 0 !important;
 }
+
+/* Show actions icon only on hovered row (non-bulk mode) */
+/* Hidden by default with a short transition for quick hover feedback */
+.ag-theme-quartz:not(.is-bulk-mode) .ag-row .ag-cell.action-col .row-edit-btn,
+.ag-theme-mygrid:not(.is-bulk-mode) .ag-row .ag-cell.action-col .row-edit-btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.98);
+  transition: opacity 80ms ease, transform 80ms ease;
+  will-change: opacity, transform;
+}
+/* Become visible when AG Grid applies its row hover class or when the row is hovered */
+.ag-theme-quartz:not(.is-bulk-mode)
+  .ag-row-hover
+  .ag-cell.action-col
+  .row-edit-btn,
+.ag-theme-mygrid:not(.is-bulk-mode)
+  .ag-row-hover
+  .ag-cell.action-col
+  .row-edit-btn,
+.ag-theme-quartz:not(.is-bulk-mode)
+  .ag-row:hover
+  .ag-cell.action-col
+  .row-edit-btn,
+.ag-theme-mygrid:not(.is-bulk-mode)
+  .ag-row:hover
+  .ag-cell.action-col
+  .row-edit-btn {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+/* Pinned-left drop shadow when horizontally scrolled */
+/* The container gets .has-h-scroll-left from Table.jsx onBodyScroll */
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-header,
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-cols-container,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-header,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-cols-container {
+  position: relative;
+  z-index: 5; 
+}
+/* Crisp seam line exactly at the boundary */
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-header::before,
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-cols-container::before,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-header::before,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-cols-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0; 
+  width: 1px;
+  height: 100%;
+  background: #d0d0d0; 
+  pointer-events: none;
+}
+/* Soft drop shadow that sits just outside the pinned area, to the right */
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-header::after,
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-cols-container::after,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-header::after,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-cols-container::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0; /* start exactly at the edge */
+  width: 10px; /* width of the fade inside edge */
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.18),
+    rgba(0, 0, 0, 0.08) 45%,
+    rgba(0, 0, 0, 0)
+  );
+}
+
+/* Remove duplicate right border on the last pinned-left header cell */
+.ag-theme-quartz .ag-pinned-left-header .ag-header-cell.ag-last-left-pinned,
+.ag-theme-quartz
+  .ag-pinned-left-header
+  .ag-header-row.ag-floating-filter
+  .ag-header-cell.ag-last-left-pinned,
+.ag-theme-mygrid .ag-pinned-left-header .ag-header-cell.ag-last-left-pinned,
+.ag-theme-mygrid
+  .ag-pinned-left-header
+  .ag-header-row.ag-floating-filter
+  .ag-header-cell.ag-last-left-pinned {
+  border-right: none !important;
+}

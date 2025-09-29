@@ -2,10 +2,6 @@ import React, { useState } from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 
-// SectionTitle: Reusable title bar for form sections
-// - Uses theme.palette.custom.tablediffBlue for background
-// - Uses theme.palette.primary.main for text color
-// - 14px font size, bold, fixed 40px height
 function SectionTitle({ number, children }) {
   const theme = useTheme();
   const bg = theme.palette?.custom?.tablediffBlue || "#F4FBFF";
@@ -49,7 +45,6 @@ function SectionGroup({ children, start = 1 }) {
     <Stack spacing={0}>
       {items.map((child, idx) => {
         if (!React.isValidElement(child)) return child;
-        // Only number our Section components; others pass-through
         if (child.type === Section) {
           return React.cloneElement(child, { number: start + idx });
         }
@@ -60,8 +55,6 @@ function SectionGroup({ children, start = 1 }) {
 }
 
 // FieldRow: label/value row
-// - Labels right-aligned with trailing colon
-// - Values left-aligned; supports input children or display-only text via `value`
 function FieldRow({
   label,
   required = false,
@@ -142,12 +135,10 @@ export default function VendorForm() {
     globalPaceWorkable: "",
     consigned: "",
     comments: "",
-    // Right column sections (5-8)
     samEmail: "",
     sbmEmail: "",
     paceLiability: "",
     dashLiability: "",
-    // Lead times per plant for Logistics table
     paceLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
     dashLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
     serializationSupplier: "",
@@ -194,6 +185,15 @@ export default function VendorForm() {
     zIndex: 1,
     height: 28,
     lineHeight: "28px",
+    paddingRight: "28px",
+    appearance: "none",
+    WebkitAppearance: "none",
+    MozAppearance: "none",
+    backgroundImage:
+      "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F8B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "right 8px center",
+    backgroundSize: "16px 16px",
   });
   const checkboxGroupBorder = (error = false) => ({
     border: error ? `1px solid ${theme.palette.error.main}` : "none",
@@ -217,7 +217,6 @@ export default function VendorForm() {
         <Box>
           <SectionGroup start={1}>
             <Section title="Vendor Information (Identity & Status)">
-              {/* Row: Vendor Code (required input) - native input, no MUI TextField */}
               <FieldRow label="Vendor Code" required>
                 <Box
                   component="input"

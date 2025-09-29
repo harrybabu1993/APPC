@@ -3,7 +3,6 @@ import React, {
   useImperativeHandle,
   useMemo,
   useRef,
-  useState,
   useEffect,
 } from "react";
 import { AgGridReact } from "ag-grid-react";
@@ -71,8 +70,7 @@ const Table = forwardRef(function Table(
 ) {
   const gridApiRef = useRef(null);
   const gridColumnApiRef = useRef(null);
-  const [hoveredRowId, setHoveredRowId] = useState(null);
-
+  const containerRef = useRef(null);
   const effectiveColumnDefs = useMemo(() => {
     return (columnDefs || []).map((col) => {
       if (col.field === "actions") {
@@ -129,6 +127,7 @@ const Table = forwardRef(function Table(
 
   return (
     <Stack
+      ref={containerRef}
       className={`ag-theme-quartz dark-grid-theme ${
         bulkMode ? "is-bulk-mode" : ""
       }`}
@@ -138,6 +137,7 @@ const Table = forwardRef(function Table(
         theme={gridTheme}
         rowData={rowData}
         columnDefs={effectiveColumnDefs}
+        rowHoverHighlight={true}
         rowSelection="multiple"
         suppressRowClickSelection={true}
         pagination={true}
@@ -146,26 +146,17 @@ const Table = forwardRef(function Table(
         paginationPageSizeSelector={[20, 30, 40, 50]}
         suppressCellFocus={true}
         enableCellTextSelection
-        context={{ bulkMode, hoveredRowId }}
+        context={{ bulkMode }}
         onGridReady={(params) => {
           gridApiRef.current = params.api;
           gridColumnApiRef.current = params.columnApi;
         }}
-        onRowMouseEnter={(event) => {
-          setHoveredRowId(event.node.id);
-          gridApiRef.current?.refreshCells({
-            columns: ["actions"],
-            force: true,
-            suppressFlash: true,
-          });
-        }}
-        onRowMouseLeave={() => {
-          setHoveredRowId(null);
-          gridApiRef.current?.refreshCells({
-            columns: ["actions"],
-            force: true,
-            suppressFlash: true,
-          });
+        onBodyScroll={(e) => {
+          const root = containerRef.current;
+          if (!root) return;
+          const left = e?.left ?? 0;
+          if (left > 0) root.classList.add("has-h-scroll-left");
+          else root.classList.remove("has-h-scroll-left");
         }}
         onSelectionChanged={(params) => {
           const selected = params.api.getSelectedRows();

@@ -4,7 +4,7 @@ const singleLineStyle = () => ({
   textOverflow: "ellipsis",
 });
 
-import ActionCellRenderer from "./Comps/ActionCellRenderer";
+import ActionCellRenderer from "./Comps/ActionCellRenderer"; 
 // minWidth so the header calculation
 const headerMinWidth = (header) => {
   if (!header) return 80;
