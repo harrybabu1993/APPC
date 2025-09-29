@@ -106,6 +106,24 @@
   --ag-font-family: "Open Sans", sans-serif;
   overflow: hidden;
   font-family: var(--ag-font-family);
+
+  /* Override ag-Grid checkbox colors to use MUI theme primary color */
+  --ag-checkbox-checked-background-color: #347da2;
+  --ag-checkbox-checked-border-color: #347da2;
+  --ag-checkbox-indeterminate-background-color: #347da2;
+  --ag-checkbox-indeterminate-border-color: #347da2;
+  --ag-checkbox-unchecked-background-color: transparent;
+  --ag-checkbox-unchecked-border-color: #347da2;
+}
+
+.ag-theme-quartz {
+  /* Override ag-Grid checkbox colors for quartz theme */
+  --ag-checkbox-checked-background-color: #347da2 !important;
+  --ag-checkbox-checked-border-color: #347da2 !important;
+  --ag-checkbox-indeterminate-background-color: #347da2 !important;
+  --ag-checkbox-indeterminate-border-color: #347da2 !important;
+  --ag-checkbox-unchecked-background-color: transparent !important;
+  --ag-checkbox-unchecked-border-color: #347da2 !important;
 }
 
 /* header */
@@ -288,23 +306,132 @@
   align-items: center;
 }
 
-/* Hover edit icon in actions column */
-/* Hover edit icon in actions column */
-.ag-theme-quartz .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn,
-.ag-theme-mygrid .ag-row .ag-cell[data-col-id="actions"] .action-edit-btn {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms ease-in-out;
-  padding: 0;
+/* Checkbox indeterminate state override - prevent disabled grey color */
+.ag-theme-quartz .ag-checkbox-input-wrapper.ag-indeterminate,
+.ag-theme-mygrid .ag-checkbox-input-wrapper.ag-indeterminate {
+  background-color: #347da2 !important;
+  border-color: #347da2 !important;
 }
 
-.ag-theme-quartz .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
-.ag-theme-mygrid .ag-row-hover .ag-cell[data-col-id="actions"] .action-edit-btn,
-.ag-theme-quartz .ag-row:hover .ag-cell[data-col-id="actions"] .action-edit-btn,
-.ag-theme-mygrid
-  .ag-row:hover
-  .ag-cell[data-col-id="actions"]
-  .action-edit-btn {
-  opacity: 1;
-  pointer-events: auto;
+:where(.ag-theme-checkboxStyle-4)
+  .ag-checkbox-input-wrapper:where(.ag-indeterminate) {
+  background-color: #347da2 !important;
+  border-color: #347da2 !important;
+}
+
+/* MUI Checkbox styling for header select-all */
+.ag-theme-quartz .MuiCheckbox-root,
+.ag-theme-mygrid .MuiCheckbox-root {
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  border-radius: 4px !important;
+  color: #347da2 !important;
+}
+
+.ag-theme-quartz .MuiCheckbox-root .MuiSvgIcon-root,
+.ag-theme-mygrid .MuiCheckbox-root .MuiSvgIcon-root {
+  font-size: 18px !important;
+  color: #347da2 !important;
+}
+
+.ag-theme-quartz .MuiCheckbox-root,
+.ag-theme-mygrid .MuiCheckbox-root,
+.ag-theme-quartz .MuiCheckbox-root .MuiSvgIcon-root,
+.ag-theme-mygrid .MuiCheckbox-root .MuiSvgIcon-root {
+  border-color: #347da2 !important;
+}
+
+/* Checkbox checked state */
+.ag-theme-quartz .MuiCheckbox-root.Mui-checked,
+.ag-theme-mygrid .MuiCheckbox-root.Mui-checked {
+  color: #347da2 !important;
+}
+
+.ag-theme-quartz .MuiCheckbox-root.Mui-checked .MuiSvgIcon-root,
+.ag-theme-mygrid .MuiCheckbox-root.Mui-checked .MuiSvgIcon-root {
+  color: #347da2 !important;
+}
+
+/* Checkbox indeterminate state for MUI components */
+.ag-theme-quartz .MuiCheckbox-root.MuiCheckbox-indeterminate,
+.ag-theme-mygrid .MuiCheckbox-root.MuiCheckbox-indeterminate {
+  color: #347da2 !important;
+}
+
+.ag-theme-quartz .MuiCheckbox-root.MuiCheckbox-indeterminate .MuiSvgIcon-root,
+.ag-theme-mygrid .MuiCheckbox-root.MuiCheckbox-indeterminate .MuiSvgIcon-root {
+  color: #347da2 !important;
+}
+
+/* First column zero padding (LTR only)
+   Override default LTR padding calc for the first visible column.
+   Handles center columns and pinned-left columns, plus full-width group rows. */
+:where(
+    .ag-theme-mygrid.ag-ltr:not(.is-bulk-mode),
+    .ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  )
+  .ag-center-cols-container
+  .ag-row
+  .ag-cell[aria-colindex="1"]:not(.ag-cell-inline-editing),
+:where(
+    .ag-theme-mygrid.ag-ltr:not(.is-bulk-mode),
+    .ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  )
+  .ag-pinned-left-cols-container
+  .ag-row
+  .ag-cell[aria-colindex="1"]:not(.ag-cell-inline-editing) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Full width rows (group/row grouping) - first cell wrapper */
+:where(
+    .ag-theme-mygrid.ag-ltr:not(.is-bulk-mode),
+    .ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  )
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Robust override: zero padding for FIRST VISIBLE COLUMN using ag-column-first (LTR) */
+.ag-theme-mygrid.ag-ltr:not(.is-bulk-mode)
+  .ag-cell.ag-column-first:not(.ag-cell-inline-editing),
+.ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  .ag-cell.ag-column-first:not(.ag-cell-inline-editing) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Full-width rows (grouped) first wrapper zero padding (LTR) */
+.ag-theme-mygrid.ag-ltr:not(.is-bulk-mode)
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child,
+.ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Fallback: zero padding for first visible column regardless of LTR container placement */
+.ag-theme-mygrid:not(.is-bulk-mode)
+  .ag-cell.ag-column-first:not(.ag-cell-inline-editing),
+.ag-theme-quartz:not(.is-bulk-mode)
+  .ag-cell.ag-column-first:not(.ag-cell-inline-editing) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Fallback for full-width grouped rows */
+.ag-theme-mygrid:not(.is-bulk-mode)
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child,
+.ag-theme-quartz:not(.is-bulk-mode)
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }

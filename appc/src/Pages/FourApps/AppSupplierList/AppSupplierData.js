@@ -4,6 +4,7 @@ const singleLineStyle = () => ({
   textOverflow: "ellipsis",
 });
 
+import ActionCellRenderer from "./Comps/ActionCellRenderer";
 // minWidth so the header calculation
 const headerMinWidth = (header) => {
   if (!header) return 80;
@@ -13,6 +14,45 @@ const headerMinWidth = (header) => {
 
 // Column Definitions for AppSupplierList
 import AgreementChipsRenderer from "./Comps/AgreementChipsRenderer";
+import { Box, IconButton } from "@mui/material";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import { createElement } from "react";
+
+// Default edit renderer for actions column (non-bulk mode)
+const DefaultEditRenderer = (params) => {
+  const onEdit = (e) => {
+    e?.stopPropagation?.();
+    console.log("Edit clicked for row:", params.data);
+  };
+
+  return createElement(
+    Box,
+    {
+      sx: {
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+      },
+    },
+    createElement(
+      IconButton,
+      {
+        size: "small",
+        onClick: onEdit,
+        sx: {
+          padding: "2px",
+          "& .MuiSvgIcon-root": {
+            fontSize: "16px",
+            color: "#347DA2",
+          },
+        },
+      },
+      createElement(EditOutlinedIcon, { fontSize: "inherit" })
+    )
+  );
+};
 
 export const columnDefs = [
   {
@@ -30,6 +70,7 @@ export const columnDefs = [
     suppressMenu: true,
     headerClass: "custom-header no-underline",
     cellClass: "action-col",
+    cellRenderer: ActionCellRenderer,
   },
   {
     headerName: "Status",

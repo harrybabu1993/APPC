@@ -13,7 +13,11 @@ import IconLabelButton, {
   IconLabelButtonGroup,
 } from "../../../../components/Shared/Buttons/IconLabelButton";
 
-export default function Toolbar({ onAddClick, onEnterBulkMode }) {
+export default function Toolbar({
+  onAddClick,
+  onEnterBulkMode,
+  onMassUploadClick,
+}) {
   return (
     <Stack
       direction="row"
@@ -56,6 +60,7 @@ export default function Toolbar({ onAddClick, onEnterBulkMode }) {
             label="Mass Upload"
             Icon={FileUploadTwoTone}
             color="primary"
+            onClick={onMassUploadClick}
           />
           <IconLabelButton label="Export" Icon={FileDownload} color="primary" />
         </IconLabelButtonGroup>

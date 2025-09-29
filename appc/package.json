@@ -20,6 +20,7 @@
     "ag-grid-community": "^34.1.2",
     "ag-grid-react": "^34.1.2",
     "dotenv": "^17.2.2",
+    "papaparse": "^5.5.3",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-redux": "^9.2.0",

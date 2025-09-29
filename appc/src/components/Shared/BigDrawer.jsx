@@ -83,7 +83,7 @@ export default function BigDrawer({
       {/* Footer */}
       <Box
         sx={{
-          height: "80px",
+          height: "61px",
           bgcolor: theme.palette.custom.paleBlue,
           px: 3,
           display: "flex",

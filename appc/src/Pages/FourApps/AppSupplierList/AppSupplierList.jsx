@@ -6,6 +6,7 @@ import "../../../Theme/ag-grid-custom-theme.css";
 import { Stack } from "@mui/material";
 import Toolbar from "./Comps/Toolbar";
 import AddDialog from "./Comps/AddDialog/AddDialog";
+import MassUploadDialog from "./Comps/MassUpload/MassUpload";
 import Table from "./Comps/Table";
 import BulkAction from "./Comps/BulkAction";
 import FlipHeader from "./Comps/FlipHeader";
@@ -20,6 +21,7 @@ export default function AppList() {
   const [openForm, setOpenForm] = useState(false);
   const [bulkMode, setBulkMode] = useState(false);
   const [selectedCount, setSelectedCount] = useState(0);
+  const [openMassUpload, setOpenMassUpload] = useState(false);
   const tableRef = useRef(null);
 
   const handleAddClick = () => {
@@ -37,11 +39,18 @@ export default function AppList() {
   const handleExitBulkMode = () => {
     setBulkMode(false);
     setSelectedCount(0);
+    // Clear all selections in the table
+    if (tableRef.current) {
+      tableRef.current.clearSelection();
+    }
   };
 
   const handleSelectionChanged = (count) => {
     setSelectedCount(count);
   };
+
+  const handleOpenMassUpload = () => setOpenMassUpload(true);
+  const handleCloseMassUpload = () => setOpenMassUpload(false);
 
   return (
     <Stack
@@ -59,6 +68,7 @@ export default function AppList() {
           <Toolbar
             onAddClick={handleAddClick}
             onEnterBulkMode={handleEnterBulkMode}
+            onMassUploadClick={handleOpenMassUpload}
           />
         }
         back={
@@ -86,6 +96,17 @@ export default function AppList() {
       />
       {/* add dialog */}
       <AddDialog open={openForm} onClose={handleCloseForm} />
+      {/* mass upload dialog */}
+      <MassUploadDialog
+        open={openMassUpload}
+        onClose={handleCloseMassUpload}
+        onAdd={() => {
+          /* TODO: implement mass add */
+        }}
+        onReset={() => {
+          /* TODO: implement mass reset */
+        }}
+      />
     </Stack>
   );
 }

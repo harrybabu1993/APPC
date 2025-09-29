@@ -7,40 +7,9 @@ import React, {
   useEffect,
 } from "react";
 import { AgGridReact } from "ag-grid-react";
-import { Box, Stack, Typography, IconButton, Checkbox } from "@mui/material";
-import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import { Box, Stack, Typography, Checkbox } from "@mui/material";
 import { gridTheme } from "../../../../Styles/GridTheme";
-
-const ActionEditRenderer = (props) => {
-  const bulkMode = props?.context?.bulkMode;
-  const hoveredRowId = props?.context?.hoveredRowId;
-  if (bulkMode || hoveredRowId !== props.node.id) return null;
-
-  const onEdit = (e) => {
-    e?.stopPropagation?.();
-    // Edit flow comes here
-  };
-
-  return (
-    <Box
-      sx={{
-        width: "100%",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <IconButton
-        className="row-edit-btn"
-        size="small"
-        color="primary"
-        onClick={onEdit}
-      >
-        <EditOutlinedIcon fontSize="small" />
-      </IconButton>
-    </Box>
-  );
-};
+import ActionCellRenderer from "./ActionCellRenderer";
 
 // Custom header
 const HeaderSelectAllRenderer = (props) => {
@@ -83,16 +52,6 @@ const HeaderSelectAllRenderer = (props) => {
         indeterminate={indeterminate}
         onChange={onToggle}
         disableRipple
-        sx={{
-          p: 0,
-          m: 0,
-          lineHeight: 1,
-          borderRadius: "4px",
-          "& .MuiSvgIcon-root": { fontSize: 18 },
-          "& .MuiCheckbox-root, & .MuiSvgIcon-root": {
-            borderColor: "#0F4880",
-          },
-        }}
         inputProps={{ "aria-label": "Select all rows" }}
       />
     </Box>
@@ -100,7 +59,14 @@ const HeaderSelectAllRenderer = (props) => {
 };
 
 const Table = forwardRef(function Table(
-  { rowData, columnDefs, loading, bulkMode = false, onSelectionChanged },
+  {
+    rowData,
+    columnDefs,
+    loading,
+    bulkMode = false,
+    onSelectionChanged,
+    defaultSelectAll = false,
+  },
   ref
 ) {
   const gridApiRef = useRef(null);
@@ -113,13 +79,13 @@ const Table = forwardRef(function Table(
         return {
           ...col,
           checkboxSelection: !!bulkMode,
-          headerCheckboxSelection: false,
+          headerCheckboxSelection: !!bulkMode,
           headerComponent: bulkMode ? HeaderSelectAllRenderer : undefined,
           suppressMenu: true,
           sortable: false,
           resizable: false,
           filter: false,
-          cellRenderer: !bulkMode ? ActionEditRenderer : undefined,
+          cellRenderer: !bulkMode ? ActionCellRenderer : undefined,
         };
       }
       return col;
@@ -136,9 +102,36 @@ const Table = forwardRef(function Table(
     gridApiRef.current?.refreshHeader();
   }, [bulkMode]);
 
+  // Force refresh of the actions column cells when bulk mode toggles so the renderer hides/shows immediately
+  useEffect(() => {
+    const api = gridApiRef.current;
+    if (!api) return;
+    api.refreshCells({
+      columns: ["actions"],
+      force: true,
+      suppressFlash: true,
+    });
+  }, [bulkMode]);
+
+  // Select all rows by default when data changes (if enabled)
+  useEffect(() => {
+    const api = gridApiRef.current;
+    if (!api) return;
+    if (defaultSelectAll && bulkMode) {
+      if (Array.isArray(rowData) && rowData.length > 0) {
+        api.selectAll();
+      } else {
+        api.deselectAll();
+      }
+      api.refreshHeader();
+    }
+  }, [defaultSelectAll, bulkMode, rowData]);
+
   return (
     <Stack
-      className="ag-theme-quartz dark-grid-theme"
+      className={`ag-theme-quartz dark-grid-theme ${
+        bulkMode ? "is-bulk-mode" : ""
+      }`}
       style={{ height: "100%", width: "100%", position: "relative" }}
     >
       <AgGridReact
@@ -175,7 +168,8 @@ const Table = forwardRef(function Table(
           });
         }}
         onSelectionChanged={(params) => {
-          onSelectionChanged?.(params.api.getSelectedRows().length);
+          const selected = params.api.getSelectedRows();
+          onSelectionChanged?.(selected.length, selected);
           gridApiRef.current?.refreshHeader();
         }}
         defaultColDef={{

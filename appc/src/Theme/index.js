@@ -16,6 +16,7 @@ let theme = createTheme({
       paleBlue: "#DDEAEF",
       tablediffBlue: "#F4FBFF",
       brightLightBlue: "#B8E5F4",
+      darkNavy: "#21262D",
     },
     text: {
       primary: "#000000",

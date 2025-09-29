@@ -143,6 +143,10 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     background: "none",
                     position: "relative",
                   },
+                  // default icon color on all tabs
+                  "& .MuiTab-root svg": {
+                    color: theme.palette.custom.paleBlue,
+                  },
                   "& .MuiTab-root:not(:first-of-type)::before": {
                     content: '""',
                     position: "absolute",
@@ -175,26 +179,19 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                 }}
               >
                 {tabNames.map((tabName, index) => {
-                  let icon = null;
-                  if (index === selectedTab && index === 0)
-                    icon = (
+                  const icon =
+                    index === 0 ? (
                       <AssignmentOutlinedIcon
                         sx={{ mr: 0.5 }}
                         fontSize="small"
                       />
-                    );
-                  else if (index === selectedTab && index === 1)
-                    icon = (
+                    ) : index === 1 ? (
                       <SpeedOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
-                    );
-                  else if (index === selectedTab && index === 2)
-                    icon = (
+                    ) : index === 2 ? (
                       <FlashOnOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
-                    );
-                  else if (index === selectedTab && index === 3)
-                    icon = (
+                    ) : index === 3 ? (
                       <ListAltOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
-                    );
+                    ) : null;
                   return (
                     <Tab
                       key={index}
