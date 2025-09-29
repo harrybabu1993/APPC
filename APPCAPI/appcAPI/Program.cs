@@ -26,7 +26,7 @@ if (builder.Environment.IsDevelopment())
 {
     builder.Services.AddSingleton<IUnitOfWork, UnitOfWork>(provider =>
                                 new UnitOfWork(new HttpContextAccessor(),
-                                builder.Configuration.GetConnectionString("APPCQA"),//DataBase Name
+                                builder.Configuration.GetConnectionString("APPC"),//DataBase Name
                                 builder.Configuration.GetConnectionString("DatabricksDSNQA"),
                                 builder.Configuration.GetValue<string>("ExportPath"),
                                 builder.Configuration.GetValue<string>("UploadPath")

@@ -2,7 +2,7 @@
 {
     public class SupplierList
     {
-        public string VendorCD { get; set; }
+        public string VendorID { get; set; }
         public string VendorName { get; set; }
         public string Plant { get; set; }
         public string UniqueID { get; set; }
@@ -11,7 +11,7 @@
         public string PaceSA { get; set; }
         public string PaceSA1 { get; set; }
         public string DashSA { get; set; }
-        public string _4060_GST_Agency_Status { get; set; }
+        public string GST_Agency_Status { get; set; }
         public string Pace_Dash_Contracting_Focal { get; set; }
         public string SAM { get; set; }
         public string SBM { get; set; }
