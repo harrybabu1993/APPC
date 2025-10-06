@@ -179,6 +179,7 @@ export default function VendorForm() {
         : theme.palette.primary.main,
     },
   });
+  
   const selectSx = (value, error = false) => ({
     ...inputBaseSx(error),
     color: value === "" ? "#6F8B9B" : theme.palette.text.primary,

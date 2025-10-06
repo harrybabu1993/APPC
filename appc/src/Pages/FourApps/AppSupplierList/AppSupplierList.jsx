@@ -39,7 +39,6 @@ export default function AppList() {
   const handleExitBulkMode = () => {
     setBulkMode(false);
     setSelectedCount(0);
-    // Clear all selections in the table
     if (tableRef.current) {
       tableRef.current.clearSelection();
     }
@@ -60,10 +59,9 @@ export default function AppList() {
       overflow="hidden"
       boxShadow={3}
     >
-      {/* Flip between Toolbar and BulkAction with a quick vertical flip */}
       <FlipHeader
         flipped={bulkMode}
-        height={67}
+        autoHeight={true}
         front={
           <Toolbar
             onAddClick={handleAddClick}
@@ -74,12 +72,8 @@ export default function AppList() {
         back={
           <BulkAction
             selectedCount={selectedCount}
-            onDelete={() => {
-              /* Delete handler here */
-            }}
-            onDeactivate={() => {
-              /* Deactivate handler here */
-            }}
+            onDelete={() => {}}
+            onDeactivate={() => {}}
             onClose={handleExitBulkMode}
           />
         }

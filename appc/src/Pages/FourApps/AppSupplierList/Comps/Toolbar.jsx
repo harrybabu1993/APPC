@@ -1,5 +1,5 @@
-import React from "react";
-import { Box, Button, Stack } from "@mui/material";
+import React, { useState } from "react";
+import { Box, Button, Stack, useTheme, useMediaQuery } from "@mui/material";
 import {
   CheckBox,
   FileDownload,
@@ -10,23 +10,65 @@ import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOu
 import IconLabelButton, {
   IconLabelButtonGroup,
 } from "../../../../components/Shared/Buttons/IconLabelButton";
+import FilterDropdown from "../../../../components/Shared/FilterDropdown";
+import MultiVendorIdInput from "./MultiVendorIdInput";
 
 export default function Toolbar({
   onAddClick,
   onEnterBulkMode,
   onMassUploadClick,
 }) {
+  const theme = useTheme();
+  const isNarrow = useMediaQuery(theme.breakpoints.down("lg")); 
+
+  // filter dropdown state
+  const [vendorName, setVendorName] = useState(null);
+  const [sam, setSam] = useState(null);
+  const [focal, setFocal] = useState(null);
+
+  const vendorOptions = [
+    { label: "Paradigm Manufacturing", value: "PARADIGM" },
+    { label: "Altamira Materials", value: "ALTAMIRA" },
+    { label: "ACECO Precision", value: "ACECO" },
+    { label: "Bay Advanced Tech", value: "BAYADV" },
+  ];
+  const samOptions = [
+    { label: "SAM1", value: "SAM1" },
+    { label: "SAM2", value: "SAM2" },
+    { label: "SAM3", value: "SAM3" },
+  ];
+  const focalOptions = [
+    { label: "Focal1", value: "F1" },
+    { label: "Focal2", value: "F2" },
+    { label: "Focal3", value: "F3" },
+  ];
+
   return (
     <Stack
       direction="row"
+      flexWrap="wrap"
       gap={1}
       flex={1}
-      justifyContent="space-between"
-      sx={{ backgroundColor: "#fbfbfbff", maxHeight: "60px" }}
+      alignItems="center"
+      justifyContent={isNarrow ? "flex-start" : "space-between"}
+      sx={{
+        backgroundColor: "#fbfbfbff",
+        position: "relative",
+        zIndex: 150,
+        padding: isNarrow ? "8px 8px 10px" : "0",
+      }}
     >
-      {/* Left side */}
-      <Stack direction="row" alignItems="center" spacing={1}>
-        {/* group 1 */}
+      {/* Row 1: Left group  */}
+      <Stack
+        direction="row"
+        alignItems="center"
+        spacing={1}
+        flexWrap="wrap"
+        sx={{
+          width: isNarrow ? "100%" : "auto",
+          minHeight: 44,
+        }}
+      >
         <IconLabelButtonGroup size="md">
           <IconLabelButton
             label="Add"
@@ -42,17 +84,16 @@ export default function Toolbar({
           />
         </IconLabelButtonGroup>
 
-        {/* Vertical Separator */}
         <Box
           sx={{
             width: "1.5px",
             height: "20px",
             backgroundColor: "primary.main",
             opacity: "0.2",
+            display: isNarrow ? "none" : "block",
           }}
         />
 
-        {/* group 2 */}
         <IconLabelButtonGroup size="md">
           <IconLabelButton
             label="Mass Upload"
@@ -64,158 +105,83 @@ export default function Toolbar({
         </IconLabelButtonGroup>
       </Stack>
 
-      {/* Right Side */}
+      {/* Row 2: Filters + buttons  */}
       <Stack
         direction="row"
         alignItems="center"
         gap={1}
-        paddingY={1}
-        paddingRight={1}
+        sx={{
+          ...(isNarrow && { flexBasis: "100%", width: "100%", mt: 1 }),
+          paddingY: isNarrow ? 0 : 1,
+          paddingRight: isNarrow ? 0 : 1,
+        }}
       >
-        {/* Filters */}
+        {/* Filters group */}
         <Box
           sx={{
             display: "flex",
-            justifyContent: "center",
-            height: "100%",
+            flexDirection: "row",
+            flexWrap: "wrap",
+            alignItems: "stretch",
             gap: 1,
           }}
         >
-          {/* Vendor ID - native textarea with placeholder, no label */}
-          <Box sx={{ height: "100%" }}>
-            <textarea
-              placeholder="Enter Vendor ID"
-              style={{
-                height: "100%",
-                minWidth: 150,
-                boxSizing: "border-box",
-                border: "1px solid rgba(52,125,162,0.35)",
-                borderRadius: 3,
-                background: "#F4FBFF",
-                fontSize: 12,
-                color: "#1f1f1f",
-                padding: "6px 8px",
-                outline: "none",
-                resize: "none",
+          <Box sx={{ height: 40, flexShrink: 0 }}>
+            <MultiVendorIdInput
+              width={150}
+              onChange={(vals) => {
+                // hook for filtering vendor IDs
+                void vals;
               }}
             />
           </Box>
-
-          {/* Vendor Name - native select with placeholder */}
-          <select
-            defaultValue=""
-            style={{
-              minWidth: 175,
-              height: 34,
-              boxSizing: "border-box",
-              border: "1px solid rgba(52,125,162,0.35)",
-              borderRadius: 3,
-              background: "#F4FBFF",
-              fontSize: 12,
-              color: "#1f1f1f",
-              padding: "6px 8px",
-              paddingRight: 28,
-              appearance: "none",
-              WebkitAppearance: "none",
-              MozAppearance: "none",
-              backgroundImage:
-                "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F8B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "right 8px center",
-              backgroundSize: "16px 16px",
-              outline: "none",
-            }}
-          >
-            <option value="" disabled>
-              Select Vendor Name
-            </option>
-            <option value="Paradigm Manufacturing Incorp...">
-              Paradigm Manufacturing
-            </option>
-          </select>
-
-          {/* SAM - native select */}
-          <select
-            defaultValue=""
-            style={{
-              minWidth: 150,
-              height: 34,
-              boxSizing: "border-box",
-              border: "1px solid rgba(52,125,162,0.35)",
-              borderRadius: 3,
-              background: "#F4FBFF",
-              fontSize: 12,
-              color: "#1f1f1f",
-              padding: "6px 8px",
-              paddingRight: 28,
-              appearance: "none",
-              WebkitAppearance: "none",
-              MozAppearance: "none",
-              backgroundImage:
-                "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F8B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "right 8px center",
-              backgroundSize: "16px 16px",
-              outline: "none",
-            }}
-          >
-            <option value="" disabled>
-              Select SAM
-            </option>
-            <option value="SAM1">SAM1</option>
-          </select>
-
-          {/* Contracting Focal - native select */}
-          <select
-            defaultValue=""
-            style={{
-              minWidth: 194,
-              height: 34,
-              boxSizing: "border-box",
-              border: "1px solid rgba(52,125,162,0.35)",
-              borderRadius: 3,
-              background: "#F4FBFF",
-              fontSize: 12,
-              color: "#1f1f1f",
-              padding: "6px 8px",
-              paddingRight: 28,
-              appearance: "none",
-              WebkitAppearance: "none",
-              MozAppearance: "none",
-              backgroundImage:
-                "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F8B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "right 8px center",
-              backgroundSize: "16px 16px",
-              outline: "none",
-            }}
-          >
-            <option value="" disabled>
-              Select Contracting Focal
-            </option>
-            <option value="Focal1">Focal1</option>
-          </select>
+          <FilterDropdown
+            width={175}
+            placeholder="Select Vendor Name"
+            options={vendorOptions}
+            value={vendorName}
+            onChange={setVendorName}
+          />
+          <FilterDropdown
+            width={150}
+            placeholder="Select SAM"
+            options={samOptions}
+            value={sam}
+            onChange={setSam}
+          />
+          <FilterDropdown
+            width={194}
+            placeholder="Select Contracting Focal"
+            options={focalOptions}
+            value={focal}
+            onChange={setFocal}
+          />
         </Box>
 
-        {/* buttons */}
+        {/* Action buttons */}
         <Box
           sx={{
             display: "flex",
+            flexDirection: "row",
             gap: 1,
             alignItems: "stretch",
-            height: "100%",
+            height: 40,
           }}
         >
           <Button
-            variant="outlined"
+            variant="contained"
             color="primary"
             startIcon={<SearchRounded />}
-            sx={{ height: "100%" }}
+            sx={{ height: "100%", minWidth: 110 }}
           >
             Search
           </Button>
-          <Button variant="contained" color="primary" sx={{ height: "100%" }}>
-            More filters
+          <Button
+            variant="outlined"
+            color="primary"
+            sx={{ height: "100%", minWidth: 110 }}
+          >
+            More Filters
           </Button>
         </Box>
       </Stack>
