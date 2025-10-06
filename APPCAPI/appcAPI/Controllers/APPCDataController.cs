@@ -8,7 +8,7 @@ using Newtonsoft.Json;
 
 namespace appcAPI.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/[controller]/[action]")]
     [ApiController]
     [Authorize]
     public class APPCDataController : ControllerBase
@@ -23,7 +23,7 @@ namespace appcAPI.Controllers
 
 
 
-        [HttpGet("GetAPPCSupplierList")]
+        [HttpGet]
         public async Task<IActionResult> GetAPPCSupplierList()
         {       
                 using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
@@ -34,8 +34,9 @@ namespace appcAPI.Controllers
                     using (SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_GetAPPCSupplierList]", sqlConnection))
                 {
                     sqlCommand.CommandType = CommandType.StoredProcedure;
+                    sqlCommand.Parameters.AddWithValue("@flag", 1);
 
-                    SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
+                        SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                     outflag.Direction = ParameterDirection.Output;
 
                     

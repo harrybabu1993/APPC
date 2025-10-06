@@ -424,7 +424,7 @@ export default function VendorForm() {
                     left: 10,
                   }}
                 >
-                  Anyone is Mandatory *
+                  One option is required *
                 </Typography>
 
                 {/* PACE CWID */}

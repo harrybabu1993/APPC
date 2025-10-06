@@ -2,7 +2,7 @@
 {
     public class SupplierList
     {
-        public string VendorID { get; set; }
+        public string VendorCode { get; set; }
         public string VendorName { get; set; }
         public string Plant { get; set; }
         public string UniqueID { get; set; }
@@ -36,5 +36,8 @@
         public string App_Focal { get; set; }
         public string Strategy_Segment { get; set; }
         public string Extractdate { get; set; }
+        public string Modefied_By_Focal { get; set; }
+        public string VendorStatus { get; set; }
+        public string Status { get; set; }
     }
 }
