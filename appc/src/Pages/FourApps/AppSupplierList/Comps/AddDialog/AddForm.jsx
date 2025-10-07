@@ -6,6 +6,10 @@ import React, {
 } from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import { setLoading, setNotification } from "../../../../../Services/service";
+import { Server } from "../../../../../../public/Environment/Server";
+import { Urls } from "../../../../../../public/Environment/Urls";
+import AddDialog from "./AddDialog";
 
 function SectionTitle({ number, children }) {
   const theme = useTheme();
@@ -120,40 +124,9 @@ function FieldRow({
 }
 
 // Export the form that uses the reusable SectionTitle via Section/SectionGroup
-export default forwardRef(function VendorForm({ initialValues }, ref) {
+export default forwardRef(function VendorForm({ initialValues,form, setForm, touched, setTouched  }, ref) {
   const theme = useTheme();
-  const [form, setForm] = useState({
-    vendorCode: "",
-    plants: new Set(),
-    region: "",
-    shippingLocation: "",
-    shortNameAmendment: "",
-    docusign: "",
-    paceCwid: "",
-    dashCwid: "",
-    signed: "",
-    focal3: "",
-    gst4060: "",
-    focal4: "",
-    paceWorkable: "",
-    dashWorkable: "",
-    globalPaceWorkable: "",
-    globalPaceActivePn: "",
-    consigned: "",
-    comments: "",
-    samEmail: "",
-    sbmEmail: "",
-    paceLiability: "",
-    dashLiability: "",
-    paceLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
-    dashLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
-    serializationSupplier: "",
-    appFocal: "",
-    strategySegment: "",
-  });
-
-  const [touched, setTouched] = useState({});
-
+  
   // Apply incoming initialValues (edit mode) when they change
   useEffect(() => {
     if (!initialValues) return; 
@@ -280,6 +253,7 @@ export default forwardRef(function VendorForm({ initialValues }, ref) {
     },
   });
 
+
   const selectSx = (value, error = false) => ({
     ...inputBaseSx(error),
     color: value === "" ? "#6F8B9B" : theme.palette.text.primary,
@@ -303,6 +277,97 @@ export default forwardRef(function VendorForm({ initialValues }, ref) {
     py: error ? 0.5 : 0,
   });
 
+  function clearVendorAutoFields() {
+    setForm((prev) => ({
+      ...prev,
+      vendorName: "",
+      vendorStatus: "",
+      region: "",
+      shippingLocation: "",
+      samEmail: "",
+      sbmEmail: "",
+    }));
+  }
+
+  //Fetch method to auto pull data with vendor code
+
+  function getVendorData(vendorCode) {
+    if (!vendorCode || vendorCode.trim() === "") {
+      setNotification({
+        open: true,
+        message: "Please enter a valid vendor code.",
+        type: "warning",
+      });
+      return;
+    }
+
+    setLoading(true);
+
+    const fetchData = async () => {
+      console.log("Fetching Vendor Auto-Fill Data...");
+
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.GetVendorData}?VendorCode=${vendorCode}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.text().then((data) => {
+          const parsedData = JSON.parse(data);
+          if (parsedData && parsedData.length > 0) {
+            const vendor = parsedData[0];
+
+            // Auto-fill only the required fields
+            setForm((prev) => ({
+              ...prev,
+              vendorName: vendor.VendorName || "",
+              vendorStatus: vendor.VendorStatus || "",
+              region: vendor.Region || "",
+              shippingLocation: vendor.Location || "",
+              samEmail: vendor.SAM || "",
+              sbmEmail: vendor.SBM || "",
+            }));
+
+            setNotification({
+              open: true,
+              message: "Vendor data fetched successfully",
+              type: "success",
+            });
+          } else {
+            clearVendorAutoFields();
+            setNotification({
+              open: true,
+              message: "No vendor data found for this code.",
+              type: "warning",
+            });
+          }
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error(text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    };
+
+    fetchData().catch((error) => {
+      console.error("Error fetching vendor data:", error);
+      setNotification({ open: true, message: error.message, type: "error" });
+      setLoading(false);
+      clearVendorAutoFields();
+    });
+  }
+  useEffect(() => {
+    getVendorData();
+  }, []);
   return (
     <Box sx={{ maxWidth: 1200, mx: "auto" }}>
       <Box
@@ -325,8 +390,11 @@ export default forwardRef(function VendorForm({ initialValues }, ref) {
                   placeholder="Enter  Vendor Code"
                   value={form.vendorCode}
                   onChange={(e) => setField("vendorCode", e.target.value)}
-                  onBlur={() => markTouched("vendorCode")}
-                  sx={inputBaseSx(showError("vendorCode"))}
+                  onBlur={() => {
+                    markTouched("vendorCode");
+                    getVendorData(form.vendorCode);
+                  }}
+                  sx={inputBaseSx(showError("vendorCode", (f) => !f.vendorCode))}
                 />
                 {showError("vendorCode") && (
                   <Typography
@@ -338,10 +406,7 @@ export default forwardRef(function VendorForm({ initialValues }, ref) {
               </FieldRow>
 
               {/* Row: Vendor Name (display-only) */}
-              <FieldRow
-                label="Vendor Name"
-                value="Paradigm Manufacturing Incorp..."
-              />
+              <FieldRow label="Vendor Name" value={form.vendorName || "-"} />
 
               {/* Row: Vendor Status (display-only, dynamic) */}
               <FieldRow label="Vendor Status">
@@ -618,10 +683,12 @@ export default forwardRef(function VendorForm({ initialValues }, ref) {
               <FieldRow label="APP Contracting Focal #">
                 <Box
                   component="select"
-                  value={form.focal3}
-                  onChange={(e) => setField("focal3", e.target.value)}
-                  onBlur={() => markTouched("focal3")}
-                  sx={selectSx(form.focal3)}
+                  value={form.AppContractingFocal}
+                  onChange={(e) =>
+                    setField("AppContractingFocal", e.target.value)
+                  }
+                  onBlur={() => markTouched("AppContractingFocal")}
+                  sx={selectSx(form.AppContractingFocal)}
                 >
                   <option value="" disabled>
                     Select

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ModuleRegistry } from "ag-grid-community";
 import { AllCommunityModule } from "ag-grid-community";
 import "ag-grid-community/styles/ag-theme-alpine.css";
@@ -11,14 +11,17 @@ import Table from "./Comps/Table";
 import BulkAction from "./Comps/BulkAction";
 import FlipHeader from "./Comps/FlipHeader";
 import { useRef } from "react";
-import { columnDefs, staticData } from "./AppSupplierData";
+import { columnDefs } from "./AppSupplierData";
 import EditVendorDrawer from "./Comps/EditDialog/EditVendorDrawer";
+import { setLoading, setNotification } from "../../../Services/service";
+import { Server } from "../../../../public/Environment/Server";
+import { Urls } from "../../../../public/Environment/Urls";
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 export default function AppList() {
   const [loading] = useState(false);
-  const [rowData, setRowData] = useState(staticData);
+  const [rowData, setRowData] = useState();
   const [openForm, setOpenForm] = useState(false);
   const [bulkMode, setBulkMode] = useState(false);
   const [selectedCount, setSelectedCount] = useState(0);
@@ -26,6 +29,44 @@ export default function AppList() {
   const tableRef = useRef(null);
   const [editOpen, setEditOpen] = useState(false);
   const [editRow, setEditRow] = useState(null);
+
+  const GetAPPCSupplierList = async () => {
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.GetAPPCSupplierList}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.json().then((data) => {
+          setRowData(data);
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error(text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    } catch (error) {
+      console.error("Fetch error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetAPPCSupplierList();
+  }, []);
+
 
   const handleAddClick = () => {
     setOpenForm(true);

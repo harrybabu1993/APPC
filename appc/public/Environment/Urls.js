@@ -4,5 +4,6 @@ export const Urls = {
   },
   APPCSupplierList: {
     GetAPPCSupplierList: "APPCData/GetAPPCSupplierList",
+    GetVendorData:  "APPCData/GetVendorData",
   }
 };

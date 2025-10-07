@@ -4,7 +4,17 @@ import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import VendorForm from "./AddForm";
 import ReviewVendorDialog from "./ReviewVendorDialog";
 
-export default function AddDialog({ open, onClose, onAdd, onReset }) {
+export default function AddDialog({ open, onClose }) {
+  const [form, setForm] = useState(initialForm);
+  const [touched, setTouched] = useState({});
+
+  //Reset Form
+  function onReset() {
+    console.log("Reset");
+    setForm(initialForm);
+    setTouched({});
+  }
+
   const formRef = useRef(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState(null);
@@ -12,7 +22,7 @@ export default function AddDialog({ open, onClose, onAdd, onReset }) {
   const handlePrimaryAdd = () => {
     if (!formRef.current) return;
     const { valid } = formRef.current.validate();
-    if (!valid) return; 
+    if (!valid) return;
     setPendingValues(formRef.current.getValues());
     setReviewOpen(true);
   };
@@ -65,7 +75,13 @@ export default function AddDialog({ open, onClose, onAdd, onReset }) {
           </Button>,
         ]}
       >
-        <VendorForm ref={formRef} />
+        <VendorForm
+          ref={formRef}
+          form={form}
+          setForm={setForm}
+          touched={touched}
+          setTouched={setTouched}
+        />
       </BigDrawer>
 
       <ReviewVendorDialog
@@ -78,3 +94,35 @@ export default function AddDialog({ open, onClose, onAdd, onReset }) {
     </>
   );
 }
+
+const initialForm = {
+  vendorCode: "",
+    plants: new Set(),
+    region: "",
+    shippingLocation: "",
+    shortNameAmendment: "",
+    docusign: "",
+    paceCwid: "",
+    dashCwid: "",
+    signed: "",
+    focal3: "",
+    gst4060: "",
+    focal4: "",
+    paceWorkable: "",
+    dashWorkable: "",
+    globalPaceWorkable: "",
+    globalPaceActivePn: "",
+    consigned: "",
+    comments: "",
+    samEmail: "",
+    sbmEmail: "",
+    paceLiability: "",
+    dashLiability: "",
+    paceLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
+    dashLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
+    serializationSupplier: "",
+    appFocal: "",
+    strategySegment: "",
+};
+
+
