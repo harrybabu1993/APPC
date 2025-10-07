@@ -477,7 +477,7 @@
 .ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-header,
 .ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-cols-container {
   position: relative;
-  z-index: 5; 
+  z-index: 5;
 }
 /* Crisp seam line exactly at the boundary */
 .ag-theme-quartz.has-h-scroll-left .ag-pinned-left-header::before,
@@ -487,13 +487,13 @@
   content: "";
   position: absolute;
   top: 0;
-  right: 0; 
+  right: 0;
   width: 1px;
   height: 100%;
-  background: #d0d0d0; 
+  background: #d0d0d0;
   pointer-events: none;
 }
-/* Soft drop shadow that sits just outside the pinned area, to the right */
+/* Outside drop shadow to the right of pinned area */
 .ag-theme-quartz.has-h-scroll-left .ag-pinned-left-header::after,
 .ag-theme-quartz.has-h-scroll-left .ag-pinned-left-cols-container::after,
 .ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-header::after,
@@ -501,8 +501,8 @@
   content: "";
   position: absolute;
   top: 0;
-  right: 0; /* start exactly at the edge */
-  width: 10px; /* width of the fade inside edge */
+  right: -14px; /* Place shadow outside pinned area */
+  width: 16px; /* Wider for more visible shadow */
   height: 100%;
   pointer-events: none;
   background: linear-gradient(

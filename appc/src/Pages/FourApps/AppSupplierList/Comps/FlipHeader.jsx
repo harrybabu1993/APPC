@@ -18,6 +18,8 @@ export default function FlipHeader({
 
   const theme = useTheme();
   const isSmall = useMediaQuery(theme.breakpoints.down("md"));
+  const isTablet = useMediaQuery(theme.breakpoints.between("sm", "md"));
+  const isMediumLaptop = useMediaQuery(theme.breakpoints.between("md", "lg"));
 
   useEffect(() => {
     if (!autoHeight && height) {
@@ -42,7 +44,16 @@ export default function FlipHeader({
   }, [flipped, autoHeight, height]);
 
   const h = autoHeight || !height ? dynH : height;
-  const inflationFactor = typeof h === "number" ? (isSmall ? 1.8 : 1.3) : 1;
+  const inflationFactor =
+    typeof h === "number"
+      ? isSmall
+        ? 2.2
+        : isTablet
+        ? 1.8
+        : isMediumLaptop
+        ? 1.4
+        : 1.1
+      : 1;
   const inflatedH = typeof h === "number" ? Math.ceil(h * inflationFactor) : h;
 
   const axis = flipAxis === "y" ? "Y" : "X";

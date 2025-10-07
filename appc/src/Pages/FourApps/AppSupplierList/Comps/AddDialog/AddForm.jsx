@@ -1,4 +1,9 @@
-import React, { useState } from "react";
+import React, {
+  useState,
+  forwardRef,
+  useImperativeHandle,
+  useEffect,
+} from "react";
 import { Box, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 
@@ -115,7 +120,7 @@ function FieldRow({
 }
 
 // Export the form that uses the reusable SectionTitle via Section/SectionGroup
-export default function VendorForm() {
+export default forwardRef(function VendorForm({ initialValues }, ref) {
   const theme = useTheme();
   const [form, setForm] = useState({
     vendorCode: "",
@@ -133,6 +138,7 @@ export default function VendorForm() {
     paceWorkable: "",
     dashWorkable: "",
     globalPaceWorkable: "",
+    globalPaceActivePn: "",
     consigned: "",
     comments: "",
     samEmail: "",
@@ -147,6 +153,100 @@ export default function VendorForm() {
   });
 
   const [touched, setTouched] = useState({});
+
+  // Apply incoming initialValues (edit mode) when they change
+  useEffect(() => {
+    if (!initialValues) return; 
+    setForm((prev) => {
+      const mapped = { ...prev };
+      Object.entries(initialValues).forEach(([k, v]) => {
+        if (k === "plants") {
+          // Expect Set or array
+          if (v instanceof Set) mapped.plants = new Set(Array.from(v));
+          else if (Array.isArray(v)) mapped.plants = new Set(v);
+        } else if (k in mapped) {
+          mapped[k] = v ?? mapped[k];
+        }
+      });
+      return mapped;
+    });
+    setTouched({});
+  }, [initialValues]);
+
+  // Required predicates (excluding CWID either-or group handled separately)
+  const required = {
+    vendorCode: (f) => !!f.vendorCode,
+    plants: (f) => f.plants.size > 0,
+    shortNameAmendment: (f) => !!f.shortNameAmendment,
+    gst4060: (f) => !!f.gst4060,
+    focal4: (f) => !!f.focal4,
+    paceWorkable: (f) => !!f.paceWorkable,
+    dashWorkable: (f) => !!f.dashWorkable,
+    consigned: (f) => !!f.consigned,
+    serializationSupplier: (f) => !!f.serializationSupplier,
+  };
+
+  const errorText = {
+    vendorCode: "Vendor Code is required",
+    plants: "Select at least one Plant",
+    shortNameAmendment: "Short Name for Amendment is required",
+    cwidGroup: "Enter at least one of PACE CWID or DASH CWID",
+    gst4060: "GST Agency Status is required",
+    focal4: "APP Contracting Focal is required",
+    paceWorkable: "PACE Workable Status is required",
+    dashWorkable: "DASH Workable Status is required",
+    consigned: "Consigned selection is required",
+    serializationSupplier: "Serialization Supplier selection is required",
+  };
+
+  const validate = () => {
+    const t = { ...touched };
+    Object.keys(required).forEach((k) => (t[k] = true));
+    t.paceCwid = true;
+    t.dashCwid = true;
+    setTouched(t);
+    const missingSingles = Object.entries(required)
+      .filter(([, fn]) => !fn(form))
+      .map(([k]) => k);
+    const cwidMissing = !form.paceCwid && !form.dashCwid ? ["cwidGroup"] : [];
+    const all = [...missingSingles, ...cwidMissing];
+    return { valid: all.length === 0, errors: all };
+  };
+  const getValues = () => ({ ...form, plants: Array.from(form.plants) });
+  const reset = () => {
+    setForm((prev) => ({
+      ...prev,
+      vendorCode: "",
+      plants: new Set(),
+      shortNameAmendment: "",
+      paceCwid: "",
+      dashCwid: "",
+      gst4060: "",
+      focal4: "",
+      paceWorkable: "",
+      dashWorkable: "",
+      consigned: "",
+      serializationSupplier: "",
+      comments: "",
+      paceLiability: "",
+      dashLiability: "",
+      paceLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
+      dashLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
+    }));
+    setTouched({});
+  };
+  useImperativeHandle(ref, () => ({ validate, getValues, reset }));
+
+  const showError = (field) => {
+    if (field === "cwidGroup") {
+      return (
+        (touched.paceCwid || touched.dashCwid) &&
+        !form.paceCwid &&
+        !form.dashCwid
+      );
+    }
+    return touched[field] && required[field] && !required[field](form);
+  };
   const setField = (name, value) =>
     setForm((prev) => ({ ...prev, [name]: value }));
   const markTouched = (name) => setTouched((t) => ({ ...t, [name]: true }));
@@ -179,7 +279,7 @@ export default function VendorForm() {
         : theme.palette.primary.main,
     },
   });
-  
+
   const selectSx = (value, error = false) => ({
     ...inputBaseSx(error),
     color: value === "" ? "#6F8B9B" : theme.palette.text.primary,
@@ -226,8 +326,15 @@ export default function VendorForm() {
                   value={form.vendorCode}
                   onChange={(e) => setField("vendorCode", e.target.value)}
                   onBlur={() => markTouched("vendorCode")}
-                  sx={inputBaseSx(hasError("vendorCode", (f) => !f.vendorCode))}
+                  sx={inputBaseSx(showError("vendorCode"))}
                 />
+                {showError("vendorCode") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.vendorCode}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* Row: Vendor Name (display-only) */}
@@ -236,16 +343,21 @@ export default function VendorForm() {
                 value="Paradigm Manufacturing Incorp..."
               />
 
-              {/* Row: Vendor Status (display-only, green) */}
+              {/* Row: Vendor Status (display-only, dynamic) */}
               <FieldRow label="Vendor Status">
                 <Typography
-                  sx={{
+                  sx={(t) => ({
                     fontSize: 12,
                     fontWeight: 600,
-                    color: (t) => t.palette.success?.main || "#2e7d32",
-                  }}
+                    color:
+                      (initialValues?.vendorStatus ||
+                        form.vendorStatus ||
+                        "Active") === "Inactive"
+                        ? t.palette.error?.main || "#c62828"
+                        : t.palette.success?.main || "#2e7d32",
+                  })}
                 >
-                  Active
+                  {initialValues?.vendorStatus || form.vendorStatus || "Active"}
                 </Typography>
               </FieldRow>
             </Section>
@@ -259,7 +371,7 @@ export default function VendorForm() {
                     flexWrap: "wrap",
                   }}
                 >
-                  {["4060", "4070", "4030", "4020"].map((code) => (
+                  {["4060", "4070", "4080", "4090"].map((code) => (
                     <Box
                       key={code}
                       component="label"
@@ -287,7 +399,7 @@ export default function VendorForm() {
                           height: 15,
                           mr: 1,
                           accentColor: (t) =>
-                            hasError("plants", (f) => f.plants.size === 0)
+                            showError("plants")
                               ? t.palette.error.main
                               : t.palette.primary.main,
                         }}
@@ -296,15 +408,10 @@ export default function VendorForm() {
                         sx={{
                           fontSize: 12,
                           color: (t) =>
-                            hasError("plants", (f) => f.plants.size === 0)
+                            showError("plants")
                               ? t.palette.error.main
                               : t.palette.text.primary,
-                          fontWeight: hasError(
-                            "plants",
-                            (f) => f.plants.size === 0
-                          )
-                            ? 700
-                            : 400,
+                          fontWeight: showError("plants") ? 700 : 400,
                         }}
                       >
                         {code}
@@ -312,6 +419,13 @@ export default function VendorForm() {
                     </Box>
                   ))}
                 </Stack>
+                {showError("plants") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.plants}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* Row: Region (native select) */}
@@ -364,10 +478,15 @@ export default function VendorForm() {
                     setField("shortNameAmendment", e.target.value)
                   }
                   onBlur={() => markTouched("shortNameAmendment")}
-                  sx={inputBaseSx(
-                    hasError("shortNameAmendment", (f) => !f.shortNameAmendment)
-                  )}
+                  sx={inputBaseSx(showError("shortNameAmendment"))}
                 />
+                {showError("shortNameAmendment") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.shortNameAmendment}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* Docusign (required) Yes/No */}
@@ -424,7 +543,7 @@ export default function VendorForm() {
                     left: 10,
                   }}
                 >
-                  One option is required *
+                  Anyone is Mandatory *
                 </Typography>
 
                 {/* PACE CWID */}
@@ -436,8 +555,20 @@ export default function VendorForm() {
                     value={form.paceCwid}
                     onChange={(e) => setField("paceCwid", e.target.value)}
                     onBlur={() => markTouched("paceCwid")}
-                    sx={inputBaseSx(hasError("paceCwid", (f) => !f.paceCwid))}
+                    sx={inputBaseSx(showError("paceCwid"))}
                   />
+                  {showError("paceCwid") && (
+                    <Typography
+                      sx={{
+                        fontSize: 11,
+                        color: "error.main",
+                        ml: 1,
+                        mt: 0.25,
+                      }}
+                    >
+                      {errorText.paceCwid}
+                    </Typography>
+                  )}
                 </FieldRow>
 
                 {/* DASH CWID */}
@@ -449,24 +580,36 @@ export default function VendorForm() {
                     value={form.dashCwid}
                     onChange={(e) => setField("dashCwid", e.target.value)}
                     onBlur={() => markTouched("dashCwid")}
-                    sx={inputBaseSx(hasError("dashCwid", (f) => !f.dashCwid))}
+                    sx={inputBaseSx(showError("dashCwid"))}
                   />
+                  {showError("dashCwid") && (
+                    <Typography
+                      sx={{
+                        fontSize: 11,
+                        color: "error.main",
+                        ml: 1,
+                        mt: 0.25,
+                      }}
+                    >
+                      {errorText.dashCwid}
+                    </Typography>
+                  )}
                 </FieldRow>
               </Box>
 
-              {/* PACE/DASH Agreement Signed (select) */}
+              {/* PACE/DASH Agreement Signed (display-only) */}
               <FieldRow label="PACE/DASH Agreement Signed">
                 <Box
                   component="input"
                   type="text"
-                  placeholder="Yes/ No"
+                  placeholder="PACE: N/A, DASH: N/A"
                   value={form.signed}
                   onChange={(e) => setField("signed", e.target.value)}
                   disabled
                   sx={{
                     ...inputBaseSx(false),
                     backgroundColor: "#F2F5F7",
-                    color: "#9BA7AE",
+                    color: form.signed ? "#333" : "#9BA7AE",
                   }}
                 />
               </FieldRow>
@@ -522,6 +665,13 @@ export default function VendorForm() {
                     </Box>
                   ))}
                 </Stack>
+                {showError("gst4060") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.gst4060}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* APP Contracting Focal (required select) */}
@@ -531,10 +681,7 @@ export default function VendorForm() {
                   value={form.focal4}
                   onChange={(e) => setField("focal4", e.target.value)}
                   onBlur={() => markTouched("focal4")}
-                  sx={selectSx(
-                    form.focal4,
-                    hasError("focal4", (f) => !f.focal4)
-                  )}
+                  sx={selectSx(form.focal4, showError("focal4"))}
                 >
                   <option value="" disabled>
                     Select
@@ -543,6 +690,13 @@ export default function VendorForm() {
                   <option value="f2">Focal 2</option>
                   <option value="f3">Focal 3</option>
                 </Box>
+                {showError("focal4") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.focal4}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* PACE Workable Status (required) */}
@@ -552,10 +706,7 @@ export default function VendorForm() {
                   value={form.paceWorkable}
                   onChange={(e) => setField("paceWorkable", e.target.value)}
                   onBlur={() => markTouched("paceWorkable")}
-                  sx={selectSx(
-                    form.paceWorkable,
-                    hasError("paceWorkable", (f) => !f.paceWorkable)
-                  )}
+                  sx={selectSx(form.paceWorkable, showError("paceWorkable"))}
                 >
                   <option value="" disabled>
                     Select
@@ -564,6 +715,13 @@ export default function VendorForm() {
                   <option value="Not Workable">Not Workable</option>
                   <option value="Pending">Pending</option>
                 </Box>
+                {showError("paceWorkable") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.paceWorkable}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* DASH Workable Status (required) */}
@@ -573,10 +731,7 @@ export default function VendorForm() {
                   value={form.dashWorkable}
                   onChange={(e) => setField("dashWorkable", e.target.value)}
                   onBlur={() => markTouched("dashWorkable")}
-                  sx={selectSx(
-                    form.dashWorkable,
-                    hasError("dashWorkable", (f) => !f.dashWorkable)
-                  )}
+                  sx={selectSx(form.dashWorkable, showError("dashWorkable"))}
                 >
                   <option value="" disabled>
                     Select
@@ -585,6 +740,13 @@ export default function VendorForm() {
                   <option value="Not Workable">Not Workable</option>
                   <option value="Pending">Pending</option>
                 </Box>
+                {showError("dashWorkable") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.dashWorkable}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* Global PACE Workable: Yes/No */}
@@ -651,6 +813,13 @@ export default function VendorForm() {
                     </Box>
                   ))}
                 </Stack>
+                {showError("consigned") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.consigned}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* Comments (textarea) */}
@@ -674,7 +843,10 @@ export default function VendorForm() {
               </FieldRow>
 
               {/* Global PACE w/ Active PN (display-only) */}
-              <FieldRow label="Global PACE w/ Active PN" value="Yes /No" />
+              <FieldRow
+                label="Global PACE w/ Active PN"
+                value={form.globalPaceActivePn || "N/A"}
+              />
             </Section>
           </SectionGroup>
         </Box>
@@ -784,7 +956,7 @@ export default function VendorForm() {
                         Plant Code :
                       </Typography>
                     </Box>
-                    {["4060", "4070", "4030", "4020"].map((code) => (
+                    {["4060", "4070", "4080", "4090"].map((code) => (
                       <Box
                         key={code}
                         sx={{ display: "flex", alignItems: "center" }}
@@ -965,12 +1137,7 @@ export default function VendorForm() {
                     direction="row"
                     spacing={1}
                     alignItems="center"
-                    sx={checkboxGroupBorder(
-                      hasError(
-                        "serializationSupplier",
-                        (f) => !f.serializationSupplier
-                      )
-                    )}
+                    sx={checkboxGroupBorder(showError("serializationSupplier"))}
                   >
                     {[
                       { label: "Yes", value: "yes" },
@@ -1002,6 +1169,13 @@ export default function VendorForm() {
                       </Box>
                     ))}
                   </Stack>
+                  {showError("serializationSupplier") && (
+                    <Typography
+                      sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    >
+                      {errorText.serializationSupplier}
+                    </Typography>
+                  )}
                 </FieldRow>
               </Box>
             </Section>
@@ -1044,6 +1218,6 @@ export default function VendorForm() {
       </Box>
     </Box>
   );
-}
+});
 
 export { SectionTitle, Section, SectionGroup };

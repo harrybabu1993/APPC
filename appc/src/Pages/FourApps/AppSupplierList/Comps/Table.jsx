@@ -65,6 +65,7 @@ const Table = forwardRef(function Table(
     bulkMode = false,
     onSelectionChanged,
     defaultSelectAll = false,
+    context = {},
   },
   ref
 ) {
@@ -146,7 +147,7 @@ const Table = forwardRef(function Table(
         paginationPageSizeSelector={[20, 30, 40, 50]}
         suppressCellFocus={true}
         enableCellTextSelection
-        context={{ bulkMode }}
+        context={{ bulkMode, ...context }}
         onGridReady={(params) => {
           gridApiRef.current = params.api;
           gridColumnApiRef.current = params.columnApi;

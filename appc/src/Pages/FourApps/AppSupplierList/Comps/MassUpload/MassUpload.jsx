@@ -157,8 +157,6 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
               >
                 <DownloadOutlinedIcon fontSize="small" color="primary" />
                 <MuiLink
-                  href="./Files/Vendors_MassUpload_Template.xlsx"
-                  download="Vendors_MassUpload_Template.xlsx"
                   underline="always"
                   color="primary.main"
                   sx={{ fontWeight: 600 }}

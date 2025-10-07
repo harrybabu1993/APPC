@@ -50,7 +50,7 @@ export default function BigDrawer({
           height: "50px",
           bgcolor: theme.palette.primary.main,
           color: theme.palette.common.white,
-          px: 3,
+          pl: 3,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",

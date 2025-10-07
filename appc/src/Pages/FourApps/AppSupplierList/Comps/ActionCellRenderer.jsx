@@ -8,10 +8,9 @@ export default function ActionCellRenderer(props) {
 
   const onEdit = (e) => {
     e?.stopPropagation?.();
-    // TODO: Wire real edit action here;
-    if (props?.api) {
-      // Example: emit a custom event or call props.context.onEdit
-      // props.context?.onEdit?.(props.data);
+    // Invoke edit handler passed through grid context
+    if (props?.context?.onEdit) {
+      props.context.onEdit(props.data, props.node?.rowIndex, props);
     }
   };
 
