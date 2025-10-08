@@ -37,7 +37,7 @@ function SectionTitle({ number, children }) {
   );
 }
 
-// Section wrapper used with SectionGroup to auto-assign numbers
+// Section wrapper used with SectionGroup to auto-number
 function Section({ title, number, children }) {
   return (
     <Box sx={{ m: 0, p: 0 }}>
@@ -124,19 +124,81 @@ function FieldRow({
 }
 
 // Export the form that uses the reusable SectionTitle via Section/SectionGroup
-export default forwardRef(function VendorForm({ initialValues,form, setForm, touched, setTouched  }, ref) {
+export default forwardRef(function VendorForm(
+  {
+    initialValues,
+    form: externalForm,
+    setForm: externalSetForm,
+    touched: externalTouched,
+    setTouched: externalSetTouched,
+  },
+  ref
+) {
   const theme = useTheme();
-  
+
+  // Internal state for edit mode (when initialValues provided without form/setForm)
+  const [internalForm, setInternalForm] = useState({
+    vendorCode: "",
+    plants: new Set(),
+    region: "",
+    shippingLocation: "",
+    vendorName: "",
+    vendorStatus: "",
+    shortNameAmendment: "",
+    docusign: "",
+    paceCwid: "",
+    dashCwid: "",
+    signed: "",
+    AppContractingFocal: "",
+    gst4060: "",
+    focal4: "",
+    paceWorkable: "",
+    dashWorkable: "",
+    globalPaceWorkable: "",
+    globalPaceActivePn: "",
+    consigned: "",
+    comments: "",
+    samEmail: "",
+    sbmEmail: "",
+    paceLiability: "",
+    dashLiability: "",
+    paceLT: { 4060: "", 4070: "", 4080: "", 4090: "" },
+    dashLT: { 4060: "", 4070: "", 4080: "", 4090: "" },
+    serializationSupplier: "",
+    appFocal: "",
+    strategySegment: "",
+  });
+  const [internalTouched, setInternalTouched] = useState({});
+
+  // Use external state if provided, otherwise use internal
+  const form = externalForm !== undefined ? externalForm : internalForm;
+  const setForm = externalSetForm || setInternalForm;
+  const touched =
+    externalTouched !== undefined ? externalTouched : internalTouched;
+  const setTouched = externalSetTouched || setInternalTouched;
+
   // Apply incoming initialValues (edit mode) when they change
   useEffect(() => {
-    if (!initialValues) return; 
+    if (!initialValues) return;
+    console.log("AddForm - Received initialValues:", initialValues);
+    console.log("AddForm - Received paceLT:", initialValues.paceLT);
+    console.log("AddForm - Received dashLT:", initialValues.dashLT);
     setForm((prev) => {
       const mapped = { ...prev };
       Object.entries(initialValues).forEach(([k, v]) => {
         if (k === "plants") {
-          // Expect Set or array
           if (v instanceof Set) mapped.plants = new Set(Array.from(v));
           else if (Array.isArray(v)) mapped.plants = new Set(v);
+        } else if (k === "paceLT" || k === "dashLT") {
+          // Ensure LT objects have proper structure with string keys
+          if (v && typeof v === "object") {
+            mapped[k] = {
+              4060: v["4060"] || v[4060] || "",
+              4070: v["4070"] || v[4070] || "",
+              4080: v["4080"] || v[4080] || "",
+              4090: v["4090"] || v[4090] || "",
+            };
+          }
         } else if (k in mapped) {
           mapped[k] = v ?? mapped[k];
         }
@@ -144,7 +206,14 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
       return mapped;
     });
     setTouched({});
-  }, [initialValues]);
+  }, [initialValues, setForm, setTouched]);
+
+  // Debug: Log form state when it changes
+  useEffect(() => {
+    console.log("AddForm - Current form.paceLT:", form.paceLT);
+    console.log("AddForm - Current form.dashLT:", form.dashLT);
+    console.log("AddForm - Current form.plants:", Array.from(form.plants));
+  }, [form.paceLT, form.dashLT, form.plants]);
 
   // Required predicates (excluding CWID either-or group handled separately)
   const required = {
@@ -203,8 +272,8 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
       comments: "",
       paceLiability: "",
       dashLiability: "",
-      paceLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
-      dashLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
+      paceLT: { 4060: "", 4070: "", 4080: "", 4090: "" },
+      dashLT: { 4060: "", 4070: "", 4080: "", 4090: "" },
     }));
     setTouched({});
   };
@@ -252,7 +321,6 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
         : theme.palette.primary.main,
     },
   });
-
 
   const selectSx = (value, error = false) => ({
     ...inputBaseSx(error),
@@ -324,7 +392,6 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
           if (parsedData && parsedData.length > 0) {
             const vendor = parsedData[0];
 
-            // Auto-fill only the required fields
             setForm((prev) => ({
               ...prev,
               vendorName: vendor.VendorName || "",
@@ -365,9 +432,8 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
       clearVendorAutoFields();
     });
   }
-  useEffect(() => {
-    getVendorData();
-  }, []);
+  // Removed auto-fetch on mount - only fetch on blur of vendorCode field
+
   return (
     <Box sx={{ maxWidth: 1200, mx: "auto" }}>
       <Box
@@ -394,7 +460,9 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
                     markTouched("vendorCode");
                     getVendorData(form.vendorCode);
                   }}
-                  sx={inputBaseSx(showError("vendorCode", (f) => !f.vendorCode))}
+                  sx={inputBaseSx(
+                    showError("vendorCode", (f) => !f.vendorCode)
+                  )}
                 />
                 {showError("vendorCode") && (
                   <Typography
@@ -415,14 +483,12 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
                     fontSize: 12,
                     fontWeight: 600,
                     color:
-                      (initialValues?.vendorStatus ||
-                        form.vendorStatus ||
-                        "Active") === "Inactive"
+                      (form.vendorStatus || "Active") === "Inactive"
                         ? t.palette.error?.main || "#c62828"
                         : t.palette.success?.main || "#2e7d32",
                   })}
                 >
-                  {initialValues?.vendorStatus || form.vendorStatus || "Active"}
+                  {form.vendorStatus || "Active"}
                 </Typography>
               </FieldRow>
             </Section>
@@ -927,14 +993,14 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
                 <Box
                   component="input"
                   type="text"
-                  placeholder="xxxxxx@amat.com"
+                  placeholder={form.samEmail ? "" : "xxxxxx@amat.com"}
                   value={form.samEmail}
                   onChange={(e) => setField("samEmail", e.target.value)}
                   disabled
                   sx={{
                     ...inputBaseSx(false),
                     backgroundColor: "#F2F5F7",
-                    color: "#9BA7AE",
+                    color: form.samEmail ? "#333" : "#9BA7AE",
                   }}
                 />
               </FieldRow>
@@ -942,14 +1008,14 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
                 <Box
                   component="input"
                   type="text"
-                  placeholder="xxxxxx@amat.com"
+                  placeholder={form.sbmEmail ? "" : "xxxxxx@amat.com"}
                   value={form.sbmEmail}
                   onChange={(e) => setField("sbmEmail", e.target.value)}
                   disabled
                   sx={{
                     ...inputBaseSx(false),
                     backgroundColor: "#F2F5F7",
-                    color: "#9BA7AE",
+                    color: form.sbmEmail ? "#333" : "#9BA7AE",
                   }}
                 />
               </FieldRow>
@@ -1100,15 +1166,19 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
                         PACE LT :
                       </Typography>
                     </Box>
-                    {["4060", "4070", "4030", "4020"].map((code) => {
+                    {["4060", "4070", "4080", "4090"].map((code) => {
                       const enabled = form.plants.has(code);
+                      const ltValue =
+                        form.paceLT?.[code] ||
+                        form.paceLT?.[Number(code)] ||
+                        "";
                       return (
                         <Box key={code}>
                           <Box
                             component="input"
                             type="text"
-                            placeholder="10"
-                            value={form.paceLT[code]}
+                            placeholder=""
+                            value={ltValue}
                             onChange={(e) =>
                               setForm((prev) => ({
                                 ...prev,
@@ -1161,15 +1231,19 @@ export default forwardRef(function VendorForm({ initialValues,form, setForm, tou
                         DASH LT :
                       </Typography>
                     </Box>
-                    {["4060", "4070", "4030", "4020"].map((code) => {
+                    {["4060", "4070", "4080", "4090"].map((code) => {
                       const enabled = form.plants.has(code);
+                      const ltValue =
+                        form.dashLT?.[code] ||
+                        form.dashLT?.[Number(code)] ||
+                        "";
                       return (
                         <Box key={code}>
                           <Box
                             component="input"
                             type="text"
-                            placeholder="10"
-                            value={form.dashLT[code]}
+                            placeholder=""
+                            value={ltValue}
                             onChange={(e) =>
                               setForm((prev) => ({
                                 ...prev,
