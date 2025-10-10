@@ -8,7 +8,8 @@ function getInitials(name = "") {
   return (first + last).toUpperCase();
 }
 
-const UserProfile = ({ name = "User", role, size = 36 }) => {
+// const UserProfile = ({ name = "User", role, size = 36 }) => {
+const UserProfile = ({name, role, onClick, size = 36 }) => {
   const initials = getInitials(name);
 
   return (
@@ -21,6 +22,7 @@ const UserProfile = ({ name = "User", role, size = 36 }) => {
           textAlign: "right",
           alignItems: "flex-end",
         }}
+        onClick={onClick}
       >
         <Typography sx={{ fontWeight: 300, fontSize: 14, color: "#fff" }}>
           {name}

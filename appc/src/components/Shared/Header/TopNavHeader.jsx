@@ -9,7 +9,7 @@ import {
   Tab,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { memo, useEffect } from "react";
+import { memo, useEffect, useState } from "react";
 import PersonIcon from "@mui/icons-material/Person";
 import UserProfile from "../UserProfile";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
@@ -20,6 +20,7 @@ import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
 import { PersonPinCircleOutlined } from "@mui/icons-material";
 import { getLoginUserDetails } from "../../../Services/service";
 import useUser from "../../../UserProvider/useUser";
+import AdminPage from "../../../Pages/FourApps/AppSupplierList/Comps/Admin";
 
 const tabNames = [
   "APP Contracting",
@@ -31,6 +32,8 @@ const tabNames = [
 // Tab rendering is controlled by parent (App.jsx)
 
 const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
+  const [open, setOpen] = useState(false);
+
   const theme = useTheme();
   // const [user, setUser] = useState(null);
   const user = useUser();
@@ -102,10 +105,21 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
 
               {/* Right - User Info */}
               {user ? (
-                <UserProfile name={user.userName} role="Admin" />
+                <UserProfile
+                  name={user.userName}
+                  role={user.role || "Admin"}
+                  onClick={() => setOpen(true)} // 👈 Open popup when clicked
+                />
               ) : (
                 <Typography variant="body2">Loading...</Typography>
               )}
+
+              {/* Admin Popup */}
+              <AdminPage
+                open={open}
+                onClose={() => setOpen(false)}
+                currentUserRole={user?.role || "Admin"}
+              />
             </Stack>
 
             {/* Header Row 2 */}

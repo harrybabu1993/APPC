@@ -146,10 +146,9 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
         r.Pace_Workable_Status || r.paceWorkableStatus || r.paceWorkable || "",
       dashWorkable:
         r.Dash_Workable_Status || r.dashWorkableStatus || r.dashWorkable || "",
-      globalPaceWorkable: normalizeYesNo(
-        r.Global_Pace_Workable || r.globalPaceWorkable
+      globalPaceEligibility: normalizeYesNo(
+        r.Global_Pace_Eligibility || r.globalPaceEligibility
       ),
-      globalPaceActivePn: r.Global_Pace || r.globalPaceActivePn || "",
       consigned: normalizeYesNo(r.Consigned || r.consigned),
       comments: r.Comments || r.comments || "",
       samEmail: r.SAM

@@ -52,7 +52,7 @@ export default function ReviewVendorDialog({
           ["GST 4060 Agency Status", clean(values.gst4060)],
           ["PACE Workable Status", clean(values.paceWorkable)],
           ["DASH Workable Status", clean(values.dashWorkable)],
-          ["Global PACE Workable", clean(values.globalPaceWorkable)],
+          ["Global PACE Eligibility", clean(values.globalPaceEligibility)],
           ["Consigned", clean(values.consigned)],
           ["Serialization Supplier", clean(values.serializationSupplier)],
         ],

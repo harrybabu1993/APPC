@@ -4,7 +4,7 @@ import React, {
   useImperativeHandle,
   useEffect,
 } from "react";
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, MenuItem, Select, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { setLoading, setNotification } from "../../../../../Services/service";
 import { Server } from "../../../../../../public/Environment/Server";
@@ -135,6 +135,7 @@ export default forwardRef(function VendorForm(
   ref
 ) {
   const theme = useTheme();
+  const [dropdowns, setDropdowns] = useState(initialDropdowns);
 
   // Internal state for edit mode (when initialValues provided without form/setForm)
   const [internalForm, setInternalForm] = useState({
@@ -151,11 +152,10 @@ export default forwardRef(function VendorForm(
     signed: "",
     AppContractingFocal: "",
     gst4060: "",
-    focal4: "",
+    AppContractingFocal: "",
     paceWorkable: "",
     dashWorkable: "",
-    globalPaceWorkable: "",
-    globalPaceActivePn: "",
+    globalPaceEligibility: "",
     consigned: "",
     comments: "",
     samEmail: "",
@@ -221,7 +221,7 @@ export default forwardRef(function VendorForm(
     plants: (f) => f.plants.size > 0,
     shortNameAmendment: (f) => !!f.shortNameAmendment,
     gst4060: (f) => !!f.gst4060,
-    focal4: (f) => !!f.focal4,
+    AppContractingFocal: (f) => !!f.AppContractingFocal,
     paceWorkable: (f) => !!f.paceWorkable,
     dashWorkable: (f) => !!f.dashWorkable,
     consigned: (f) => !!f.consigned,
@@ -234,7 +234,7 @@ export default forwardRef(function VendorForm(
     shortNameAmendment: "Short Name for Amendment is required",
     cwidGroup: "Enter at least one of PACE CWID or DASH CWID",
     gst4060: "GST Agency Status is required",
-    focal4: "APP Contracting Focal is required",
+    AppContractingFocal: "APP Contracting Focal is required",
     paceWorkable: "PACE Workable Status is required",
     dashWorkable: "DASH Workable Status is required",
     consigned: "Consigned selection is required",
@@ -264,7 +264,7 @@ export default forwardRef(function VendorForm(
       paceCwid: "",
       dashCwid: "",
       gst4060: "",
-      focal4: "",
+      AppContractingFocal: "",
       paceWorkable: "",
       dashWorkable: "",
       consigned: "",
@@ -289,8 +289,21 @@ export default forwardRef(function VendorForm(
     }
     return touched[field] && required[field] && !required[field](form);
   };
-  const setField = (name, value) =>
-    setForm((prev) => ({ ...prev, [name]: value }));
+  // const setField = (name, value) =>
+  //   setForm((prev) => ({ ...prev, [name]: value }));
+  function setField(field, value) {
+    setForm((prev) => {
+      const updatedForm = { ...prev, [field]: value };
+
+      // Update the signed field dynamically
+      let paceStatus = updatedForm.paceCwid ? "yes" : "No";
+      let dashStatus = updatedForm.dashCwid ? "yes" : "No";
+
+      updatedForm.signed = `PACE: ${paceStatus}, DASH: ${dashStatus}`;
+
+      return updatedForm;
+    });
+  }
   const markTouched = (name) => setTouched((t) => ({ ...t, [name]: true }));
   const hasError = (name, predicate) =>
     touched[name] && predicate ? predicate(form) : false;
@@ -397,7 +410,7 @@ export default forwardRef(function VendorForm(
               vendorName: vendor.VendorName || "",
               vendorStatus: vendor.VendorStatus || "",
               region: vendor.Region || "",
-              shippingLocation: vendor.Location || "",
+              shippingLocation: vendor.location || "",
               samEmail: vendor.SAM || "",
               sbmEmail: vendor.SBM || "",
             }));
@@ -432,6 +445,45 @@ export default forwardRef(function VendorForm(
       clearVendorAutoFields();
     });
   }
+
+  function getFormDropdown() {
+    setLoading(true);
+    const fetchData = async () => {
+      console.log("CALLED GET DROPDOWNS");
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.GetDropdownData}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.json().then((data) => {
+          setDropdowns(data);
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error(text);
+          // setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    };
+    fetchData().catch((error) => {
+      console.error(error);
+      // setNotification({ open: true, message: error.message, type: "error" });
+      setLoading(false);
+    });
+  }
+
+  useEffect(() => {
+    getFormDropdown();
+  }, []);
+
   // Removed auto-fetch on mount - only fetch on blur of vendorCode field
 
   return (
@@ -494,14 +546,9 @@ export default forwardRef(function VendorForm(
             </Section>
             <Section title="Plant & Region Details">
               {/* Row: Plant (required) with native checkboxes */}
+
               <FieldRow label="Plant" required>
-                <Stack
-                  direction="row"
-                  spacing={2}
-                  sx={{
-                    flexWrap: "wrap",
-                  }}
-                >
+                <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
                   {["4060", "4070", "4080", "4090"].map((code) => (
                     <Box
                       key={code}
@@ -520,8 +567,15 @@ export default forwardRef(function VendorForm(
                           setTouched((t) => ({ ...t, plants: true }));
                           setForm((prev) => {
                             const next = new Set(prev.plants);
-                            if (e.target.checked) next.add(code);
-                            else next.delete(code);
+                            if (e.target.checked) {
+                              next.add(code);
+                            } else {
+                              next.delete(code);
+                              // Auto-clear GST 4060 field if unchecked
+                              if (code === "4060") {
+                                return { ...prev, plants: next, gst4060: "" };
+                              }
+                            }
                             return { ...prev, plants: next };
                           });
                         }}
@@ -550,6 +604,7 @@ export default forwardRef(function VendorForm(
                     </Box>
                   ))}
                 </Stack>
+
                 {showError("plants") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
@@ -589,11 +644,12 @@ export default forwardRef(function VendorForm(
                   <option value="" disabled>
                     Select
                   </option>
-                  <option value="China">China</option>
-                  <option value="Japan">Japan</option>
-                  <option value="Germany">Germany</option>
-                  <option value="USA">USA</option>
-                  <option value="India">India</option>
+
+                  {dropdowns.location?.map((loc, index) => (
+                    <option key={index} value={loc}>
+                      {loc}
+                    </option>
+                  ))}
                 </Box>
               </FieldRow>
             </Section>
@@ -674,7 +730,7 @@ export default forwardRef(function VendorForm(
                     left: 10,
                   }}
                 >
-                  Anyone is Mandatory *
+                  Any one is Mandatory *
                 </Typography>
 
                 {/* PACE CWID */}
@@ -733,7 +789,7 @@ export default forwardRef(function VendorForm(
                 <Box
                   component="input"
                   type="text"
-                  placeholder="PACE: N/A, DASH: N/A"
+                  placeholder="PACE: No, DASH: No"
                   value={form.signed}
                   onChange={(e) => setField("signed", e.target.value)}
                   disabled
@@ -746,7 +802,49 @@ export default forwardRef(function VendorForm(
               </FieldRow>
 
               {/* APP Contracting Focal # (select) */}
-              <FieldRow label="APP Contracting Focal #">
+            </Section>
+            <Section title="Contracting Ops">
+              {/* 4060 GST Agency Status (required) radio group */}
+
+              {/* 4060 GST Agency Status Field */}
+              <FieldRow
+                label="4060 GST Agency Status"
+                required={form.plants.has("4060")} // ✅ Only required if 4060 selected
+                asteriskSameColor // ✅ Keeps asterisk red
+                showAsterisk={form.plants.has("4060")} // ✅ Dynamically show/hide asterisk
+              >
+                <Box
+                  component="select"
+                  value={form.gst4060}
+                  onChange={(e) => setField("gst4060", e.target.value)}
+                  onBlur={() => markTouched("gst4060")}
+                  sx={{
+                    ...selectSx(form.gst4060, showError("gst4060")),
+                    bgcolor: form.plants.has("4060") ? "white" : "#f5f5f5",
+                    cursor: form.plants.has("4060") ? "pointer" : "not-allowed",
+                    opacity: form.plants.has("4060") ? 1 : 0.6, // subtle disabled look
+                  }}
+                  disabled={!form.plants.has("4060")}
+                >
+                  <option value="" disabled>
+                    Select
+                  </option>
+                  <option value="completed">Completed</option>
+                  <option value="not-required">Not Required</option>
+                  <option value="pending">Pending</option>
+                </Box>
+
+                {/* ✅ Show error only if 4060 selected */}
+                {form.plants.has("4060") && showError("gst4060") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.gst4060}
+                  </Typography>
+                )}
+              </FieldRow>
+              {/* APP Contracting Focal (required select) */}
+              <FieldRow label="APP Contracting Focal" required>
                 <Box
                   component="select"
                   value={form.AppContractingFocal}
@@ -756,78 +854,19 @@ export default forwardRef(function VendorForm(
                   onBlur={() => markTouched("AppContractingFocal")}
                   sx={selectSx(form.AppContractingFocal)}
                 >
-                  <option value="" disabled>
-                    Select
-                  </option>
-                  <option value="f1">Focal 1</option>
-                  <option value="f2">Focal 2</option>
-                  <option value="f3">Focal 3</option>
-                </Box>
-              </FieldRow>
-            </Section>
-            <Section title="Contracting Ops">
-              {/* 4060 GST Agency Status (required) radio group */}
-              <FieldRow label="4060 GST Agency Status" required>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  {[
-                    { label: "Completed", value: "completed" },
-                    { label: "Not Required", value: "not-required" },
-                    { label: "Pending Sign", value: "pending" },
-                  ].map((opt) => (
-                    <Box
-                      key={opt.value}
-                      component="label"
-                      sx={{ display: "inline-flex", alignItems: "center" }}
-                    >
-                      <Box
-                        component="input"
-                        type="radio"
-                        name="gst4060"
-                        value={opt.value}
-                        checked={form.gst4060 === opt.value}
-                        onChange={(e) => {
-                          setField("gst4060", e.target.value);
-                          markTouched("gst4060");
-                        }}
-                        sx={{
-                          mr: 1,
-                          accentColor: (t) => t.palette.primary.main,
-                        }}
-                      />
-                      <Typography sx={{ fontSize: 12 }}>{opt.label}</Typography>
-                    </Box>
-                  ))}
-                </Stack>
-                {showError("gst4060") && (
-                  <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
-                  >
-                    {errorText.gst4060}
-                  </Typography>
-                )}
-              </FieldRow>
+                  <option value="">Select</option>
 
-              {/* APP Contracting Focal (required select) */}
-              <FieldRow label="APP Contracting Focal" required>
-                <Box
-                  component="select"
-                  value={form.focal4}
-                  onChange={(e) => setField("focal4", e.target.value)}
-                  onBlur={() => markTouched("focal4")}
-                  sx={selectSx(form.focal4, showError("focal4"))}
-                >
-                  <option value="" disabled>
-                    Select
-                  </option>
-                  <option value="f1">Focal 1</option>
-                  <option value="f2">Focal 2</option>
-                  <option value="f3">Focal 3</option>
+                  {dropdowns.user_Name?.map((name, index) => (
+                    <option key={index} value={name}>
+                      {name}
+                    </option>
+                  ))}
                 </Box>
-                {showError("focal4") && (
+                {showError("AppContractingFocal") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.focal4}
+                    {errorText.AppContractingFocal}
                   </Typography>
                 )}
               </FieldRow>
@@ -883,11 +922,11 @@ export default forwardRef(function VendorForm(
               </FieldRow>
 
               {/* Global PACE Workable: Yes/No */}
-              <FieldRow label="Global PACE Workable">
+              <FieldRow label="Global PACE Eligibility">
                 <Stack direction="row" spacing={1} alignItems="center">
                   {[
-                    { label: "Yes", value: "yes" },
-                    { label: "No", value: "no" },
+                    { label: "YES", value: "Yes" },
+                    { label: "No", value: "No" },
                   ].map((opt) => (
                     <Box
                       key={opt.value}
@@ -897,12 +936,12 @@ export default forwardRef(function VendorForm(
                       <Box
                         component="input"
                         type="radio"
-                        name="globalPaceWorkable"
+                        name="globalPaceEligibility"
                         value={opt.value}
-                        checked={form.globalPaceWorkable === opt.value}
+                        checked={form.globalPaceEligibility === opt.value}
                         onChange={(e) => {
-                          setField("globalPaceWorkable", e.target.value);
-                          markTouched("globalPaceWorkable");
+                          setField("globalPaceEligibility", e.target.value);
+                          markTouched("globalPaceEligibility");
                         }}
                         sx={{
                           mr: 1,
@@ -974,12 +1013,6 @@ export default forwardRef(function VendorForm(
                   }}
                 />
               </FieldRow>
-
-              {/* Global PACE w/ Active PN (display-only) */}
-              <FieldRow
-                label="Global PACE w/ Active PN"
-                value={form.globalPaceActivePn || "N/A"}
-              />
             </Section>
           </SectionGroup>
         </Box>
@@ -1333,9 +1366,12 @@ export default forwardRef(function VendorForm(
                   <option value="" disabled>
                     Select
                   </option>
-                  <option value="f1">Focal 1</option>
-                  <option value="f2">Focal 2</option>
-                  <option value="f3">Focal 3</option>
+
+                  {/* {dropdowns.user_Name?.map((name, index) => (
+                    <option key={index} value={name}>
+                      {name}
+                    </option>
+                  ))} */}
                 </Box>
               </FieldRow>
               <FieldRow label="Strategy Segment">
@@ -1360,5 +1396,11 @@ export default forwardRef(function VendorForm(
     </Box>
   );
 });
+
+const initialDropdowns = {
+  location: [],
+  user_Name: [],
+  email_ID: [],
+};
 
 export { SectionTitle, Section, SectionGroup };

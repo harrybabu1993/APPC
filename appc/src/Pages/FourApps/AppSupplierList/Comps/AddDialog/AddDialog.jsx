@@ -3,6 +3,7 @@ import Button from "@mui/material/Button";
 import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import VendorForm from "./AddForm";
 import ReviewVendorDialog from "./ReviewVendorDialog";
+import { setLoading, setNotification } from "../../../../../Services/service";
 
 export default function AddDialog({ open, onClose }) {
   const [form, setForm] = useState(initialForm);
@@ -32,12 +33,59 @@ export default function AddDialog({ open, onClose }) {
     setReviewOpen(false);
     onClose && onClose();
     if (formRef.current) formRef.current.reset();
+    CreateVendorForm();
   };
 
   const handleReset = () => {
     if (formRef.current) formRef.current.reset();
     onReset && onReset();
   };
+
+  //Create the Vendor Request Form
+  function CreateVendorForm() {
+    setLoading(true);
+    const fetchData = async () => {
+      console.log("CALLED CREATE SUPPLIER REQUEST");
+
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.CreateRequest}`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(form),
+        }
+      );
+
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.text().then((data) => {
+          console.log("SUCCESS RESPONSE:", data);
+          setNotification({
+            open: true,
+            message: "Form submitted successfully.",
+            type: "success",
+          });
+          handlePrimaryAdd();
+          handleConfirm();
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error("ERROR RESPONSE:", text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    };
+
+    fetchData().catch((error) => {
+      console.error("FETCH ERROR:", error);
+      setNotification({ open: true, message: error.message, type: "error" });
+      setLoading(false);
+    });
+  }
 
   return (
     <>
@@ -97,32 +145,28 @@ export default function AddDialog({ open, onClose }) {
 
 const initialForm = {
   vendorCode: "",
-    plants: new Set(),
-    region: "",
-    shippingLocation: "",
-    shortNameAmendment: "",
-    docusign: "",
-    paceCwid: "",
-    dashCwid: "",
-    signed: "",
-    focal3: "",
-    gst4060: "",
-    focal4: "",
-    paceWorkable: "",
-    dashWorkable: "",
-    globalPaceWorkable: "",
-    globalPaceActivePn: "",
-    consigned: "",
-    comments: "",
-    samEmail: "",
-    sbmEmail: "",
-    paceLiability: "",
-    dashLiability: "",
-    paceLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
-    dashLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
-    serializationSupplier: "",
-    appFocal: "",
-    strategySegment: "",
+  plants: new Set(),
+  region: "",
+  shippingLocation: "",
+  shortNameAmendment: "",
+  docusign: "",
+  paceCwid: "",
+  dashCwid: "",
+  signed: "",
+  gst4060: "",
+  AppContractingFocal: "",
+  paceWorkable: "",
+  dashWorkable: "",
+  globalPaceWorkable: "",
+  consigned: "",
+  comments: "",
+  samEmail: "",
+  sbmEmail: "",
+  paceLiability: "",
+  dashLiability: "",
+  paceLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
+  dashLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
+  serializationSupplier: "",
+  appFocal: "",
+  strategySegment: "",
 };
-
-
