@@ -191,7 +191,7 @@ namespace appcAPI.Controllers
                         sqlCommand.Parameters.AddWithValue("@Location", formdata.Supplier_shipping_location);
                         sqlCommand.Parameters.AddWithValue("@SAM", formdata.SAMEmail);
                         sqlCommand.Parameters.AddWithValue("@SBM", formdata.SBMEmail);
-                        sqlCommand.Parameters.AddWithValue("@Plant", formdata.Plant);
+                        sqlCommand.Parameters.AddWithValue("@Plant", Plant);
                         sqlCommand.Parameters.AddWithValue("@Amendment", formdata.Short_name_for_amendement);
                         sqlCommand.Parameters.AddWithValue("@Docusign", formdata.Docusign);
                         sqlCommand.Parameters.AddWithValue("@PACECWID", formdata.Pace_CWID);
