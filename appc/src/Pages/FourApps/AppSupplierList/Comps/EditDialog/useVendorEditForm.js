@@ -3,19 +3,19 @@ import { useState, useCallback } from "react";
 export function mapRowToForm(row) {
   if (!row) return {};
   return {
-    vendorCode: row.vendorCode || "",
+    VendorCode: row.VendorCode || "",
     vendorName: row.vendorName || "",
     vendorStatus: row.vendorStatus || "",
     modifyByFocal: row.modifyByFocal || "",
-    region: row.region || "",
-    shippingLocation: row.shippingLocation || "",
-    paceCwid: row.paceCwid || "",
-    dashCwid: row.dashCwid || "",
-    paceWorkableStatus: row.paceWorkableStatus || "",
-    dashWorkableStatus: row.dashWorkableStatus || "",
-    paceLiability: row.paceLiability || "",
-    dashLiability: row.dashLiability || "",
-    comments: row.comments || "",
+    Region: row.Region || "",
+    Location: row.Location || "",
+    Pace_CWID: row.Pace_CWID || "",
+    Dash_CWID: row.Dash_CWID || "",
+    Pace_Workable_Status: row.Pace_Workable_Status || "",
+    Dash_Workable_Status: row.Dash_Workable_Status || "",
+    Pace_liability_Term: row.Pace_liability_Term || "",
+    Dash_liability_Term: row.Dash_liability_Term || "",
+    Comments: row.Comments || "",
   };
 }
 

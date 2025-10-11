@@ -29,58 +29,57 @@ export default function ReviewVendorDialog({
       {
         title: "Vendor Identification",
         fields: [
-          ["Vendor Code", clean(values.vendorCode)],
-          ["Short Name Amendment", clean(values.shortNameAmendment)],
+          ["Vendor Code", clean(values.VendorCode)],
+          ["Short Name Amendment", clean(values.Short_name_for_amendement)],
           ["Vendor Name", clean(values.vendorName)],
-          ["Region", clean(values.region)],
-          ["Shipping Location", clean(values.shippingLocation)],
-          ["Plants", joinPlants(values.plants)],
+          ["Region", clean(values.Region)],
+          ["Shipping Location", clean(values.Location)],
+          ["Plants", joinPlants(values.Plant)],
         ],
       },
       {
         title: "Agreements & Access",
         fields: [
-          ["PACE CWID", clean(values.paceCwid)],
-          ["DASH CWID", clean(values.dashCwid)],
-          ["Docusign", clean(values.docusign)],
-          ["PACE/DASH Agreement Signed", clean(values.signed)],
+          ["PACE CWID", clean(values.Pace_CWID)],
+          ["DASH CWID", clean(values.Dash_CWID)],
+          ["Docusign", clean(values.Docusign)],
+          ["PACE/DASH Agreement Signed", clean(values.pace_dash_agreement_signed)],
         ],
       },
       {
         title: "Operational Status",
         fields: [
-          ["GST 4060 Agency Status", clean(values.gst4060)],
-          ["PACE Workable Status", clean(values.paceWorkable)],
-          ["DASH Workable Status", clean(values.dashWorkable)],
-          ["Global PACE Eligibility", clean(values.globalPaceEligibility)],
-          ["Consigned", clean(values.consigned)],
+          ["GST 4060 Agency Status", clean(values.GST_Agency_Status)],
+          ["PACE Workable Status", clean(values.Pace_Workable_Status)],
+          ["DASH Workable Status", clean(values.Dash_Workable_Status)],
+          ["Global PACE Eligibility", clean(values.Global_Pace_Eligibility)],
+          ["Consigned", clean(values.Consigned)],
           ["Serialization Supplier", clean(values.serializationSupplier)],
         ],
       },
       {
         title: "Contacts & Ownership",
         fields: [
-          ["APP Contracting Focal #", clean(values.focal3)],
-          ["APP Contracting Focal", clean(values.focal4)],
-          ["APP Focal", clean(values.appFocal)],
-          ["SAM Email", clean(values.samEmail)],
-          ["SBM Email", clean(values.sbmEmail)],
+          ["APP Contracting Focal", clean(values.APP_Contracting_Focal)],
+          ["APP Focal", clean(values.App_Focal)],
+          ["SAM Email", clean(values.SAMEmail)],
+          ["SBM Email", clean(values.SBMEmail)],
         ],
       },
       {
         title: "Liability & Lead Times",
         fields: [
-          ["PACE Liability", clean(values.paceLiability)],
-          ["DASH Liability", clean(values.dashLiability)],
+          ["PACE Liability", clean(values.Pace_liability_Term)],
+          ["DASH Liability", clean(values.Dash_liability_Term)],
           [
-            "PACE LT (4060,4070,4030,4020)",
+            "PACE LT (4060,4070,4080,4090)",
             clean(
               values.paceLT &&
                 Object.values(values.paceLT).filter(Boolean).join("/")
             ),
           ],
           [
-            "DASH LT (4060,4070,4030,4020)",
+            "DASH LT (4060,4070,4080,4090)",
             clean(
               values.dashLT &&
                 Object.values(values.dashLT).filter(Boolean).join("/")
@@ -91,8 +90,8 @@ export default function ReviewVendorDialog({
       {
         title: "Strategy & Notes",
         fields: [
-          ["Strategy Segment", clean(values.strategySegment)],
-          ["Comments", clean(values.comments)],
+          ["Strategy Segment", clean(values.Strategy_Segment)],
+          ["Comments", clean(values.Comments)],
         ],
       },
     ];
@@ -172,7 +171,7 @@ export default function ReviewVendorDialog({
           variant="contained"
           color="primary"
           disabled={!ack}
-          onClick={() => onConfirm(values)}
+          onClick={onConfirm}
         >
           Add to Table
         </Button>

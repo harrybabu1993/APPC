@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -13,28 +13,193 @@ import { AgGridReact } from "ag-grid-react";
 
 import { gridTheme } from "../../../../Styles/GridTheme";
 import { Clear } from "@mui/icons-material";
+import { setLoading, setNotification } from "../../../../Services/service";
+import { Server } from "../../../../../public/Environment/Server";
+import { Urls } from "../../../../../public/Environment/Urls";
 
 export default function AdminPage({ open, onClose, currentUserRole }) {
-  const [rowData, setRowData] = useState([
-    {
-      ntid: "X12345",
-      username: "John Doe",
-      email: "john@example.com",
-      role: "User",
-      isActive: true,
-      createdBy: "Admin",
-      updatedBy: "Admin",
-    },
-  ]);
+  const [rowData, setRowData] = useState(initialUsers);
+  //---------------------------API Fetch Methods------------------------------//
+
+  // Get All Users
+  const GetAllUsers = async () => {
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.AdminUserRoles.GetAllUserRoles}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.json().then((data) => {
+          setRowData(data);
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error(text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    } catch (error) {
+      console.error("Fetch error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetAllUsers();
+  }, []);
+
+  // INSERT USER
+  const AddNewUser = async (user) => {
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.AdminUserRoles.CreateUser}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(user),
+          credentials: "include",
+        }
+      );
+
+      if (!response.ok) {
+        const text = await response.text();
+        setNotification({ open: true, message: text, type: "error" });
+        return false;
+      } else {
+        setNotification({
+          open: true,
+          message: "User created successfully!",
+          type: "success",
+        });
+        return true;
+      }
+    } catch (error) {
+      console.error("Insert error:", error);
+      setNotification({ open: true, message: "Insert failed", type: "error" });
+      return false;
+    }
+  };
+
+  // UPDATE USER
+  const UpdateUser = async (user) => {
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.AdminUserRoles.UpdateUser}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(user),
+          credentials: "include",
+        }
+      );
+
+      if (!response.ok) {
+        const text = await response.text();
+        setNotification({ open: true, message: text, type: "error" });
+        return false;
+      } else {
+        setNotification({
+          open: true,
+          message: "User updated successfully!",
+          type: "success",
+        });
+        return true;
+      }
+    } catch (error) {
+      console.error("Update error:", error);
+      setNotification({ open: true, message: "Update failed", type: "error" });
+      return false;
+    }
+  };
+
+  // DELETE USER
+  const DeleteUser = async (NTID) => {
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.AdminUserRoles.DeleteUser}/${NTID}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      if (!response.ok) {
+        const text = await response.text();
+
+        setNotification({ open: true, message: text, type: "error" });
+        return false;
+      } else {
+        setNotification({
+          open: true,
+          message: "User deleted successfully!",
+          type: "success",
+        });
+        GetAllUsers();
+        return true;
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      setNotification({ open: true, message: "Delete failed", type: "error" });
+      return false;
+    }
+  };
+
+  //Handle Actions
+  const handleAddUser = () => {
+    const newUser = {
+      NTID: "",
+      User_Name: "",
+      Email_ID: "",
+      Role: "",
+      IsActive: true,
+      Created_By: "",
+      Updated_By: "",
+    };
+    setRowData((prev) => [...prev, { ...newUser, isNew: true }]);
+  };
+
+  const handleReset = () => {
+    setRowData([]);
+    GetAllUsers();
+  };
+
+  const handleSave = async () => {
+    setLoading(true);
+    for (const user of rowData) {
+      if (!user.NTID) {
+        AddNewUser(user);
+      } else {
+        UpdateUser(user);
+      }
+    }
+    await GetAllUsers(); // Refresh grid after save
+    setLoading(false);
+    //onClose();
+  };
+
+  const handleRemove = async (data) => {
+    DeleteUser(data.NTID);
+  };
 
   // ✅ Grid column definitions
   const columnDefs = useMemo(
     () => [
-      { field: "ntid", headerName: "NTID", editable: false, flex: 1 },
-      { field: "username", headerName: "User Name", editable: true, flex: 1 },
-      { field: "email", headerName: "Email", editable: true, flex: 1.5 },
+      { field: "NTID", headerName: "NTID", editable: false, flex: 1 },
+      { field: "User_Name", headerName: "User Name", editable: true, flex: 1 },
+      { field: "Email_ID", headerName: "Email", editable: true, flex: 1.5 },
       {
-        field: "role",
+        field: "Role",
         headerName: "Role",
         editable:
           currentUserRole === "Admin" || currentUserRole === "AppConFocal",
@@ -45,10 +210,10 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         flex: 1,
       },
       {
-        field: "isActive",
+        field: "IsActive",
         headerName: "Active",
         cellRenderer: (params) =>
-          params.value ? (
+          params.data.IsActive === "Yes" ? (
             <Typography sx={{ color: "green", fontWeight: 600 }}>
               Yes
             </Typography>
@@ -63,13 +228,13 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         flex: 0.8,
       },
       {
-        field: "createdBy",
+        field: "Created_By",
         headerName: "Created By",
         editable: false,
         flex: 1,
       },
       {
-        field: "updatedBy",
+        field: "Updated_By",
         headerName: "Updated By",
         editable: false,
         flex: 1,
@@ -85,7 +250,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
                 color="error"
                 variant="contained"
                 startIcon={<Clear />}
-                onClick={() => handleRemove(params)}
+                onClick={() => handleRemove(params.data)}
               >
                 Remove
               </Button>
@@ -96,34 +261,6 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     ],
     [currentUserRole]
   );
-
-  const handleRemove = (data) => {
-    setRowData((prev) => prev.filter((row) => row.ntid !== data.ntid));
-  };
-
-  const handleAddUser = () => {
-    const newUser = {
-      ntid: "",
-      username: "",
-      email: "",
-      role: "User",
-      isActive: true,
-      createdBy: currentUserRole,
-      updatedBy: currentUserRole,
-    };
-    setRowData((prev) => [...prev, newUser]);
-  };
-
-  const handleReset = () => {
-    // Reset logic — typically reload original data from API
-    setRowData([]);
-  };
-
-  const handleSave = () => {
-    // Save logic — post updated data to backend
-    console.log("Saving updated data:", rowData);
-    onClose();
-  };
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="lg" fullWidth>
@@ -181,3 +318,13 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     </Dialog>
   );
 }
+
+const initialUsers = {
+  NTID: "",
+  User_Name: " ",
+  Email_ID: "",
+  Role: "",
+  IsActive: 0,
+  Created_By: "",
+  Updated_By: "",
+};

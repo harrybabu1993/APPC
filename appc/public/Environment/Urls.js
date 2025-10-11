@@ -7,5 +7,12 @@ export const Urls = {
     GetVendorData: "APPCData/GetVendorData",
     GetDropdownData: "APPCData/GetDropdownData",
     CreateRequest: "APPCData/CreateRequest",
+    ValidateRequest: "APPCData/ValidateRequest",
+  },
+  AdminUserRoles: {
+    GetAllUserRoles: "AdminUserRoles/GetAllUserRoles",
+    CreateUser: "AdminUserRoles/CreateUser",
+    UpdateUser: "AdminUserRoles/UpdateUser",
+    DeleteUser: "AdminUserRoles/DeleteUser",
   },
 };

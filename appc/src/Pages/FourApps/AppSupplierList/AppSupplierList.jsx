@@ -100,52 +100,52 @@ export default function AppList() {
     const newRow = {
       actions: "",
       status: "New",
-      modifyByFocal: vals.focal4 || vals.focal3 || "",
-      vendorCode: vals.vendorCode,
+      modifyByFocal: vals.APP_Contracting_Focal || "",
+      VendorCode: vals.VendorCode,
       vendorName: vals.vendorName || "Paradigm Manufacturing Incorporated", // placeholder until real lookup
       vendorStatus: "Active", // could derive later
       plant:
-        (Array.isArray(vals.plants)
-          ? vals.plants[0]
-          : vals.plants?.values?.[0]) || "",
-      uniqueId: `${(Array.isArray(vals.plants) ? vals.plants[0] : "") || ""}${
-        vals.vendorCode
+        (Array.isArray(vals.Plant)
+          ? vals.Plant[0]
+          : vals.Plant?.values?.[0]) || "",
+      uniqueId: `${(Array.isArray(vals.Plant) ? vals.Plant[0] : "") || ""}${
+        vals.VendorCode
       }`,
       agreementSigned: {
-        pace: vals.paceCwid ? "Yes" : "No",
-        dash: vals.dashCwid ? "Yes" : "No",
+        pace: vals.Pace_CWID ? "Yes" : "No",
+        dash: vals.Dash_CWID ? "Yes" : "No",
       },
       oaNo: "",
       paceSaNo: "",
       pace2SaNo: "",
       dashSaNo: "",
-      gstStatus: vals.gst4060 || "",
-      appFocal: vals.appFocal || "",
-      sam: vals.samEmail ? vals.samEmail.split("@")[0] : "",
-      sbm: vals.sbmEmail ? vals.sbmEmail.split("@")[0] : "",
-      region: vals.region,
-      shippingLocation: vals.shippingLocation,
+      gstStatus: vals.GST_Agency_Status || "",
+      App_Focal: vals.App_Focal || "",
+      sam: vals.SAMEmail ? vals.SAMEmail.split("@")[0] : "",
+      sbm: vals.SBMEmail ? vals.SBMEmail.split("@")[0] : "",
+      Region: vals.Region,
+      Location: vals.Location,
       paceLt: Object.values(vals.paceLT || {})
         .filter(Boolean)
         .join(", "),
       dashLt: Object.values(vals.dashLT || {})
         .filter(Boolean)
         .join(", "),
-      paceWorkableStatus: vals.paceWorkable,
-      dashWorkableStatus: vals.dashWorkable,
-      globalPaceEligibility: vals.globalPaceEligibility || "",
-      consigned: vals.consigned,
+      Pace_Workable_Status: vals.Pace_Workable_Status,
+      Dash_Workable_Status: vals.Dash_Workable_Status,
+      Global_Pace_Eligibility: vals.Global_Pace_Eligibility || "",
+      Consigned: vals.Consigned,
       serializationSupplier: vals.serializationSupplier,
-      shortNameAmendment: vals.shortNameAmendment,
-      docusign: vals.docusign,
-      paceCwid: vals.paceCwid,
-      dashCwid: vals.dashCwid,
-      paceLiability: vals.paceLiability,
-      dashLiability: vals.dashLiability,
+      Short_name_for_amendement: vals.Short_name_for_amendement,
+      Docusign: vals.Docusign,
+      Pace_CWID: vals.Pace_CWID,
+      Dash_CWID: vals.Dash_CWID,
+      Pace_liability_Term: vals.Pace_liability_Term,
+      Dash_liability_Term: vals.Dash_liability_Term,
       pact: "",
-      comments: vals.comments,
-      appFocal2: vals.appFocal || "",
-      strategySegment: vals.strategySegment || "",
+      Comments: vals.Comments,
+      App_Focal2: vals.App_Focal || "",
+      Strategy_Segment: vals.Strategy_Segment || "",
     };
     setRowData((prev) => [newRow, ...prev]);
   };

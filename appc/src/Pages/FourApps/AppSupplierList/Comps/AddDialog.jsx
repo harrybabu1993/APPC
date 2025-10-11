@@ -8,7 +8,6 @@ import {
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import VendorForm from "./VendorForm";
 
 export default function AddDialog({ open, onClose }) {
   return (
@@ -27,7 +26,6 @@ export default function AddDialog({ open, onClose }) {
         </Stack>
       </DialogTitle>
       <DialogContent>
-        <VendorForm onClose={onClose} />
       </DialogContent>
     </Dialog>
   );

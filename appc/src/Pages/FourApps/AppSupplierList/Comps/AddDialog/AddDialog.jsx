@@ -4,6 +4,8 @@ import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import VendorForm from "./AddForm";
 import ReviewVendorDialog from "./ReviewVendorDialog";
 import { setLoading, setNotification } from "../../../../../Services/service";
+import { Server } from "../../../../../../public/Environment/Server";
+import { Urls } from "../../../../../../public/Environment/Urls";
 
 export default function AddDialog({ open, onClose }) {
   const [form, setForm] = useState(initialForm);
@@ -21,11 +23,11 @@ export default function AddDialog({ open, onClose }) {
   const [pendingValues, setPendingValues] = useState(null);
 
   const handlePrimaryAdd = () => {
-    if (!formRef.current) return;
-    const { valid } = formRef.current.validate();
-    if (!valid) return;
+    // if (!formRef.current) return;
+    // const { valid } = formRef.current.validate();
+    // if (!valid) return;
     setPendingValues(formRef.current.getValues());
-    setReviewOpen(true);
+    ValidateRequest();
   };
 
   const handleConfirm = (vals) => {
@@ -33,7 +35,6 @@ export default function AddDialog({ open, onClose }) {
     setReviewOpen(false);
     onClose && onClose();
     if (formRef.current) formRef.current.reset();
-    CreateVendorForm();
   };
 
   const handleReset = () => {
@@ -86,6 +87,52 @@ export default function AddDialog({ open, onClose }) {
       setLoading(false);
     });
   }
+  // Validate request Form
+  function ValidateRequest() {
+    setLoading(true);
+    const body = { ...form, Plant: [...form.Plant] };
+    const fetchData = async () => {
+      console.log("CALLED CREATE SUPPLIER REQUEST");
+
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.ValidateRequest}`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        }
+      );
+
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.text().then((data) => {
+          console.log("SUCCESS RESPONSE:", data);
+          setNotification({
+            open: true,
+            message: "Form submitted successfully.",
+            type: "success",
+          });
+
+          setReviewOpen(true);
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error("ERROR RESPONSE:", text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    };
+
+    fetchData().catch((error) => {
+      console.error("FETCH ERROR:", error);
+      setNotification({ open: true, message: error.message, type: "error" });
+      setLoading(false);
+    });
+  }
 
   return (
     <>
@@ -116,7 +163,10 @@ export default function AddDialog({ open, onClose }) {
             key="close"
             variant="outlined"
             color="primary"
-            onClick={onClose}
+            onClick={() => {
+              handleReset();
+              onClose();
+            }}
             sx={{ borderRadius: 1, backgroundColor: "#f8f8f8" }}
           >
             Close
@@ -136,7 +186,7 @@ export default function AddDialog({ open, onClose }) {
         open={reviewOpen}
         values={pendingValues}
         onBack={() => setReviewOpen(false)}
-        onConfirm={handleConfirm}
+        onConfirm={CreateVendorForm}
         onClose={() => setReviewOpen(false)}
       />
     </>
@@ -144,29 +194,29 @@ export default function AddDialog({ open, onClose }) {
 }
 
 const initialForm = {
-  vendorCode: "",
-  plants: new Set(),
-  region: "",
-  shippingLocation: "",
-  shortNameAmendment: "",
-  docusign: "",
-  paceCwid: "",
-  dashCwid: "",
-  signed: "",
-  gst4060: "",
-  AppContractingFocal: "",
-  paceWorkable: "",
-  dashWorkable: "",
-  globalPaceWorkable: "",
-  consigned: "",
-  comments: "",
-  samEmail: "",
-  sbmEmail: "",
-  paceLiability: "",
-  dashLiability: "",
-  paceLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
-  dashLT: { 4060: "", 4070: "", 4030: "", 4020: "" },
+  VendorCode: "",
+  Plant: new Set(),
+  Region: "",
+  Location: "",
+  Short_name_for_amendement: "",
+  Docusign: "",
+  Pace_CWID: "",
+  Dash_CWID: "",
+  pace_dash_agreement_signed: "",
+  GST_Agency_Status: "",
+  APP_Contracting_Focal: "",
+  Pace_Workable_Status: "",
+  Dash_Workable_Status: "",
+  Global_Pace_Eligibility: "",
+  Consigned: "",
+  Comments: "",
+  SAMEmail: "",
+  SBMEmail: "",
+  Pace_liability_Term: "",
+  Dash_liability_Term: "",
+  paceLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
+  dashLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
   serializationSupplier: "",
-  appFocal: "",
-  strategySegment: "",
+  App_Focal: "",
+  Strategy_Segment: "",
 };

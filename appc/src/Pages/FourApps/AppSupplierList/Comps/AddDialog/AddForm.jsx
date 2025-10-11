@@ -139,34 +139,33 @@ export default forwardRef(function VendorForm(
 
   // Internal state for edit mode (when initialValues provided without form/setForm)
   const [internalForm, setInternalForm] = useState({
-    vendorCode: "",
-    plants: new Set(),
-    region: "",
-    shippingLocation: "",
+    VendorCode: "",
+    Plant: new Set(),
+    Region: "",
+    Location: "",
     vendorName: "",
     vendorStatus: "",
-    shortNameAmendment: "",
-    docusign: "",
-    paceCwid: "",
-    dashCwid: "",
-    signed: "",
-    AppContractingFocal: "",
-    gst4060: "",
-    AppContractingFocal: "",
-    paceWorkable: "",
-    dashWorkable: "",
-    globalPaceEligibility: "",
-    consigned: "",
-    comments: "",
-    samEmail: "",
-    sbmEmail: "",
-    paceLiability: "",
-    dashLiability: "",
-    paceLT: { 4060: "", 4070: "", 4080: "", 4090: "" },
-    dashLT: { 4060: "", 4070: "", 4080: "", 4090: "" },
+    Short_name_for_amendement: "",
+    Docusign: "",
+    Pace_CWID: "",
+    Dash_CWID: "",
+    pace_dash_agreement_signed: "",
+    GST_Agency_Status: "",
+    APP_Contracting_Focal: "",
+    Pace_Workable_Status: "",
+    Dash_Workable_Status: "",
+    Global_Pace_Eligibility: "",
+    Consigned: "",
+    Comments: "",
+    SAMEmail: "",
+    SBMEmail: "",
+    Pace_liability_Term: "",
+    Dash_liability_Term: "",
+    paceLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
+    dashLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
     serializationSupplier: "",
-    appFocal: "",
-    strategySegment: "",
+    App_Focal: "",
+    Strategy_Segment: "",
   });
   const [internalTouched, setInternalTouched] = useState({});
 
@@ -186,17 +185,17 @@ export default forwardRef(function VendorForm(
     setForm((prev) => {
       const mapped = { ...prev };
       Object.entries(initialValues).forEach(([k, v]) => {
-        if (k === "plants") {
-          if (v instanceof Set) mapped.plants = new Set(Array.from(v));
-          else if (Array.isArray(v)) mapped.plants = new Set(v);
+        if (k === "Plant") {
+          if (v instanceof Set) mapped.Plant = new Set(Array.from(v));
+          else if (Array.isArray(v)) mapped.Plant = new Set(v);
         } else if (k === "paceLT" || k === "dashLT") {
           // Ensure LT objects have proper structure with string keys
           if (v && typeof v === "object") {
             mapped[k] = {
-              4060: v["4060"] || v[4060] || "",
-              4070: v["4070"] || v[4070] || "",
-              4080: v["4080"] || v[4080] || "",
-              4090: v["4090"] || v[4090] || "",
+              _4060: v["_4060"] || v[_4060] || "",
+              _4070: v["_4070"] || v[_4070] || "",
+              _4080: v["_4080"] || v[_4080] || "",
+              _4090: v["_4090"] || v[_4090] || "",
             };
           }
         } else if (k in mapped) {
@@ -212,68 +211,72 @@ export default forwardRef(function VendorForm(
   useEffect(() => {
     console.log("AddForm - Current form.paceLT:", form.paceLT);
     console.log("AddForm - Current form.dashLT:", form.dashLT);
-    console.log("AddForm - Current form.plants:", Array.from(form.plants));
-  }, [form.paceLT, form.dashLT, form.plants]);
+    console.log("AddForm - Current form.Plant:", Array.from(form.Plant));
+  }, [form.paceLT, form.dashLT, form.Plant]);
 
   // Required predicates (excluding CWID either-or group handled separately)
   const required = {
-    vendorCode: (f) => !!f.vendorCode,
-    plants: (f) => f.plants.size > 0,
-    shortNameAmendment: (f) => !!f.shortNameAmendment,
-    gst4060: (f) => !!f.gst4060,
-    AppContractingFocal: (f) => !!f.AppContractingFocal,
-    paceWorkable: (f) => !!f.paceWorkable,
-    dashWorkable: (f) => !!f.dashWorkable,
-    consigned: (f) => !!f.consigned,
+    VendorCode: (f) => !!f.VendorCode,
+    Plant: (f) => f.Plant.size > 0,
+    Short_name_for_amendement: (f) => !!f.Short_name_for_amendement,
+    GST_Agency_Status: (f) => !!f.GST_Agency_Status,
+    APP_Contracting_Focal: (f) => !!f.APP_Contracting_Focal,
+    Pace_Workable_Status: (f) => !!f.Pace_Workable_Status,
+    Dash_Workable_Status: (f) => !!f.Dash_Workable_Status,
+    Consigned: (f) => !!f.Consigned,
     serializationSupplier: (f) => !!f.serializationSupplier,
   };
 
   const errorText = {
-    vendorCode: "Vendor Code is required",
-    plants: "Select at least one Plant",
-    shortNameAmendment: "Short Name for Amendment is required",
+    VendorCode: "Vendor Code is required",
+    Plant: "Select at least one Plant",
+    Short_name_for_amendement: "Short Name for Amendment is required",
     cwidGroup: "Enter at least one of PACE CWID or DASH CWID",
-    gst4060: "GST Agency Status is required",
-    AppContractingFocal: "APP Contracting Focal is required",
-    paceWorkable: "PACE Workable Status is required",
-    dashWorkable: "DASH Workable Status is required",
-    consigned: "Consigned selection is required",
+    GST_Agency_Status: "GST Agency Status is required",
+    APP_Contracting_Focal: "APP Contracting Focal is required",
+    Pace_Workable_Status: "PACE Workable Status is required",
+    Dash_Workable_Status: "DASH Workable Status is required",
+    Consigned: "Consigned selection is required",
     serializationSupplier: "Serialization Supplier selection is required",
   };
 
   const validate = () => {
     const t = { ...touched };
     Object.keys(required).forEach((k) => (t[k] = true));
-    t.paceCwid = true;
-    t.dashCwid = true;
+    t.Pace_CWID = true;
+    t.Dash_CWID = true;
     setTouched(t);
     const missingSingles = Object.entries(required)
       .filter(([, fn]) => !fn(form))
       .map(([k]) => k);
-    const cwidMissing = !form.paceCwid && !form.dashCwid ? ["cwidGroup"] : [];
-    const all = [...missingSingles, ...cwidMissing];
+    const cwidMissing = !form.Pace_CWID && !form.Dash_CWID ? ["cwidGroup"] : [];
+    const gstAgencyMissing =
+      !form.Plant.has("4060") && !form.GST_Agency_Status
+        ? ["GST_Agency_Status"]
+        : [];
+    const all = [...missingSingles, ...cwidMissing, ...gstAgencyMissing];
     return { valid: all.length === 0, errors: all };
   };
-  const getValues = () => ({ ...form, plants: Array.from(form.plants) });
+  const getValues = () => ({ ...form, Plant: Array.from(form.Plant) });
   const reset = () => {
     setForm((prev) => ({
       ...prev,
-      vendorCode: "",
-      plants: new Set(),
-      shortNameAmendment: "",
-      paceCwid: "",
-      dashCwid: "",
-      gst4060: "",
-      AppContractingFocal: "",
-      paceWorkable: "",
-      dashWorkable: "",
-      consigned: "",
+      VendorCode: "",
+      Plant: new Set(),
+      Short_name_for_amendement: "",
+      Pace_CWID: "",
+      Dash_CWID: "",
+      GST_Agency_Status: "",
+      APP_Contracting_Focal: "",
+      Pace_Workable_Status: "",
+      Dash_Workable_Status: "",
+      Consigned: "",
       serializationSupplier: "",
-      comments: "",
-      paceLiability: "",
-      dashLiability: "",
-      paceLT: { 4060: "", 4070: "", 4080: "", 4090: "" },
-      dashLT: { 4060: "", 4070: "", 4080: "", 4090: "" },
+      Comments: "",
+      Pace_liability_Term: "",
+      Dash_liability_Term: "",
+      paceLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
+      dashLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
     }));
     setTouched({});
   };
@@ -282,9 +285,16 @@ export default forwardRef(function VendorForm(
   const showError = (field) => {
     if (field === "cwidGroup") {
       return (
-        (touched.paceCwid || touched.dashCwid) &&
-        !form.paceCwid &&
-        !form.dashCwid
+        (touched.Pace_CWID || touched.Dash_CWID) &&
+        !form.Pace_CWID &&
+        !form.Dash_CWID
+      );
+    }
+    if (field === "GST_Agency_Status") {
+      return (
+        (touched.GST_Agency_Status || touched.Plant) &&
+        required.GST_Agency_Status &&
+        form.Plant.has("4060")
       );
     }
     return touched[field] && required[field] && !required[field](form);
@@ -295,11 +305,11 @@ export default forwardRef(function VendorForm(
     setForm((prev) => {
       const updatedForm = { ...prev, [field]: value };
 
-      // Update the signed field dynamically
-      let paceStatus = updatedForm.paceCwid ? "yes" : "No";
-      let dashStatus = updatedForm.dashCwid ? "yes" : "No";
+      // Update the pace_dash_agreement_signed field dynamically
+      let paceStatus = updatedForm.Pace_CWID ? "yes" : "No";
+      let dashStatus = updatedForm.Dash_CWID ? "yes" : "No";
 
-      updatedForm.signed = `PACE: ${paceStatus}, DASH: ${dashStatus}`;
+      updatedForm.pace_dash_agreement_signed = `PACE: ${paceStatus}, DASH: ${dashStatus}`;
 
       return updatedForm;
     });
@@ -363,17 +373,17 @@ export default forwardRef(function VendorForm(
       ...prev,
       vendorName: "",
       vendorStatus: "",
-      region: "",
-      shippingLocation: "",
-      samEmail: "",
-      sbmEmail: "",
+      Region: "",
+      Location: "",
+      SAMEmail: "",
+      SBMEmail: "",
     }));
   }
 
   //Fetch method to auto pull data with vendor code
 
-  function getVendorData(vendorCode) {
-    if (!vendorCode || vendorCode.trim() === "") {
+  function getVendorData(VendorCode) {
+    if (!VendorCode || VendorCode.trim() === "") {
       setNotification({
         open: true,
         message: "Please enter a valid vendor code.",
@@ -388,7 +398,7 @@ export default forwardRef(function VendorForm(
       console.log("Fetching Vendor Auto-Fill Data...");
 
       const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.GetVendorData}?VendorCode=${vendorCode}`,
+        `${Server.URL}${Urls.APPCSupplierList.GetVendorData}?VendorCode=${VendorCode}`,
         {
           method: "GET",
           credentials: "include",
@@ -409,10 +419,10 @@ export default forwardRef(function VendorForm(
               ...prev,
               vendorName: vendor.VendorName || "",
               vendorStatus: vendor.VendorStatus || "",
-              region: vendor.Region || "",
-              shippingLocation: vendor.location || "",
-              samEmail: vendor.SAM || "",
-              sbmEmail: vendor.SBM || "",
+              Region: vendor.Region || "",
+              Location: vendor.Location || "",
+              SAMEmail: vendor.SAM || "",
+              SBMEmail: vendor.SBM || "",
             }));
 
             setNotification({
@@ -484,7 +494,7 @@ export default forwardRef(function VendorForm(
     getFormDropdown();
   }, []);
 
-  // Removed auto-fetch on mount - only fetch on blur of vendorCode field
+  // Removed auto-fetch on mount - only fetch on blur of VendorCode field
 
   return (
     <Box sx={{ maxWidth: 1200, mx: "auto" }}>
@@ -506,21 +516,21 @@ export default forwardRef(function VendorForm(
                   component="input"
                   type="text"
                   placeholder="Enter  Vendor Code"
-                  value={form.vendorCode}
-                  onChange={(e) => setField("vendorCode", e.target.value)}
+                  value={form.VendorCode}
+                  onChange={(e) => setField("VendorCode", e.target.value)}
                   onBlur={() => {
-                    markTouched("vendorCode");
-                    getVendorData(form.vendorCode);
+                    markTouched("VendorCode");
+                    getVendorData(form.VendorCode);
                   }}
                   sx={inputBaseSx(
-                    showError("vendorCode", (f) => !f.vendorCode)
+                    showError("VendorCode", (f) => !f.VendorCode)
                   )}
                 />
-                {showError("vendorCode") && (
+                {showError("VendorCode") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.vendorCode}
+                    {errorText.VendorCode}
                   </Typography>
                 )}
               </FieldRow>
@@ -562,21 +572,26 @@ export default forwardRef(function VendorForm(
                       <Box
                         component="input"
                         type="checkbox"
-                        checked={form.plants.has(code)}
+                        checked={form.Plant.has(code)}
                         onChange={(e) => {
-                          setTouched((t) => ({ ...t, plants: true }));
+                          setTouched((t) => ({ ...t, Plant: true }));
                           setForm((prev) => {
-                            const next = new Set(prev.plants);
+                            const next = new Set(prev.Plant);
+                            console.log(next);
                             if (e.target.checked) {
                               next.add(code);
                             } else {
                               next.delete(code);
                               // Auto-clear GST 4060 field if unchecked
                               if (code === "4060") {
-                                return { ...prev, plants: next, gst4060: "" };
+                                return {
+                                  ...prev,
+                                  Plant: next,
+                                  GST_Agency_Status: "",
+                                };
                               }
                             }
-                            return { ...prev, plants: next };
+                            return { ...prev, Plant: next };
                           });
                         }}
                         sx={{
@@ -584,7 +599,7 @@ export default forwardRef(function VendorForm(
                           height: 15,
                           mr: 1,
                           accentColor: (t) =>
-                            showError("plants")
+                            showError("Plant")
                               ? t.palette.error.main
                               : t.palette.primary.main,
                         }}
@@ -593,10 +608,10 @@ export default forwardRef(function VendorForm(
                         sx={{
                           fontSize: 12,
                           color: (t) =>
-                            showError("plants")
+                            showError("Plant")
                               ? t.palette.error.main
                               : t.palette.text.primary,
-                          fontWeight: showError("plants") ? 700 : 400,
+                          fontWeight: showError("Plant") ? 700 : 400,
                         }}
                       >
                         {code}
@@ -605,11 +620,11 @@ export default forwardRef(function VendorForm(
                   ))}
                 </Stack>
 
-                {showError("plants") && (
+                {showError("Plant") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.plants}
+                    {errorText.Plant}
                   </Typography>
                 )}
               </FieldRow>
@@ -618,10 +633,10 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Region">
                 <Box
                   component="select"
-                  value={form.region}
-                  onChange={(e) => setField("region", e.target.value)}
-                  onBlur={() => markTouched("region")}
-                  sx={selectSx(form.region)}
+                  value={form.Region}
+                  onChange={(e) => setField("Region", e.target.value)}
+                  onBlur={() => markTouched("Region")}
+                  sx={selectSx(form.Region)}
                 >
                   <option value="" disabled>
                     Select
@@ -636,10 +651,10 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Supplier Shipping Location">
                 <Box
                   component="select"
-                  value={form.shippingLocation}
-                  onChange={(e) => setField("shippingLocation", e.target.value)}
-                  onBlur={() => markTouched("shippingLocation")}
-                  sx={selectSx(form.shippingLocation)}
+                  value={form.Location}
+                  onChange={(e) => setField("Location", e.target.value)}
+                  onBlur={() => markTouched("Location")}
+                  sx={selectSx(form.Location)}
                 >
                   <option value="" disabled>
                     Select
@@ -660,18 +675,18 @@ export default forwardRef(function VendorForm(
                   component="input"
                   type="text"
                   placeholder="Enter  Vendor Name..."
-                  value={form.shortNameAmendment}
+                  value={form.Short_name_for_amendement}
                   onChange={(e) =>
-                    setField("shortNameAmendment", e.target.value)
+                    setField("Short_name_for_amendement", e.target.value)
                   }
-                  onBlur={() => markTouched("shortNameAmendment")}
-                  sx={inputBaseSx(showError("shortNameAmendment"))}
+                  onBlur={() => markTouched("Short_name_for_amendement")}
+                  sx={inputBaseSx(showError("Short_name_for_amendement"))}
                 />
-                {showError("shortNameAmendment") && (
+                {showError("Short_name_for_amendement") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.shortNameAmendment}
+                    {errorText.Short_name_for_amendement}
                   </Typography>
                 )}
               </FieldRow>
@@ -691,12 +706,12 @@ export default forwardRef(function VendorForm(
                       <Box
                         component="input"
                         type="radio"
-                        name="docusign"
+                        name="Docusign"
                         value={opt.value}
-                        checked={form.docusign === opt.value}
+                        checked={form.Docusign === opt.value}
                         onChange={(e) => {
-                          setField("docusign", e.target.value);
-                          markTouched("docusign");
+                          setField("Docusign", e.target.value);
+                          markTouched("Docusign");
                         }}
                         sx={{
                           mr: 1,
@@ -739,12 +754,12 @@ export default forwardRef(function VendorForm(
                     component="input"
                     type="text"
                     placeholder="Enter PACE CWID"
-                    value={form.paceCwid}
-                    onChange={(e) => setField("paceCwid", e.target.value)}
-                    onBlur={() => markTouched("paceCwid")}
-                    sx={inputBaseSx(showError("paceCwid"))}
+                    value={form.Pace_CWID}
+                    onChange={(e) => setField("Pace_CWID", e.target.value)}
+                    onBlur={() => markTouched("Pace_CWID")}
+                    sx={inputBaseSx(showError("Pace_CWID"))}
                   />
-                  {showError("paceCwid") && (
+                  {showError("Pace_CWID") && (
                     <Typography
                       sx={{
                         fontSize: 11,
@@ -753,7 +768,7 @@ export default forwardRef(function VendorForm(
                         mt: 0.25,
                       }}
                     >
-                      {errorText.paceCwid}
+                      {errorText.Pace_CWID}
                     </Typography>
                   )}
                 </FieldRow>
@@ -764,12 +779,12 @@ export default forwardRef(function VendorForm(
                     component="input"
                     type="text"
                     placeholder="Enter DASH CWID"
-                    value={form.dashCwid}
-                    onChange={(e) => setField("dashCwid", e.target.value)}
-                    onBlur={() => markTouched("dashCwid")}
-                    sx={inputBaseSx(showError("dashCwid"))}
+                    value={form.Dash_CWID}
+                    onChange={(e) => setField("Dash_CWID", e.target.value)}
+                    onBlur={() => markTouched("Dash_CWID")}
+                    sx={inputBaseSx(showError("Dash_CWID"))}
                   />
-                  {showError("dashCwid") && (
+                  {showError("Dash_CWID") && (
                     <Typography
                       sx={{
                         fontSize: 11,
@@ -778,7 +793,7 @@ export default forwardRef(function VendorForm(
                         mt: 0.25,
                       }}
                     >
-                      {errorText.dashCwid}
+                      {errorText.Dash_CWID}
                     </Typography>
                   )}
                 </FieldRow>
@@ -790,13 +805,15 @@ export default forwardRef(function VendorForm(
                   component="input"
                   type="text"
                   placeholder="PACE: No, DASH: No"
-                  value={form.signed}
-                  onChange={(e) => setField("signed", e.target.value)}
+                  value={form.pace_dash_agreement_signed}
+                  onChange={(e) =>
+                    setField("pace_dash_agreement_signed", e.target.value)
+                  }
                   disabled
                   sx={{
                     ...inputBaseSx(false),
                     backgroundColor: "#F2F5F7",
-                    color: form.signed ? "#333" : "#9BA7AE",
+                    color: form.pace_dash_agreement_signed ? "#333" : "#9BA7AE",
                   }}
                 />
               </FieldRow>
@@ -809,22 +826,27 @@ export default forwardRef(function VendorForm(
               {/* 4060 GST Agency Status Field */}
               <FieldRow
                 label="4060 GST Agency Status"
-                required={form.plants.has("4060")} // ✅ Only required if 4060 selected
+                required={form.Plant.has("4060")} // ✅ Only required if 4060 selected
                 asteriskSameColor // ✅ Keeps asterisk red
-                showAsterisk={form.plants.has("4060")} // ✅ Dynamically show/hide asterisk
+                showAsterisk={form.Plant.has("4060")} // ✅ Dynamically show/hide asterisk
               >
                 <Box
                   component="select"
-                  value={form.gst4060}
-                  onChange={(e) => setField("gst4060", e.target.value)}
-                  onBlur={() => markTouched("gst4060")}
+                  value={form.GST_Agency_Status}
+                  onChange={(e) =>
+                    setField("GST_Agency_Status", e.target.value)
+                  }
+                  onBlur={() => markTouched("GST_Agency_Status")}
                   sx={{
-                    ...selectSx(form.gst4060, showError("gst4060")),
-                    bgcolor: form.plants.has("4060") ? "white" : "#f5f5f5",
-                    cursor: form.plants.has("4060") ? "pointer" : "not-allowed",
-                    opacity: form.plants.has("4060") ? 1 : 0.6, // subtle disabled look
+                    ...selectSx(
+                      form.GST_Agency_Status,
+                      showError("GST_Agency_Status")
+                    ),
+                    bgcolor: form.Plant.has("4060") ? "white" : "#f5f5f5",
+                    cursor: form.Plant.has("4060") ? "pointer" : "not-allowed",
+                    opacity: form.Plant.has("4060") ? 1 : 0.6, // subtle disabled look
                   }}
-                  disabled={!form.plants.has("4060")}
+                  disabled={!form.Plant.has("4060")}
                 >
                   <option value="" disabled>
                     Select
@@ -835,11 +857,11 @@ export default forwardRef(function VendorForm(
                 </Box>
 
                 {/* ✅ Show error only if 4060 selected */}
-                {form.plants.has("4060") && showError("gst4060") && (
+                {form.Plant.has("4060") && showError("GST_Agency_Status") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.gst4060}
+                    {errorText.GST_Agency_Status}
                   </Typography>
                 )}
               </FieldRow>
@@ -847,12 +869,12 @@ export default forwardRef(function VendorForm(
               <FieldRow label="APP Contracting Focal" required>
                 <Box
                   component="select"
-                  value={form.AppContractingFocal}
+                  value={form.APP_Contracting_Focal}
                   onChange={(e) =>
-                    setField("AppContractingFocal", e.target.value)
+                    setField("APP_Contracting_Focal", e.target.value)
                   }
-                  onBlur={() => markTouched("AppContractingFocal")}
-                  sx={selectSx(form.AppContractingFocal)}
+                  onBlur={() => markTouched("APP_Contracting_Focal")}
+                  sx={selectSx(form.APP_Contracting_Focal)}
                 >
                   <option value="">Select</option>
 
@@ -862,11 +884,11 @@ export default forwardRef(function VendorForm(
                     </option>
                   ))}
                 </Box>
-                {showError("AppContractingFocal") && (
+                {showError("APP_Contracting_Focal") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.AppContractingFocal}
+                    {errorText.APP_Contracting_Focal}
                   </Typography>
                 )}
               </FieldRow>
@@ -875,10 +897,15 @@ export default forwardRef(function VendorForm(
               <FieldRow label="PACE Workable Status" required>
                 <Box
                   component="select"
-                  value={form.paceWorkable}
-                  onChange={(e) => setField("paceWorkable", e.target.value)}
-                  onBlur={() => markTouched("paceWorkable")}
-                  sx={selectSx(form.paceWorkable, showError("paceWorkable"))}
+                  value={form.Pace_Workable_Status}
+                  onChange={(e) =>
+                    setField("Pace_Workable_Status", e.target.value)
+                  }
+                  onBlur={() => markTouched("Pace_Workable_Status")}
+                  sx={selectSx(
+                    form.Pace_Workable_Status,
+                    showError("Pace_Workable_Status")
+                  )}
                 >
                   <option value="" disabled>
                     Select
@@ -887,11 +914,11 @@ export default forwardRef(function VendorForm(
                   <option value="Not Workable">Not Workable</option>
                   <option value="Pending">Pending</option>
                 </Box>
-                {showError("paceWorkable") && (
+                {showError("Pace_Workable_Status") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.paceWorkable}
+                    {errorText.Pace_Workable_Status}
                   </Typography>
                 )}
               </FieldRow>
@@ -900,10 +927,15 @@ export default forwardRef(function VendorForm(
               <FieldRow label="DASH Workable Status" required>
                 <Box
                   component="select"
-                  value={form.dashWorkable}
-                  onChange={(e) => setField("dashWorkable", e.target.value)}
-                  onBlur={() => markTouched("dashWorkable")}
-                  sx={selectSx(form.dashWorkable, showError("dashWorkable"))}
+                  value={form.Dash_Workable_Status}
+                  onChange={(e) =>
+                    setField("Dash_Workable_Status", e.target.value)
+                  }
+                  onBlur={() => markTouched("Dash_Workable_Status")}
+                  sx={selectSx(
+                    form.Dash_Workable_Status,
+                    showError("Dash_Workable_Status")
+                  )}
                 >
                   <option value="" disabled>
                     Select
@@ -912,11 +944,11 @@ export default forwardRef(function VendorForm(
                   <option value="Not Workable">Not Workable</option>
                   <option value="Pending">Pending</option>
                 </Box>
-                {showError("dashWorkable") && (
+                {showError("Dash_Workable_Status") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.dashWorkable}
+                    {errorText.Dash_Workable_Status}
                   </Typography>
                 )}
               </FieldRow>
@@ -936,12 +968,12 @@ export default forwardRef(function VendorForm(
                       <Box
                         component="input"
                         type="radio"
-                        name="globalPaceEligibility"
+                        name="Global_Pace_Eligibility"
                         value={opt.value}
-                        checked={form.globalPaceEligibility === opt.value}
+                        checked={form.Global_Pace_Eligibility === opt.value}
                         onChange={(e) => {
-                          setField("globalPaceEligibility", e.target.value);
-                          markTouched("globalPaceEligibility");
+                          setField("Global_Pace_Eligibility", e.target.value);
+                          markTouched("Global_Pace_Eligibility");
                         }}
                         sx={{
                           mr: 1,
@@ -969,12 +1001,12 @@ export default forwardRef(function VendorForm(
                       <Box
                         component="input"
                         type="radio"
-                        name="consigned"
+                        name="Consigned"
                         value={opt.value}
-                        checked={form.consigned === opt.value}
+                        checked={form.Consigned === opt.value}
                         onChange={(e) => {
-                          setField("consigned", e.target.value);
-                          markTouched("consigned");
+                          setField("Consigned", e.target.value);
+                          markTouched("Consigned");
                         }}
                         sx={{
                           mr: 1,
@@ -985,11 +1017,11 @@ export default forwardRef(function VendorForm(
                     </Box>
                   ))}
                 </Stack>
-                {showError("consigned") && (
+                {showError("Consigned") && (
                   <Typography
                     sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                   >
-                    {errorText.consigned}
+                    {errorText.Consigned}
                   </Typography>
                 )}
               </FieldRow>
@@ -998,11 +1030,11 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Comments">
                 <Box
                   component="textarea"
-                  placeholder="Type your comments"
+                  placeholder="Type your Comments"
                   rows={4}
-                  value={form.comments}
-                  onChange={(e) => setField("comments", e.target.value)}
-                  onBlur={() => markTouched("comments")}
+                  value={form.Comments}
+                  onChange={(e) => setField("Comments", e.target.value)}
+                  onBlur={() => markTouched("Comments")}
                   sx={{
                     ...inputBaseSx(false),
                     height: "auto",
@@ -1026,14 +1058,14 @@ export default forwardRef(function VendorForm(
                 <Box
                   component="input"
                   type="text"
-                  placeholder={form.samEmail ? "" : "xxxxxx@amat.com"}
-                  value={form.samEmail}
-                  onChange={(e) => setField("samEmail", e.target.value)}
+                  placeholder={form.SAMEmail ? "" : "xxxxxx@amat.com"}
+                  value={form.SAMEmail}
+                  onChange={(e) => setField("SAMEmail", e.target.value)}
                   disabled
                   sx={{
                     ...inputBaseSx(false),
                     backgroundColor: "#F2F5F7",
-                    color: form.samEmail ? "#333" : "#9BA7AE",
+                    color: form.SAMEmail ? "#333" : "#9BA7AE",
                   }}
                 />
               </FieldRow>
@@ -1041,14 +1073,14 @@ export default forwardRef(function VendorForm(
                 <Box
                   component="input"
                   type="text"
-                  placeholder={form.sbmEmail ? "" : "xxxxxx@amat.com"}
-                  value={form.sbmEmail}
-                  onChange={(e) => setField("sbmEmail", e.target.value)}
+                  placeholder={form.SBMEmail ? "" : "xxxxxx@amat.com"}
+                  value={form.SBMEmail}
+                  onChange={(e) => setField("SBMEmail", e.target.value)}
                   disabled
                   sx={{
                     ...inputBaseSx(false),
                     backgroundColor: "#F2F5F7",
-                    color: form.sbmEmail ? "#333" : "#9BA7AE",
+                    color: form.SBMEmail ? "#333" : "#9BA7AE",
                   }}
                 />
               </FieldRow>
@@ -1060,9 +1092,11 @@ export default forwardRef(function VendorForm(
                   component="input"
                   type="text"
                   placeholder="Enter  PACE Liability Term"
-                  value={form.paceLiability}
-                  onChange={(e) => setField("paceLiability", e.target.value)}
-                  onBlur={() => markTouched("paceLiability")}
+                  value={form.Pace_liability_Term}
+                  onChange={(e) =>
+                    setField("Pace_liability_Term", e.target.value)
+                  }
+                  onBlur={() => markTouched("Pace_liability_Term")}
                   sx={inputBaseSx(false)}
                 />
               </FieldRow>
@@ -1071,16 +1105,18 @@ export default forwardRef(function VendorForm(
                   component="input"
                   type="text"
                   placeholder="Enter  DASH Liability Term"
-                  value={form.dashLiability}
-                  onChange={(e) => setField("dashLiability", e.target.value)}
-                  onBlur={() => markTouched("dashLiability")}
+                  value={form.Dash_liability_Term}
+                  onChange={(e) =>
+                    setField("Dash_liability_Term", e.target.value)
+                  }
+                  onBlur={() => markTouched("Dash_liability_Term")}
                   sx={inputBaseSx(false)}
                 />
               </FieldRow>
             </Section>
 
             <Section title="Logistics & Supply Chain">
-              {/* Table-like structure for plants and lead times */}
+              {/* Table-like structure for Plant and lead times */}
               <Box
                 sx={{
                   width: "100%",
@@ -1130,14 +1166,14 @@ export default forwardRef(function VendorForm(
                         <Box
                           component="input"
                           type="checkbox"
-                          checked={form.plants.has(code)}
+                          checked={form.Plant.has(code)}
                           onChange={(e) => {
-                            setTouched((t) => ({ ...t, plants: true }));
+                            setTouched((t) => ({ ...t, Plant: true }));
                             setForm((prev) => {
-                              const next = new Set(prev.plants);
+                              const next = new Set(prev.Plant);
                               if (e.target.checked) next.add(code);
                               else next.delete(code);
-                              return { ...prev, plants: next };
+                              return { ...prev, Plant: next };
                             });
                           }}
                           sx={{
@@ -1145,7 +1181,7 @@ export default forwardRef(function VendorForm(
                             height: 15,
                             mr: 1,
                             accentColor: (t) =>
-                              hasError("plants", (f) => f.plants.size === 0)
+                              hasError("Plant", (f) => f.Plant.size === 0)
                                 ? t.palette.error.main
                                 : t.palette.primary.main,
                           }}
@@ -1154,12 +1190,12 @@ export default forwardRef(function VendorForm(
                           sx={{
                             fontSize: 12,
                             color: (t) =>
-                              hasError("plants", (f) => f.plants.size === 0)
+                              hasError("Plant", (f) => f.Plant.size === 0)
                                 ? t.palette.error.main
                                 : t.palette.primary.main,
                             fontWeight: hasError(
-                              "plants",
-                              (f) => f.plants.size === 0
+                              "Plant",
+                              (f) => f.Plant.size === 0
                             )
                               ? 700
                               : 400,
@@ -1200,16 +1236,16 @@ export default forwardRef(function VendorForm(
                       </Typography>
                     </Box>
                     {["4060", "4070", "4080", "4090"].map((code) => {
-                      const enabled = form.plants.has(code);
+                      const enabled = form.Plant.has(code);
                       const ltValue =
-                        form.paceLT?.[code] ||
-                        form.paceLT?.[Number(code)] ||
+                        form.paceLT?.['_'+ code] ||
+                        // form.paceLT?.[Number(code)] ||
                         "";
                       return (
                         <Box key={code}>
                           <Box
                             component="input"
-                            type="text"
+                            type="number"
                             placeholder=""
                             value={ltValue}
                             onChange={(e) =>
@@ -1217,7 +1253,7 @@ export default forwardRef(function VendorForm(
                                 ...prev,
                                 paceLT: {
                                   ...prev.paceLT,
-                                  [code]: e.target.value,
+                                  ['_'+ code]: e.target.value,
                                 },
                               }))
                             }
@@ -1265,16 +1301,16 @@ export default forwardRef(function VendorForm(
                       </Typography>
                     </Box>
                     {["4060", "4070", "4080", "4090"].map((code) => {
-                      const enabled = form.plants.has(code);
+                      const enabled = form.Plant.has(code);
                       const ltValue =
-                        form.dashLT?.[code] ||
-                        form.dashLT?.[Number(code)] ||
+                        form.dashLT?.['_'+ code] ||
+                        // form.dashLT?.[Number(code)] ||
                         "";
                       return (
                         <Box key={code}>
                           <Box
                             component="input"
-                            type="text"
+                            type="number"
                             placeholder=""
                             value={ltValue}
                             onChange={(e) =>
@@ -1282,7 +1318,7 @@ export default forwardRef(function VendorForm(
                                 ...prev,
                                 dashLT: {
                                   ...prev.dashLT,
-                                  [code]: e.target.value,
+                                  ['_'+ code]: e.target.value,
                                 },
                               }))
                             }
@@ -1358,10 +1394,10 @@ export default forwardRef(function VendorForm(
               <FieldRow label="APP Focal">
                 <Box
                   component="select"
-                  value={form.appFocal}
-                  onChange={(e) => setField("appFocal", e.target.value)}
-                  onBlur={() => markTouched("appFocal")}
-                  sx={selectSx(form.appFocal)}
+                  value={form.App_Focal}
+                  onChange={(e) => setField("App_Focal", e.target.value)}
+                  onBlur={() => markTouched("App_Focal")}
+                  sx={selectSx(form.App_Focal)}
                 >
                   <option value="" disabled>
                     Select
@@ -1379,8 +1415,8 @@ export default forwardRef(function VendorForm(
                   component="input"
                   type="text"
                   placeholder="Strategy Segment value"
-                  value={form.strategySegment}
-                  onChange={(e) => setField("strategySegment", e.target.value)}
+                  value={form.Strategy_Segment}
+                  onChange={(e) => setField("Strategy_Segment", e.target.value)}
                   disabled
                   sx={{
                     ...inputBaseSx(false),

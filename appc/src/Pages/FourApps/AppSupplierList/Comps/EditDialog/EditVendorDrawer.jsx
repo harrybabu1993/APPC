@@ -62,7 +62,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
           4080: "",
           4090: "",
         };
-        // Populate value only for selected plants
+        // Populate value only for selected Plant
         if (selectedPlants) {
           selectedPlants.forEach((plant) => {
             const plantNum =
@@ -122,60 +122,59 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     };
 
     return {
-      vendorCode: r.VendorCode || r.vendorCode || "",
+      VendorCode: r.VendorCode || r.VendorCode || "",
       vendorName: r.VendorName || r.vendorName || "",
       vendorStatus: r.VendorStatus || r.vendorStatus || "",
-      plants: r.plants ? normalizePlants(r.plants) : normalizePlants(r.Plant),
-      region: r.Region || r.region || "",
-      shippingLocation:
-        r.Supplier_shipping_location || r.shippingLocation || "",
-      shortNameAmendment:
-        r.Short_name_for_ammendement || r.shortNameAmendment || "",
-      docusign: normalizeYesNo(r.Docusign || r.docusign),
-      paceCwid: r.Pace_CWID || r.paceCwid || "",
-      dashCwid: r.Dash_CWID || r.dashCwid || "",
-      signed: formatAgreementSigned(
+      Plant: r.Plant ? normalizePlants(r.Plant) : normalizePlants(r.Plant),
+      Region: r.Region || r.Region || "",
+      Location:
+        r.Supplier_shipping_location || r.Location || "",
+      Short_name_for_amendement:
+        r.Short_name_for_ammendement || r.Short_name_for_amendement || "",
+      Docusign: normalizeYesNo(r.Docusign || r.Docusign),
+      Pace_CWID: r.Pace_CWID || r.Pace_CWID || "",
+      Dash_CWID: r.Dash_CWID || r.Dash_CWID || "",
+      pace_dash_agreement_signed: formatAgreementSigned(
         r.pace_dash_agreement_signed || r.agreementSigned
       ),
-      focal3: r.focal3 || "",
-      gst4060: normalizeGstStatus(
-        r.GST_Agency_Status || r.gstStatus || r.gst4060
+      GST_Agency_Status: normalizeGstStatus(
+        r.GST_Agency_Status || r.gstStatus || r.GST_Agency_Status
       ),
-      focal4: r.focal4 || r.Pace_Dash_Contracting_Focal || r.appFocal || "",
-      paceWorkable:
-        r.Pace_Workable_Status || r.paceWorkableStatus || r.paceWorkable || "",
-      dashWorkable:
-        r.Dash_Workable_Status || r.dashWorkableStatus || r.dashWorkable || "",
-      globalPaceEligibility: normalizeYesNo(
-        r.Global_Pace_Eligibility || r.globalPaceEligibility
+      APP_Contracting_Focal: r.APP_Contracting_Focal || r.Pace_Dash_Contracting_Focal || r.App_Focal || "",
+      Pace_Workable_Status:
+        r.Pace_Workable_Status || r.Pace_Workable_Status || r.Pace_Workable_Status || "",
+      Dash_Workable_Status:
+        r.Dash_Workable_Status || r.Dash_Workable_Status || r.Dash_Workable_Status || "",
+      Global_Pace_Eligibility: normalizeYesNo(
+        r.Global_Pace_Eligibility || r.Global_Pace_Eligibility
       ),
-      consigned: normalizeYesNo(r.Consigned || r.consigned),
-      comments: r.Comments || r.comments || "",
-      samEmail: r.SAM
+      Consigned: normalizeYesNo(r.Consigned || r.Consigned),
+      Comments: r.Comments || r.Comments || "",
+      SAMEmail: r.SAM
         ? `${r.SAM}@appliedmaterials.com`
         : r.sam
         ? `${r.sam}@appliedmaterials.com`
         : "",
-      sbmEmail: r.SBM
+      SBMEmail: r.SBM
         ? `${r.SBM}@appliedmaterials.com`
         : r.sbm
         ? `${r.sbm}@appliedmaterials.com`
         : "",
-      paceLiability: r.Pace_liability_Term || r.paceLiability || "",
-      dashLiability: r.Dash_liability_Term || r.dashLiability || "",
+      Pace_liability_Term: r.Pace_liability_Term || r.Pace_liability_Term || "",
+      Dash_liability_Term: r.Dash_liability_Term || r.Dash_liability_Term || "",
       paceLT: parseLT(
         r.Pace_LT || r.paceLT,
-        r.plants ? normalizePlants(r.plants) : normalizePlants(r.Plant)
+        r.Plant ? normalizePlants(r.Plant) : normalizePlants(r.Plant)
       ),
       dashLT: parseLT(
         r.Dash_LT || r.dashLT,
-        r.plants ? normalizePlants(r.plants) : normalizePlants(r.Plant)
+        r.Plant ? normalizePlants(r.Plant) : normalizePlants(r.Plant)
       ),
       serializationSupplier: normalizeYesNo(
         r.Serialization_Supplier || r.serializationSupplier
       ),
-      appFocal: r.App_Focal || r.appFocal || "",
-      strategySegment: r.Strategy_Segment || r.strategySegment || "",
+      App_Focal: r.App_Focal || r.App_Focal || "",
+      Strategy_Segment: r.Strategy_Segment || r.Strategy_Segment || "",
     };
   }, [row]);
 
@@ -195,7 +194,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     Object.keys(originalValues).forEach((k) => {
       let origVal = originalValues[k];
       let curVal = current[k];
-      if (k === "plants") {
+      if (k === "Plant") {
         origVal = Array.from(origVal || []);
         curVal = Array.from(curVal || []);
         if (
@@ -238,11 +237,11 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     Object.entries(diff).forEach(([k, v]) => {
       patch[k] = v.to;
     });
-    if (patch.paceWorkable) patch.paceWorkableStatus = patch.paceWorkable;
-    if (patch.dashWorkable) patch.dashWorkableStatus = patch.dashWorkable;
-    if (patch.samEmail) patch.sam = patch.samEmail.split("@")[0];
-    if (patch.sbmEmail) patch.sbm = patch.sbmEmail.split("@")[0];
-    ["samEmail", "sbmEmail", "paceWorkable", "dashWorkable", "plants"].forEach(
+    if (patch.Pace_Workable_Status) patch.Pace_Workable_Status = patch.Pace_Workable_Status;
+    if (patch.Dash_Workable_Status) patch.Dash_Workable_Status = patch.Dash_Workable_Status;
+    if (patch.SAMEmail) patch.sam = patch.SAMEmail.split("@")[0];
+    if (patch.SBMEmail) patch.sbm = patch.SBMEmail.split("@")[0];
+    ["SAMEmail", "SBMEmail", "Pace_Workable_Status", "Dash_Workable_Status", "Plant"].forEach(
       (k) => {
         if (k in patch) delete patch[k];
       }
