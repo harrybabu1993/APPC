@@ -43,7 +43,10 @@ export default function ReviewVendorDialog({
           ["PACE CWID", clean(values.Pace_CWID)],
           ["DASH CWID", clean(values.Dash_CWID)],
           ["Docusign", clean(values.Docusign)],
-          ["PACE/DASH Agreement Signed", clean(values.pace_dash_agreement_signed)],
+          [
+            "PACE/DASH Agreement Signed",
+            clean(values.pace_dash_agreement_signed),
+          ],
         ],
       },
       {
@@ -165,8 +168,22 @@ export default function ReviewVendorDialog({
         />
       </DialogContent>
       <DialogActions>
-        <Button onClick={onBack}>Back</Button>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          onClick={() => {
+            setAck(false);
+            onBack();
+          }}
+        >
+          Back
+        </Button>
+        <Button
+          onClick={() => {
+            setAck(false);
+            onClose();
+          }}
+        >
+          Cancel
+        </Button>
         <Button
           variant="contained"
           color="primary"

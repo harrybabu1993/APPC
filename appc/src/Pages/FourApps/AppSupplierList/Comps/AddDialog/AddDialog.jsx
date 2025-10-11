@@ -28,6 +28,7 @@ export default function AddDialog({ open, onClose }) {
     // if (!valid) return;
     setPendingValues(formRef.current.getValues());
     ValidateRequest();
+    setReviewOpen(true);
   };
 
   const handleConfirm = (vals) => {
@@ -45,6 +46,7 @@ export default function AddDialog({ open, onClose }) {
   //Create the Vendor Request Form
   function CreateVendorForm() {
     setLoading(true);
+    const body = { ...form, Plant: [...form.Plant] };
     const fetchData = async () => {
       console.log("CALLED CREATE SUPPLIER REQUEST");
 
@@ -56,7 +58,7 @@ export default function AddDialog({ open, onClose }) {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(form),
+          body: JSON.stringify(body),
         }
       );
 
@@ -69,8 +71,6 @@ export default function AddDialog({ open, onClose }) {
             message: "Form submitted successfully.",
             type: "success",
           });
-          handlePrimaryAdd();
-          handleConfirm();
         });
       } else {
         setLoading(false);
