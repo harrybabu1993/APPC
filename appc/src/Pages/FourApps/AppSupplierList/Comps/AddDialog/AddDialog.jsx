@@ -6,12 +6,19 @@ import ReviewVendorDialog from "./ReviewVendorDialog";
 import { setLoading, setNotification } from "../../../../../Services/service";
 import { Server } from "../../../../../../public/Environment/Server";
 import { Urls } from "../../../../../../public/Environment/Urls";
-import { Typography } from "@mui/material";
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from "@mui/material";
 
 export default function AddDialog({ open, onClose }) {
   const [form, setForm] = useState(initialForm);
   const [touched, setTouched] = useState({});
   const [validationMessage, setValidationMessage] = useState("");
+  const [successDialog, setSuccessDialog] = useState(false);
 
   //Reset Form
   function handleReset() {
@@ -34,44 +41,6 @@ export default function AddDialog({ open, onClose }) {
     ValidateRequest();
   };
 
-  // const handlePrimaryAdd = () => {
-  //   if (!formRef.current) return;
-
-  //   // Mark all required fields as touched
-  //   const requiredFields = [
-  //     "VendorCode",
-  //     "Plant",
-  //     "GST_Agency_Status",
-  //     "Short_name_for_amendement",
-  //     "Docusign",
-  //     "cwidGroup",
-  //     "APP_Contracting_Focal",
-  //     "Pace_Workable_Status",
-  //     "Dash_Workable_Status",
-  //     "Consigned",
-  //     "serializationSupplier",
-  //   ];
-
-  //   requiredFields.forEach((field) => {
-  //     setTouched(field);
-  //   });
-
-  //   // Then validate
-  //   const { valid } = formRef.current.validate();
-  //   if (!valid) return;
-
-  //   // Save values
-  //   setPendingValues(formRef.current.getValues());
-  //   ValidateRequest();
-  // };
-
-  const handleConfirm = (vals) => {
-    onAdd && onAdd(vals);
-    setReviewOpen(false);
-    onClose && onClose();
-    if (formRef.current) formRef.current.reset();
-  };
-
   const handleClose = () => {
     handleReset();
     onClose();
@@ -80,7 +49,46 @@ export default function AddDialog({ open, onClose }) {
   //Create the Vendor Request Form
   function CreateVendorForm() {
     setLoading(true);
-    const body = { ...form, Plant: [...form.Plant] };
+
+    // Only for checked plants
+    const PaceLT = {};
+    const DashLT = {};
+
+    form.Plant.forEach((code) => {
+      const key = "_" + code;
+      PaceLT[key] = form.paceLT[key] != null ? String(form.paceLT[key]) : "";
+      DashLT[key] = form.dashLT[key] != null ? String(form.dashLT[key]) : "";
+    });
+    const body = {
+      VendorCode: form.VendorCode || "",
+      VendorName: form.VendorName || "",
+      vendorStatus: form.vendorStatus || "",
+      GST_Agency_Status: form.GST_Agency_Status || "",
+      APP_Contracting_Focal: form.APP_Contracting_Focal || "",
+      pace_dash_agreement_signed: form.pace_dash_agreement_signed,
+      SAMEmail: form.SAMEmail || "",
+      SBMEmail: form.SBMEmail || "",
+      Region: form.Region || "",
+      Supplier_shipping_location: form.Supplier_shipping_location || "",
+      Comments: form.Comments || "",
+      Consigned: form.Consigned || "",
+      Global_Pace_Eligibility: form.Global_Pace_Eligibility,
+      Dash_CWID: form.Dash_CWID || "",
+      Pace_CWID: form.Pace_CWID || "",
+      Pace_Workable_Status: form.Pace_Workable_Status || "",
+      Dash_Workable_Status: form.Dash_Workable_Status || "",
+      App_Focal: form.App_Focal || "",
+      Docusign: form.Docusign || "",
+      Serialization_Supplier: form.Serialization_Supplier,
+      Strategy_Segment: form.Strategy_Segment || "",
+      Short_name_for_amendement: form.Short_name_for_amendement || "",
+      Pace_liability_Term: form.Pace_liability_Term || "",
+      Dash_liability_Term: form.Dash_liability_Term || "",
+      Plant: [...form.Plant],
+      PaceLT,
+      DashLT,
+    };
+
     const fetchData = async () => {
       console.log("CALLED CREATE SUPPLIER REQUEST");
 
@@ -96,22 +104,27 @@ export default function AddDialog({ open, onClose }) {
         }
       );
 
-      if (response.statusText === "OK") {
+      if (response.ok) {
         setLoading(false);
-        response.text().then((data) => {
-          console.log("SUCCESS RESPONSE:", data);
-          setNotification({
-            open: true,
-            message: "Form submitted successfully.",
-            type: "success",
-          });
+        const data = await response.json();
+        console.log("SUCCESS RESPONSE:", data);
+
+        setNotification({
+          open: true,
+          message: data.Message || "Form submitted successfully.",
+          type: "success",
         });
+        setSuccessDialog(true);
       } else {
         setLoading(false);
-        response.text().then((text) => {
-          console.error("ERROR RESPONSE:", text);
-          setNotification({ open: true, message: text, type: "error" });
-        });
+        let errorText;
+        try {
+          const errData = await response.json();
+          errorText = errData.message || JSON.stringify(errData);
+        } catch {
+          errorText = await response.text();
+        }
+        setNotification({ open: true, message: errorText, type: "error" });
       }
     };
 
@@ -125,7 +138,45 @@ export default function AddDialog({ open, onClose }) {
   // Validate request Form
   function ValidateRequest() {
     setLoading(true);
-    const body = { ...form, Plant: [...form.Plant] };
+
+    // Only for checked plants
+    const PaceLT = {};
+    const DashLT = {};
+
+    form.Plant.forEach((code) => {
+      const key = "_" + code;
+      PaceLT[key] = form.paceLT[key] != null ? String(form.paceLT[key]) : "";
+      DashLT[key] = form.dashLT[key] != null ? String(form.dashLT[key]) : "";
+    });
+    const body = {
+      VendorCode: form.VendorCode || "",
+      VendorName: form.VendorName || "",
+      vendorStatus: form.vendorStatus || "",
+      GST_Agency_Status: form.GST_Agency_Status || "",
+      APP_Contracting_Focal: form.APP_Contracting_Focal || "",
+      SAMEmail: form.SAMEmail || "",
+      SBMEmail: form.SBMEmail || "",
+      Region: form.Region || "",
+      Location: form.Supplier_shipping_location || "",
+      pace_dash_agreement_signed: form.pace_dash_agreement_signed,
+      Comments: form.Comments || "",
+      Consigned: form.Consigned || "",
+      Dash_CWID: form.Dash_CWID || "",
+      Pace_CWID: form.Pace_CWID || "",
+      Pace_Workable_Status: form.Pace_Workable_Status || "",
+      Dash_Workable_Status: form.Dash_Workable_Status || "",
+      Global_Pace_Eligibility: form.Global_Pace_Eligibility,
+      App_Focal: form.App_Focal || "",
+      Docusign: form.Docusign || "",
+      Serialization_Supplier: form.Serialization_Supplier,
+      Strategy_Segment: form.Strategy_Segment || "",
+      Short_name_for_amendement: form.Short_name_for_amendement || "",
+      Pace_liability_Term: form.Pace_liability_Term || "",
+      Dash_liability_Term: form.Dash_liability_Term || "",
+      Plant: [...form.Plant],
+      PaceLT,
+      DashLT,
+    };
 
     const fetchData = async () => {
       console.log("CALLED VALIDATE SUPPLIER REQUEST");
@@ -238,6 +289,24 @@ export default function AddDialog({ open, onClose }) {
         onConfirm={CreateVendorForm}
         onClose={() => setReviewOpen(false)}
       />
+      <Dialog open={successDialog} onClose={() => setSuccessDialog(false)}>
+        <DialogTitle>Success</DialogTitle>
+        <DialogContent>
+          Your vendor request has been created successfully!
+        </DialogContent>
+        <DialogActions>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => {
+              setSuccessDialog(false);
+              handleClose(); // ✅ close the drawer after success
+            }}
+          >
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

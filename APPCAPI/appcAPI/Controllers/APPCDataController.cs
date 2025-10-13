@@ -163,24 +163,21 @@ namespace appcAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateRequest(SupplierList formdata)
         {
-            SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
-            try
+            using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
             {
+                try
+                {
+                    if (formdata == null)
+                        return BadRequest("Formdata is null.");
 
-                if (formdata == null)
-                {
-                    return BadRequest("Formdata is Null.");
-                }
-                else
-                {
+                    await sqlConnection.OpenAsync();
+
                     string userID = await _unitOfWork.Users.GetUserID();
-                    string Plant = string.Empty;
-                    if (formdata.Plant.Length > 0)
-                    {
-                        Plant = String.Join("|", formdata.Plant);
-                    }
+                    string Plant = (formdata.Plant?.Length > 0)
+                        ? string.Join("|", formdata.Plant)
+                        : string.Empty;
 
-                      formdata.GUID= Guid.NewGuid().ToString();
+                    formdata.GUID = Guid.NewGuid().ToString();
 
                     using (SqlCommand sqlCommand = new SqlCommand("[GSCA_SWP_APPS].[USP_APPC_Create_Update_Request]", sqlConnection))
                     {
@@ -222,31 +219,33 @@ namespace appcAPI.Controllers
                         SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                         outflag.Direction = ParameterDirection.Output;
 
+                        await _unitOfWork.DB.GetDataTable(sqlCommand);
 
+                        string result = outflag.Value?.ToString()?.Trim();
 
-                        DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
-                        string result = outflag?.Value?.ToString();
-
-                         if (!string.IsNullOrWhiteSpace(result))
+                        //Success case
+                        if (!string.IsNullOrEmpty(result) && result.Contains("Sucessfully", StringComparison.OrdinalIgnoreCase))
+                        {
+                            return Ok(new
+                            {
+                                Message = result
+                            });
+                        }
+                        //Validation or duplicate combo
+                        else if (!string.IsNullOrWhiteSpace(result))
                         {
                             return BadRequest(result);
                         }
                         else
                         {
-                            return NotFound("Error while adding data");
+                            return NotFound("Error while adding data. No response from stored procedure.");
                         }
                     }
-
                 }
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-            finally
-            {
-                sqlConnection.Dispose();
-                sqlConnection.Close();
+                catch (Exception ex)
+                {
+                    return BadRequest(ex.Message);
+                }
             }
         }
 

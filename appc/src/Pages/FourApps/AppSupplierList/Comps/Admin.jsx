@@ -156,6 +156,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   };
 
   //Handle Actions
+
   const handleAddUser = () => {
     const newUser = {
       NTID: "",
@@ -165,8 +166,10 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       IsActive: true,
       Created_By: "",
       Updated_By: "",
+      isNew: true, // Flag to identify new rows
     };
-    setRowData((prev) => [...prev, { ...newUser, isNew: true }]);
+
+    setRowData((prev) => [...prev, newUser]);
   };
 
   const handleReset = () => {
@@ -178,9 +181,9 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     setLoading(true);
     for (const user of rowData) {
       if (!user.NTID) {
-        AddNewUser(user);
-      } else {
         UpdateUser(user);
+      } else {
+        AddNewUser(user);
       }
     }
     await GetAllUsers(); // Refresh grid after save
@@ -239,22 +242,23 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         editable: false,
         flex: 1,
       },
+
       {
         field: "Actions",
-        width: 130,
+        headerName: "Actions",
+        width: 120,
         cellRenderer: (params) => {
           return (
-            <>
-              <Button
-                size="small"
-                color="error"
-                variant="contained"
-                startIcon={<Clear />}
-                onClick={() => handleRemove(params.data)}
-              >
-                Remove
-              </Button>
-            </>
+            <Button
+              variant="outlined"
+              size="small"
+              color="error"
+              startIcon={<Clear />}
+              onClick={() => handleRemove(params.data)}
+              sx={{ minWidth: 0, padding: "4px 8px" }}
+            >
+              Remove
+            </Button>
           );
         },
       },

@@ -192,10 +192,10 @@ export default forwardRef(function VendorForm(
           // Ensure LT objects have proper structure with string keys
           if (v && typeof v === "object") {
             mapped[k] = {
-              _4060: v["_4060"] || v[_4060] || "",
-              _4070: v["_4070"] || v[_4070] || "",
-              _4080: v["_4080"] || v[_4080] || "",
-              _4090: v["_4090"] || v[_4090] || "",
+              // _4060: v["_4060"] || v[_4060] || "",
+              // _4070: v["_4070"] || v[_4070] || "",
+              // _4080: v["_4080"] || v[_4080] || "",
+              // _4090: v["_4090"] || v[_4090] || "",
             };
           }
         } else if (k in mapped) {
@@ -426,6 +426,18 @@ export default forwardRef(function VendorForm(
               Location: vendor.Location || "",
               SAMEmail: vendor.SAM || "",
               SBMEmail: vendor.SBM || "",
+              paceLT: {
+                _4060: vendor.PaceLT4060 ?? "",
+                _4070: vendor.PaceLT4070 ?? "",
+                _4080: vendor.PaceLT4080 ?? "",
+                _4090: vendor.PaceLT4090 ?? "",
+              },
+              dashLT: {
+                _4060: vendor.DashLT4060 ?? "",
+                _4070: vendor.DashLT4070 ?? "",
+                _4080: vendor.DashLT4080 ?? "",
+                _4090: vendor.DashLT4090 ?? "",
+              },
             }));
 
             setNotification({
@@ -589,22 +601,11 @@ export default forwardRef(function VendorForm(
                               let GST_Agency_Status = prev.GST_Agency_Status;
                               if (code === "4060") GST_Agency_Status = "";
 
-                              // Auto-clear PACE LT and DASH LT for this code
-                              const paceLT = {
-                                ...prev.paceLT,
-                                ["_" + code]: "",
-                              };
-                              const dashLT = {
-                                ...prev.dashLT,
-                                ["_" + code]: "",
-                              };
-
                               return {
                                 ...prev,
                                 Plant: next,
                                 GST_Agency_Status,
-                                paceLT,
-                                dashLT,
+                                // paceLT and dashLT are untouched
                               };
                             }
 
@@ -658,9 +659,9 @@ export default forwardRef(function VendorForm(
                   <option value="" disabled>
                     Select
                   </option>
-                  <option value="APAC">APAC</option>
-                  <option value="EMEA">EMEA</option>
-                  <option value="AMER">AMER</option>
+                  <option value="APAC">Asia</option>
+                  <option value="EMEA">Europe</option>
+                  <option value="AMER">North America</option>
                 </Box>
               </FieldRow>
 
@@ -1187,29 +1188,19 @@ export default forwardRef(function VendorForm(
                             setTouched((t) => ({ ...t, Plant: true }));
                             setForm((prev) => {
                               const next = new Set(prev.Plant);
-                              if (e.target.checked) next.add(code);
-                              else {
+                              if (e.target.checked) {
+                                next.add(code);
+                              } else {
                                 next.delete(code);
-                                // ✅ Auto-clear GST field if 4060 unchecked
+                                // ✅ Only clear GST if 4060 unchecked, keep paceLT/dashLT intact
                                 let GST_Agency_Status = prev.GST_Agency_Status;
                                 if (code === "4060") GST_Agency_Status = "";
-
-                                // ✅ Auto-clear PACE LT & DASH LT for this code
-                                const paceLT = {
-                                  ...prev.paceLT,
-                                  ["_" + code]: "",
-                                };
-                                const dashLT = {
-                                  ...prev.dashLT,
-                                  ["_" + code]: "",
-                                };
 
                                 return {
                                   ...prev,
                                   Plant: next,
                                   GST_Agency_Status,
-                                  paceLT,
-                                  dashLT,
+                                  // paceLT and dashLT are untouched
                                 };
                               }
                               return { ...prev, Plant: next };
@@ -1442,11 +1433,11 @@ export default forwardRef(function VendorForm(
                     Select
                   </option>
 
-                  {/* {dropdowns.user_Name?.map((name, index) => (
+                  {dropdowns.appFocalUser_ID?.map((name, index) => (
                     <option key={index} value={name}>
                       {name}
                     </option>
-                  ))} */}
+                  ))}
                 </Box>
               </FieldRow>
               <FieldRow label="Strategy Segment">
@@ -1476,6 +1467,8 @@ const initialDropdowns = {
   location: [],
   user_Name: [],
   email_ID: [],
+  appFocalUser_ID: [],
+  appFocalEmail_ID: [],
 };
 
 export { SectionTitle, Section, SectionGroup };
