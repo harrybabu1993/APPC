@@ -121,52 +121,6 @@ export default function AddDialog({ open, onClose }) {
       setLoading(false);
     });
   }
-  // Validate request Form
-  // function ValidateRequest() {
-  //   setLoading(true);
-  //   const body = { ...form, Plant: [...form.Plant] };
-  //   const fetchData = async () => {
-  //     console.log("CALLED CREATE SUPPLIER REQUEST");
-
-  //     const response = await fetch(
-  //       `${Server.URL}${Urls.APPCSupplierList.ValidateRequest}`,
-  //       {
-  //         method: "POST",
-  //         credentials: "include",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //         body: JSON.stringify(body),
-  //       }
-  //     );
-
-  //     if (response.statusText === "OK") {
-  //       setLoading(false);
-  //       response.text().then((data) => {
-  //         console.log("SUCCESS RESPONSE:", data);
-  //         setNotification({
-  //           open: true,
-  //           message: "Form submitted successfully.",
-  //           type: "success",
-  //         });
-
-  //         setReviewOpen(true);
-  //       });
-  //     } else {
-  //       setLoading(false);
-  //       response.text().then((text) => {
-  //         console.error("ERROR RESPONSE:", text);
-  //         setNotification({ open: true, message: text, type: "error" });
-  //       });
-  //     }
-  //   };
-
-  //   fetchData().catch((error) => {
-  //     console.error("FETCH ERROR:", error);
-  //     setNotification({ open: true, message: error.message, type: "error" });
-  //     setLoading(false);
-  //   });
-  // }
 
   // Validate request Form
   function ValidateRequest() {
@@ -189,29 +143,29 @@ export default function AddDialog({ open, onClose }) {
           }
         );
 
-        const textData = await response.text();
+        const textData = await response.text(); // read SP message directly
         setLoading(false);
-        // API should return outflag message directly or within JSON (you can confirm format)
-        if (textData && textData.toLowerCase().includes("already presnt")) {
+
+        if (!response.ok) {
+          // Show SP message directly if combo already exists
           setValidationMessage(textData);
           console.warn("Validation failed:", textData);
           setNotification({
             open: true,
-            message: textData, // show the message from SP
+            message: textData,
             type: "error",
           });
           return; // stop further processing
         } else {
-          // ✅ If no error message, validation passed
+          // Validation passed
           console.log("Validation success:", textData);
+          setValidationMessage("");
           setNotification({
             open: true,
-            message: "Validation passed successfully.",
+            message: textData, // "Validation successful. No duplicates found."
             type: "success",
           });
-          setValidationMessage("");
-          // Only open review dialog when validation succeeds
-          setReviewOpen(true);
+          setReviewOpen(true); // open review dialog only on success
         }
       } catch (error) {
         setLoading(false);
