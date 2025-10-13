@@ -323,7 +323,7 @@ namespace appcAPI.Controllers
                         if (dataTable != null && dataTable.Rows.Count > 0)
                         {
                             var VendorData = JsonConvert.SerializeObject(dataTable);
-                            return Ok(VendorData);
+                            return Ok(VendorData+ result);
                         }
                         else if (!string.IsNullOrWhiteSpace(result))
                         {
