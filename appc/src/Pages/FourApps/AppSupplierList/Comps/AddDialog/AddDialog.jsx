@@ -6,10 +6,12 @@ import ReviewVendorDialog from "./ReviewVendorDialog";
 import { setLoading, setNotification } from "../../../../../Services/service";
 import { Server } from "../../../../../../public/Environment/Server";
 import { Urls } from "../../../../../../public/Environment/Urls";
+import { Typography } from "@mui/material";
 
 export default function AddDialog({ open, onClose }) {
   const [form, setForm] = useState(initialForm);
   const [touched, setTouched] = useState({});
+  const [validationMessage, setValidationMessage] = useState("");
 
   //Reset Form
   function onReset() {
@@ -28,8 +30,38 @@ export default function AddDialog({ open, onClose }) {
     // if (!valid) return;
     setPendingValues(formRef.current.getValues());
     ValidateRequest();
-    setReviewOpen(true);
   };
+
+  // const handlePrimaryAdd = () => {
+  //   if (!formRef.current) return;
+
+  //   // Mark all required fields as touched
+  //   const requiredFields = [
+  //     "VendorCode",
+  //     "Plant",
+  //     "GST_Agency_Status",
+  //     "Short_name_for_amendement",
+  //     "Docusign",
+  //     "cwidGroup",
+  //     "APP_Contracting_Focal",
+  //     "Pace_Workable_Status",
+  //     "Dash_Workable_Status",
+  //     "Consigned",
+  //     "serializationSupplier",
+  //   ];
+
+  //   requiredFields.forEach((field) => {
+  //     setTouched(field);
+  //   });
+
+  //   // Then validate
+  //   const { valid } = formRef.current.validate();
+  //   if (!valid) return;
+
+  //   // Save values
+  //   setPendingValues(formRef.current.getValues());
+  //   ValidateRequest();
+  // };
 
   const handleConfirm = (vals) => {
     onAdd && onAdd(vals);
@@ -88,50 +120,109 @@ export default function AddDialog({ open, onClose }) {
     });
   }
   // Validate request Form
+  // function ValidateRequest() {
+  //   setLoading(true);
+  //   const body = { ...form, Plant: [...form.Plant] };
+  //   const fetchData = async () => {
+  //     console.log("CALLED CREATE SUPPLIER REQUEST");
+
+  //     const response = await fetch(
+  //       `${Server.URL}${Urls.APPCSupplierList.ValidateRequest}`,
+  //       {
+  //         method: "POST",
+  //         credentials: "include",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify(body),
+  //       }
+  //     );
+
+  //     if (response.statusText === "OK") {
+  //       setLoading(false);
+  //       response.text().then((data) => {
+  //         console.log("SUCCESS RESPONSE:", data);
+  //         setNotification({
+  //           open: true,
+  //           message: "Form submitted successfully.",
+  //           type: "success",
+  //         });
+
+  //         setReviewOpen(true);
+  //       });
+  //     } else {
+  //       setLoading(false);
+  //       response.text().then((text) => {
+  //         console.error("ERROR RESPONSE:", text);
+  //         setNotification({ open: true, message: text, type: "error" });
+  //       });
+  //     }
+  //   };
+
+  //   fetchData().catch((error) => {
+  //     console.error("FETCH ERROR:", error);
+  //     setNotification({ open: true, message: error.message, type: "error" });
+  //     setLoading(false);
+  //   });
+  // }
+
+  // Validate request Form
   function ValidateRequest() {
     setLoading(true);
     const body = { ...form, Plant: [...form.Plant] };
+
     const fetchData = async () => {
-      console.log("CALLED CREATE SUPPLIER REQUEST");
+      console.log("CALLED VALIDATE SUPPLIER REQUEST");
 
-      const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.ValidateRequest}`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(body),
-        }
-      );
+      try {
+        const response = await fetch(
+          `${Server.URL}${Urls.APPCSupplierList.ValidateRequest}`,
+          {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(body),
+          }
+        );
 
-      if (response.statusText === "OK") {
+        const textData = await response.text();
         setLoading(false);
-        response.text().then((data) => {
-          console.log("SUCCESS RESPONSE:", data);
+        // API should return outflag message directly or within JSON (you can confirm format)
+        if (textData && textData.toLowerCase().includes("already presnt")) {
+          setValidationMessage(textData);
+          console.warn("Validation failed:", textData);
           setNotification({
             open: true,
-            message: "Form submitted successfully.",
+            message: textData, // show the message from SP
+            type: "error",
+          });
+          return; // stop further processing
+        } else {
+          // ✅ If no error message, validation passed
+          console.log("Validation success:", textData);
+          setNotification({
+            open: true,
+            message: "Validation passed successfully.",
             type: "success",
           });
-
+          setValidationMessage("");
+          // Only open review dialog when validation succeeds
           setReviewOpen(true);
-        });
-      } else {
+        }
+      } catch (error) {
         setLoading(false);
-        response.text().then((text) => {
-          console.error("ERROR RESPONSE:", text);
-          setNotification({ open: true, message: text, type: "error" });
+        console.error("FETCH ERROR:", error);
+        setNotification({
+          open: true,
+          message: "Something went wrong during validation.",
+          type: "error",
         });
       }
     };
 
-    fetchData().catch((error) => {
-      console.error("FETCH ERROR:", error);
-      setNotification({ open: true, message: error.message, type: "error" });
-      setLoading(false);
-    });
+    fetchData();
   }
 
   return (
@@ -173,6 +264,11 @@ export default function AddDialog({ open, onClose }) {
           </Button>,
         ]}
       >
+        {validationMessage && (
+          <Typography variant="body2" color="error" sx={{ mb: 1, ml: 2 }}>
+            {validationMessage}
+          </Typography>
+        )}
         <VendorForm
           ref={formRef}
           form={form}

@@ -306,8 +306,8 @@ export default forwardRef(function VendorForm(
       const updatedForm = { ...prev, [field]: value };
 
       // Update the pace_dash_agreement_signed field dynamically
-      let paceStatus = updatedForm.Pace_CWID ? "yes" : "No";
-      let dashStatus = updatedForm.Dash_CWID ? "yes" : "No";
+      let paceStatus = updatedForm.Pace_CWID ? "Yes" : "No";
+      let dashStatus = updatedForm.Dash_CWID ? "Yes" : "No";
 
       updatedForm.pace_dash_agreement_signed = `PACE: ${paceStatus}, DASH: ${dashStatus}`;
 
@@ -556,7 +556,6 @@ export default forwardRef(function VendorForm(
             </Section>
             <Section title="Plant & Region Details">
               {/* Row: Plant (required) with native checkboxes */}
-
               <FieldRow label="Plant" required>
                 <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
                   {["4060", "4070", "4080", "4090"].map((code) => (
@@ -577,20 +576,35 @@ export default forwardRef(function VendorForm(
                           setTouched((t) => ({ ...t, Plant: true }));
                           setForm((prev) => {
                             const next = new Set(prev.Plant);
-                            console.log(next);
+
                             if (e.target.checked) {
-                              next.add(code);
+                              next.add(code); // add Plant if checked
                             } else {
-                              next.delete(code);
-                              // Auto-clear GST 4060 field if unchecked
-                              if (code === "4060") {
-                                return {
-                                  ...prev,
-                                  Plant: next,
-                                  GST_Agency_Status: "",
-                                };
-                              }
+                              next.delete(code); // remove Plant if unchecked
+
+                              // Auto-clear GST field if 4060
+                              let GST_Agency_Status = prev.GST_Agency_Status;
+                              if (code === "4060") GST_Agency_Status = "";
+
+                              // Auto-clear PACE LT and DASH LT for this code
+                              const paceLT = {
+                                ...prev.paceLT,
+                                ["_" + code]: "",
+                              };
+                              const dashLT = {
+                                ...prev.dashLT,
+                                ["_" + code]: "",
+                              };
+
+                              return {
+                                ...prev,
+                                Plant: next,
+                                GST_Agency_Status,
+                                paceLT,
+                                dashLT,
+                              };
                             }
+
                             return { ...prev, Plant: next };
                           });
                         }}
@@ -695,8 +709,8 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Docusign" required>
                 <Stack direction="row" spacing={1} alignItems="center">
                   {[
-                    { label: "Yes", value: "yes" },
-                    { label: "No", value: "no" },
+                    { label: "Yes", value: "Yes" },
+                    { label: "No", value: "No" },
                   ].map((opt) => (
                     <Box
                       key={opt.value}
@@ -821,14 +835,12 @@ export default forwardRef(function VendorForm(
               {/* APP Contracting Focal # (select) */}
             </Section>
             <Section title="Contracting Ops">
-              {/* 4060 GST Agency Status (required) radio group */}
-
               {/* 4060 GST Agency Status Field */}
               <FieldRow
                 label="4060 GST Agency Status"
-                required={form.Plant.has("4060")} // ✅ Only required if 4060 selected
-                asteriskSameColor // ✅ Keeps asterisk red
-                showAsterisk={form.Plant.has("4060")} // ✅ Dynamically show/hide asterisk
+                required={form.Plant.has("4060")}
+                asteriskSameColor
+                showAsterisk={form.Plant.has("4060")}
               >
                 <Box
                   component="select"
@@ -840,11 +852,11 @@ export default forwardRef(function VendorForm(
                   sx={{
                     ...selectSx(
                       form.GST_Agency_Status,
-                      showError("GST_Agency_Status")
+                      form.Plant.has("4060") && !form.GST_Agency_Status // show error only if 4060 selected and empty
                     ),
                     bgcolor: form.Plant.has("4060") ? "white" : "#f5f5f5",
                     cursor: form.Plant.has("4060") ? "pointer" : "not-allowed",
-                    opacity: form.Plant.has("4060") ? 1 : 0.6, // subtle disabled look
+                    opacity: form.Plant.has("4060") ? 1 : 0.6,
                   }}
                   disabled={!form.Plant.has("4060")}
                 >
@@ -856,14 +868,15 @@ export default forwardRef(function VendorForm(
                   <option value="pending">Pending</option>
                 </Box>
 
-                {/* ✅ Show error only if 4060 selected */}
-                {form.Plant.has("4060") && showError("GST_Agency_Status") && (
-                  <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
-                  >
-                    {errorText.GST_Agency_Status}
-                  </Typography>
-                )}
+                {form.Plant.has("4060") &&
+                  !form.GST_Agency_Status &&
+                  showError("GST_Agency_Status") && (
+                    <Typography
+                      sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    >
+                      {errorText.GST_Agency_Status || "This field is required"}
+                    </Typography>
+                  )}
               </FieldRow>
               {/* APP Contracting Focal (required select) */}
               <FieldRow label="APP Contracting Focal" required>
@@ -990,8 +1003,8 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Consigned" required>
                 <Stack direction="row" spacing={1} alignItems="center">
                   {[
-                    { label: "Yes", value: "yes" },
-                    { label: "No", value: "no" },
+                    { label: "Yes", value: "Yes" },
+                    { label: "No", value: "No" },
                   ].map((opt) => (
                     <Box
                       key={opt.value}
@@ -1172,7 +1185,30 @@ export default forwardRef(function VendorForm(
                             setForm((prev) => {
                               const next = new Set(prev.Plant);
                               if (e.target.checked) next.add(code);
-                              else next.delete(code);
+                              else {
+                                next.delete(code);
+                                // ✅ Auto-clear GST field if 4060 unchecked
+                                let GST_Agency_Status = prev.GST_Agency_Status;
+                                if (code === "4060") GST_Agency_Status = "";
+
+                                // ✅ Auto-clear PACE LT & DASH LT for this code
+                                const paceLT = {
+                                  ...prev.paceLT,
+                                  ["_" + code]: "",
+                                };
+                                const dashLT = {
+                                  ...prev.dashLT,
+                                  ["_" + code]: "",
+                                };
+
+                                return {
+                                  ...prev,
+                                  Plant: next,
+                                  GST_Agency_Status,
+                                  paceLT,
+                                  dashLT,
+                                };
+                              }
                               return { ...prev, Plant: next };
                             });
                           }}
@@ -1238,7 +1274,7 @@ export default forwardRef(function VendorForm(
                     {["4060", "4070", "4080", "4090"].map((code) => {
                       const enabled = form.Plant.has(code);
                       const ltValue =
-                        form.paceLT?.['_'+ code] ||
+                        form.paceLT?.["_" + code] ||
                         // form.paceLT?.[Number(code)] ||
                         "";
                       return (
@@ -1253,7 +1289,7 @@ export default forwardRef(function VendorForm(
                                 ...prev,
                                 paceLT: {
                                   ...prev.paceLT,
-                                  ['_'+ code]: e.target.value,
+                                  ["_" + code]: e.target.value,
                                 },
                               }))
                             }
@@ -1303,7 +1339,7 @@ export default forwardRef(function VendorForm(
                     {["4060", "4070", "4080", "4090"].map((code) => {
                       const enabled = form.Plant.has(code);
                       const ltValue =
-                        form.dashLT?.['_'+ code] ||
+                        form.dashLT?.["_" + code] ||
                         // form.dashLT?.[Number(code)] ||
                         "";
                       return (
@@ -1318,7 +1354,7 @@ export default forwardRef(function VendorForm(
                                 ...prev,
                                 dashLT: {
                                   ...prev.dashLT,
-                                  ['_'+ code]: e.target.value,
+                                  ["_" + code]: e.target.value,
                                 },
                               }))
                             }
@@ -1350,8 +1386,8 @@ export default forwardRef(function VendorForm(
                     sx={checkboxGroupBorder(showError("serializationSupplier"))}
                   >
                     {[
-                      { label: "Yes", value: "yes" },
-                      { label: "No", value: "no" },
+                      { label: "Yes", value: "Yes" },
+                      { label: "No", value: "No" },
                     ].map((opt) => (
                       <Box
                         key={opt.value}

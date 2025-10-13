@@ -57,10 +57,10 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       ) {
         const value = String(ltData);
         const result = {
-          4060: "",
-          4070: "",
-          4080: "",
-          4090: "",
+          _4060: "",
+          _4070: "",
+          _4080: "",
+          _4090: "",
         };
         // Populate value only for selected Plant
         if (selectedPlants) {
@@ -83,10 +83,10 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       ) {
         // Normalize keys to strings and ensure all plant codes exist
         const normalized = {
-          4060: ltData["4060"] || ltData[4060] || "",
-          4070: ltData["4070"] || ltData[4070] || "",
-          4080: ltData["4080"] || ltData[4080] || "",
-          4090: ltData["4090"] || ltData[4090] || "",
+          _4060: ltData["_4060"] || ltData[_4060] || "",
+          _4070: ltData["_4070"] || ltData[_4070] || "",
+          _4080: ltData["_4080"] || ltData[_4080] || "",
+          _4090: ltData["_4090"] || ltData[_4090] || "",
         };
         return normalized;
       }
@@ -97,10 +97,10 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
           const parsed = JSON.parse(ltData);
           if (typeof parsed === "object" && parsed !== null) {
             return {
-              4060: parsed["4060"] || parsed[4060] || "",
-              4070: parsed["4070"] || parsed[4070] || "",
-              4080: parsed["4080"] || parsed[4080] || "",
-              4090: parsed["4090"] || parsed[4090] || "",
+              _4060: parsed["_4060"] || parsed[_4060] || "",
+              _4070: parsed["_4070"] || parsed[_4070] || "",
+              _4080: parsed["_4080"] || parsed[_4080] || "",
+              _4090: parsed["_4090"] || parsed[_4090] || "",
             };
           }
         } catch {
@@ -109,7 +109,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       }
 
       // Default empty object
-      return { 4060: "", 4070: "", 4080: "", 4090: "" };
+      return { _4060: "", _4070: "", _4080: "", _4090: "" };
     };
 
     // Helper to format agreementSigned object for display

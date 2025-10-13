@@ -200,7 +200,7 @@ namespace appcAPI.Controllers
                         sqlCommand.Parameters.AddWithValue("@4060GSTStatus", formdata.GST_Agency_Status);
                         sqlCommand.Parameters.AddWithValue("@PACEWorkableStatus", formdata.Pace_Workable_Status);
                         sqlCommand.Parameters.AddWithValue("@DASHWorkableStatus", formdata.Dash_Workable_Status);
-                        sqlCommand.Parameters.AddWithValue("@GlobalPACEWorkable", formdata.Global_Pace_Workable);
+                        sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility", formdata.Global_Pace_Eligibility);
                         sqlCommand.Parameters.AddWithValue("@Consigned", formdata.Consigned);
                         sqlCommand.Parameters.AddWithValue("@Comments", formdata.Comments);
                         sqlCommand.Parameters.AddWithValue("@PACELiabilityTerm", formdata.Pace_liability_Term);
@@ -278,7 +278,7 @@ namespace appcAPI.Controllers
                     using (SqlCommand sqlCommand = new SqlCommand("[GSCA_SWP_APPS].[USP_APPC_Create_Update_Request]", sqlConnection))
                     {
                         sqlCommand.CommandType = CommandType.StoredProcedure;
-                        sqlCommand.Parameters.AddWithValue("@flag", 1);
+                        sqlCommand.Parameters.AddWithValue("@flag", 2);
                         sqlCommand.Parameters.AddWithValue("@GUID", formdata.GUID);
                         sqlCommand.Parameters.AddWithValue("@VendorCode", formdata.VendorCode);
                         sqlCommand.Parameters.AddWithValue("@VendorName", formdata.VendorName);
@@ -296,7 +296,7 @@ namespace appcAPI.Controllers
                         sqlCommand.Parameters.AddWithValue("@4060GSTStatus", formdata.GST_Agency_Status);
                         sqlCommand.Parameters.AddWithValue("@PACEWorkableStatus", formdata.Pace_Workable_Status);
                         sqlCommand.Parameters.AddWithValue("@DASHWorkableStatus", formdata.Dash_Workable_Status);
-                        sqlCommand.Parameters.AddWithValue("@GlobalPACEWorkable", formdata.Global_Pace_Workable);
+                        sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility", formdata.Global_Pace_Eligibility);
                         sqlCommand.Parameters.AddWithValue("@Consigned", formdata.Consigned);
                         sqlCommand.Parameters.AddWithValue("@Comments", formdata.Comments);
                         sqlCommand.Parameters.AddWithValue("@PACELiabilityTerm", formdata.Pace_liability_Term);
