@@ -31,7 +31,7 @@ export default function BigDrawer({
     <Drawer
       anchor={anchor}
       open={open}
-      onClose={onClose}
+      // onClose={onClose}
       PaperProps={{
         sx: {
           width: { xs: "100vw", sm: 900, md: 1193 },

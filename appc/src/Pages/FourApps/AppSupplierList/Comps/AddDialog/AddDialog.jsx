@@ -14,9 +14,10 @@ export default function AddDialog({ open, onClose }) {
   const [validationMessage, setValidationMessage] = useState("");
 
   //Reset Form
-  function onReset() {
+  function handleReset() {
     console.log("Reset");
     setForm(initialForm);
+    formRef.current.reset();
     setTouched({});
   }
 
@@ -25,9 +26,10 @@ export default function AddDialog({ open, onClose }) {
   const [pendingValues, setPendingValues] = useState(null);
 
   const handlePrimaryAdd = () => {
-    // if (!formRef.current) return;
-    // const { valid } = formRef.current.validate();
-    // if (!valid) return;
+    console.log(formRef.current.validate());
+    if (!formRef.current) return;
+    const { valid } = formRef.current.validate();
+    if (!valid) return;
     setPendingValues(formRef.current.getValues());
     ValidateRequest();
   };
@@ -70,9 +72,9 @@ export default function AddDialog({ open, onClose }) {
     if (formRef.current) formRef.current.reset();
   };
 
-  const handleReset = () => {
-    if (formRef.current) formRef.current.reset();
-    onReset && onReset();
+  const handleClose = () => {
+    handleReset();
+    onClose();
   };
 
   //Create the Vendor Request Form
@@ -229,7 +231,7 @@ export default function AddDialog({ open, onClose }) {
     <>
       <BigDrawer
         open={open}
-        onClose={onClose}
+        onClose={handleClose}
         title="Add Vendor"
         actions={[
           <Button
@@ -254,10 +256,7 @@ export default function AddDialog({ open, onClose }) {
             key="close"
             variant="outlined"
             color="primary"
-            onClick={() => {
-              handleReset();
-              onClose();
-            }}
+            onClick={handleClose}
             sx={{ borderRadius: 1, backgroundColor: "#f8f8f8" }}
           >
             Close

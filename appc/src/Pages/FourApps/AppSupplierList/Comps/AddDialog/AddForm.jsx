@@ -219,7 +219,7 @@ export default forwardRef(function VendorForm(
     VendorCode: (f) => !!f.VendorCode,
     Plant: (f) => f.Plant.size > 0,
     Short_name_for_amendement: (f) => !!f.Short_name_for_amendement,
-    GST_Agency_Status: (f) => !!f.GST_Agency_Status,
+    // GST_Agency_Status: (f) => !!f.GST_Agency_Status,
     APP_Contracting_Focal: (f) => !!f.APP_Contracting_Focal,
     Pace_Workable_Status: (f) => !!f.Pace_Workable_Status,
     Dash_Workable_Status: (f) => !!f.Dash_Workable_Status,
@@ -251,9 +251,12 @@ export default forwardRef(function VendorForm(
       .map(([k]) => k);
     const cwidMissing = !form.Pace_CWID && !form.Dash_CWID ? ["cwidGroup"] : [];
     const gstAgencyMissing =
-      !form.Plant.has("4060") && !form.GST_Agency_Status
+      form.Plant.has("4060") && !form.GST_Agency_Status
         ? ["GST_Agency_Status"]
         : [];
+    console.log("missingSingles ", missingSingles);
+    console.log("CWID ", cwidMissing);
+    console.log("gstAgencyMissing ", gstAgencyMissing);
     const all = [...missingSingles, ...cwidMissing, ...gstAgencyMissing];
     return { valid: all.length === 0, errors: all };
   };
@@ -293,8 +296,8 @@ export default forwardRef(function VendorForm(
     if (field === "GST_Agency_Status") {
       return (
         (touched.GST_Agency_Status || touched.Plant) &&
-        required.GST_Agency_Status &&
-        form.Plant.has("4060")
+        form.Plant.has("4060") &&
+        !form.GST_Agency_Status
       );
     }
     return touched[field] && required[field] && !required[field](form);
