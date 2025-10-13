@@ -136,7 +136,10 @@ namespace appcAPI.Controllers
                                 Location = dataSet.Tables[0].AsEnumerable().Select(sam => sam.Field<string>("Location")).ToList(),
                                 User_Name = dataSet.Tables[1].AsEnumerable().Select(sam => sam.Field<string>("User_Name")).ToList(),
                                 Email_ID = dataSet.Tables[1].AsEnumerable().Select(sam => sam.Field<string>("Email_ID")).ToList(),
-                            
+                                APPFocalUser_ID = dataSet.Tables[2].AsEnumerable().Select(sam => sam.Field<string>("User_Name")).ToList(),
+                                APPFocalEmail_ID = dataSet.Tables[2].AsEnumerable().Select(sam => sam.Field<string>("Email_ID")).ToList()
+
+
                             };
                             return Ok(result);
                         }
@@ -224,12 +227,7 @@ namespace appcAPI.Controllers
                         DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
                         string result = outflag?.Value?.ToString();
 
-                        if (dataTable != null && dataTable.Rows.Count > 0)
-                        {
-                            var VendorData = JsonConvert.SerializeObject(dataTable);
-                            return Ok(VendorData);
-                        }
-                        else if (!string.IsNullOrWhiteSpace(result))
+                         if (!string.IsNullOrWhiteSpace(result))
                         {
                             return BadRequest(result);
                         }
