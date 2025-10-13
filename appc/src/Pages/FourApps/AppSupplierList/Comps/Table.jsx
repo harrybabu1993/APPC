@@ -179,7 +179,7 @@ const Table = forwardRef(function Table(
       />
 
       {/* Footer Summary Boxes */}
-      <Box
+      {/* <Box
         sx={{
           position: "absolute",
           bottom: 0,
@@ -243,7 +243,7 @@ const Table = forwardRef(function Table(
             123
           </Typography>
         </Box>
-      </Box>
+      </Box> */}
     </Stack>
   );
 });
