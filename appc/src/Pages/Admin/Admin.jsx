@@ -118,9 +118,10 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     } else {
       if (
         confirm(
-          "Are you sure to " + e.target.checked
-            ? "Activate"
-            : "Deactivate" + " role ?"
+          "Are you sure to " +
+            (e.target.checked ? "activate " : "deactivate ") +
+            params.data.User_Name +
+            " role ?"
         )
       ) {
         AddUpdateUser([{ ...params.data, IsActive: e.target.checked }]);
@@ -195,7 +196,30 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   };
 
   const handleSave = async () => {
-    AddUpdateUser(changedUsers);
+    console.log("CLCIKED UPDATE USERS");
+    if (changedUsers.length > 0) {
+      gridRef.current.api.stopEditing();
+      const values = changedUsers.filter(
+        (item) =>
+          !item.User_Name.trim() || !item.Email_ID.trim() || !item.Role.trim()
+      );
+      if (values.length <= 0) {
+        console.log(changedUsers);
+        AddUpdateUser(changedUsers);
+      } else {
+        setNotification({
+          open: true,
+          message: "Please Fill all the fields.",
+          type: "error",
+        });
+      }
+    } else {
+      setNotification({
+        open: true,
+        message: "No changes to Save.",
+        type: "error",
+      });
+    }
     //onClose();
   };
 
@@ -296,18 +320,18 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       },
       flex: 0.8,
     },
-    {
-      field: "Created_By",
-      headerName: "Created By",
-      editable: false,
-      flex: 1,
-    },
-    {
-      field: "Updated_By",
-      headerName: "Updated By",
-      editable: false,
-      flex: 1,
-    },
+    // {
+    //   field: "Created_By",
+    //   headerName: "Created By",
+    //   editable: false,
+    //   flex: 1,
+    // },
+    // {
+    //   field: "Updated_By",
+    //   headerName: "Updated By",
+    //   editable: false,
+    //   flex: 1,
+    // },
 
     {
       field: "Actions",

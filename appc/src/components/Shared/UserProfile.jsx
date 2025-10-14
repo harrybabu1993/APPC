@@ -49,14 +49,16 @@ const UserProfile = ({ name, role, onClick, size = 36 }) => {
           </Typography>
         ) : null}
       </Stack>
-      <Button
-        size="small"
-        color="light"
-        startIcon={<AdminPanelSettings />}
-        onClick={() => setOpen(true)}
-      >
-        Admin
-      </Button>
+      {user.isAdmin && (
+        <Button
+          size="small"
+          color="light"
+          startIcon={<AdminPanelSettings />}
+          onClick={() => setOpen(true)}
+        >
+          Admin
+        </Button>
+      )}
       {/* <Badge
         onClick={() => (user.isAdmin ? setOpen(true) : {})}
         sx={{ cursor: user.isAdmin ? "pointer" : "default" }}
