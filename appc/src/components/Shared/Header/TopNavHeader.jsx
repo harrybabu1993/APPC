@@ -20,7 +20,7 @@ import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
 import { PersonPinCircleOutlined } from "@mui/icons-material";
 import { getLoginUserDetails } from "../../../Services/service";
 import useUser from "../../../UserProvider/useUser";
-import AdminPage from "../../../Pages/FourApps/AppSupplierList/Comps/Admin";
+import AdminPage from "../../../Pages/Admin/Admin";
 
 const tabNames = [
   "APP Contracting",
@@ -32,8 +32,6 @@ const tabNames = [
 // Tab rendering is controlled by parent (App.jsx)
 
 const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
-  const [open, setOpen] = useState(false);
-
   const theme = useTheme();
   // const [user, setUser] = useState(null);
   const user = useUser();
@@ -106,20 +104,12 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
               {/* Right - User Info */}
               {user ? (
                 <UserProfile
-                  name={user.userName}
-                  role={user.role || "Admin"}
-                  onClick={() => setOpen(true)} // 👈 Open popup when clicked
+                  name={user.user_Name}
+                  role={user.role} // 👈 Open popup when clicked
                 />
               ) : (
                 <Typography variant="body2">Loading...</Typography>
               )}
-
-              {/* Admin Popup */}
-              <AdminPage
-                open={open}
-                onClose={() => setOpen(false)}
-                currentUserRole={user?.role || "Admin"}
-              />
             </Stack>
 
             {/* Header Row 2 */}

@@ -6,9 +6,11 @@ export default function UserProvider({ children }) {
   const userDetails = useSelector((state) => state.user);
   const user = {
     ...userDetails,
-    isAdmin: userDetails.userRole === "Admin" && userDetails.active,
-    isReadOnly: userDetails.userRole === "Read" && userDetails.active,
-    isWriteOnly: userDetails.userRole === "Read/Write" && userDetails.active,
+    isAdmin: userDetails.role === "Admin" && userDetails.isActive,
+    isFocal: userDetails.role === "APPFocal" && userDetails.isActive,
+    isUser: userDetails.role === "User" && userDetails.isActive,
+    isContractingFocal:
+      userDetails.role === "APPContractingFocal" && userDetails.isActive,
   };
 
   return (

@@ -9,10 +9,10 @@ export const Urls = {
     CreateRequest: "APPCData/CreateRequest",
     ValidateRequest: "APPCData/ValidateRequest",
   },
-  AdminUserRoles: {
-    GetAllUserRoles: "AdminUserRoles/GetAllUserRoles",
-    CreateUser: "AdminUserRoles/CreateUser",
-    UpdateUser: "AdminUserRoles/UpdateUser",
-    DeleteUser: "AdminUserRoles/DeleteUser",
+  Admin: {
+    GetEmployeeDetails: "Admin/GetEmployeeDetails",
+    GetAllUserRoles: "Admin/GetAllUserRoles",
+    AddUpdateUser: "Admin/AddUpdateUser",
+    DeleteUser: "Admin/DeleteUser",
   },
 };

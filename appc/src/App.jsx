@@ -1,5 +1,5 @@
 import "./App.css";
-import { Typography, Stack, Box, Paper } from "@mui/material";
+import { Typography, Stack, Box, Paper, Snackbar, Alert } from "@mui/material";
 import Copyright from "./components/Shared/copyright/Copyright";
 import TopNavHeader from "./components/Shared/Header/TopNavHeader";
 import { useState, useMemo } from "react";
@@ -7,6 +7,8 @@ import AppContracting from "./Pages/FourApps/AppContracting/AppContracting";
 import PaceContracting from "./Pages/FourApps/PaceContracting/PaceContracting";
 import DashContracting from "./Pages/FourApps/DashContracting/DashContracting";
 import AppSupplierList from "./Pages/FourApps/AppSupplierList/AppSupplierList";
+import { useSelector } from "react-redux";
+import { setNotification } from "./Services/service";
 
 function App() {
   const [selectedTab, setSelectedTab] = useState(3);
@@ -14,6 +16,11 @@ function App() {
     () => [AppContracting, PaceContracting, DashContracting, AppSupplierList],
     []
   );
+  const notification = useSelector((state) => state.notification);
+
+  function handleCloseNotification() {
+    setNotification({ ...notification, open: false, message: "" });
+  }
   const CurrentTabComponent = tabComponents[selectedTab];
 
   return (
@@ -41,6 +48,21 @@ function App() {
       </Box>
       {/* Copyright Footer */}
       <Copyright />
+      <Snackbar
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+        open={notification.open}
+        autoHideDuration={10000}
+        onClose={handleCloseNotification}
+      >
+        <Alert
+          // eslint-disable-next-line no-extra-boolean-cast
+          severity={!!notification.type ? notification.type : "info"}
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {notification.message}
+        </Alert>
+      </Snackbar>
     </>
   );
 }

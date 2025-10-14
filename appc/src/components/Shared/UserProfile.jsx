@@ -1,4 +1,8 @@
-import { Stack, Avatar, Typography } from "@mui/material";
+import { ManageAccounts, Settings } from "@mui/icons-material";
+import { Stack, Avatar, Typography, Badge, Tooltip } from "@mui/material";
+import AdminPage from "../../Pages/Admin/Admin";
+import { useState } from "react";
+import useUser from "../../UserProvider/useUser";
 
 function getInitials(name = "") {
   if (!name) return "";
@@ -9,11 +13,13 @@ function getInitials(name = "") {
 }
 
 // const UserProfile = ({ name = "User", role, size = 36 }) => {
-const UserProfile = ({name, role, onClick, size = 36 }) => {
+const UserProfile = ({ name, role, onClick, size = 36 }) => {
   const initials = getInitials(name);
+  const [open, setOpen] = useState(false);
+  const user = useUser();
 
   return (
-    <Stack direction="row" spacing={1} alignItems="center">
+    <Stack direction="row" mt={3} mr={1} spacing={1} alignItems="center">
       <Stack
         direction="column"
         sx={{
@@ -22,7 +28,6 @@ const UserProfile = ({name, role, onClick, size = 36 }) => {
           textAlign: "right",
           alignItems: "flex-end",
         }}
-        onClick={onClick}
       >
         <Typography sx={{ fontWeight: 300, fontSize: 14, color: "#fff" }}>
           {name}
@@ -33,19 +38,40 @@ const UserProfile = ({name, role, onClick, size = 36 }) => {
           </Typography>
         ) : null}
       </Stack>
-      <Avatar
-        sx={{
-          width: size,
-          height: size,
-          bgcolor: "transparent",
-          color: "#fff",
-          fontWeight: 700,
-          fontSize: 14,
-          border: "1px solid rgba(255,255,255,0.85)",
-        }}
+      <Badge
+        onClick={() => (user.isAdmin ? setOpen(true) : {})}
+        sx={{ cursor: user.isAdmin ? "pointer" : "default" }}
+        badgeContent={
+          user.isAdmin ? (
+            <Tooltip title="Admin">
+              <ManageAccounts sx={{ fontSize: 15 }} />
+            </Tooltip>
+          ) : (
+            0
+          )
+        }
+        color="primary"
       >
-        {initials}
-      </Avatar>
+        <Avatar
+          sx={{
+            width: size,
+            height: size,
+            bgcolor: "transparent",
+            color: "#fff",
+            fontWeight: 700,
+            fontSize: 14,
+            border: "1px solid rgba(255,255,255,0.85)",
+          }}
+        >
+          {initials}
+        </Avatar>
+      </Badge>
+      {/* Admin Popup */}
+      <AdminPage
+        open={open}
+        onClose={() => setOpen(false)}
+        currentUserRole={role}
+      />
     </Stack>
   );
 };

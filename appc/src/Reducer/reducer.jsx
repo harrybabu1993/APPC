@@ -2,12 +2,11 @@ import * as actions from "../Actions/actionTypes";
 const initialState = {
   user: {
     id: 0,
-    userName: "",
-    userEmail: "",
+    user_Name: "",
+    email_ID: "",
     ntid: "",
-    active: false,
-    userRole: "",
-    userStatus: "",
+    isActive: false,
+    role: ""
   },
 
   loading: 0,

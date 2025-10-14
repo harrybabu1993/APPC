@@ -1,0 +1,404 @@
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+  useRef,
+} from "react";
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Box,
+  Typography,
+  Stack,
+  Switch,
+} from "@mui/material";
+import { AgGridReact } from "ag-grid-react";
+
+import { gridTheme } from "../../Styles/GridTheme";
+import { Clear } from "@mui/icons-material";
+import { setLoading, setNotification } from "../../Services/service";
+import { Server } from "../../../public/Environment/Server";
+import { Urls } from "../../../public/Environment/Urls";
+import UserEditorGrid from "../../components/Shared/UserEditorGrid";
+import useUser from "../../UserProvider/useUser";
+
+export default function AdminPage({ open, onClose, currentUserRole }) {
+  const user = useUser();
+  const [rowData, setRowData] = useState(initialUsers);
+  const [changedUsers, setChangedUsers] = useState([]);
+  const gridRef = useRef();
+  //---------------------------API Fetch Methods------------------------------//
+
+  // Get All Users
+  const GetAllUsers = async () => {
+    setLoading(true);
+
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.Admin.GetAllUserRoles}`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.json().then((data) => {
+          setRowData(data);
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error(text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    } catch (error) {
+      console.error("Fetch error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    GetAllUsers();
+  }, []);
+
+  const AddUpdateUser = async (user) => {
+    try {
+      const response = await fetch(`${Server.URL}${Urls.Admin.AddUpdateUser}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(user),
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        setNotification({ open: true, message: text, type: "error" });
+        return false;
+      } else {
+        const text = await response.text();
+        setNotification({
+          open: true,
+          message: text,
+          type: "success",
+        });
+        GetAllUsers();
+        setChangedUsers([]);
+        return true;
+      }
+    } catch (error) {
+      console.error("Insert error:", error);
+      setNotification({ open: true, message: "Insert failed", type: "error" });
+      return false;
+    }
+  };
+
+  // ACTIVATE AND DETACTIVATE
+  function handleChangeActive(e, params) {
+    console.log("CLICKED CHANGE STATUS");
+    if (params.data.id === 0) {
+      gridRef.current.api.applyTransaction({
+        remove: [params.data],
+        add: [{ ...params.data, IsActive: e.target.checked }],
+        addIndex: 0,
+      });
+      onCellValueChanged({
+        ...params,
+        data: { ...params.data, IsActive: e.target.checked },
+      });
+    } else {
+      if (
+        confirm(
+          "Are you sure to " + e.target.checked
+            ? "Activate"
+            : "Deactivate" + " role ?"
+        )
+      ) {
+        AddUpdateUser([{ ...params.data, IsActive: e.target.checked }]);
+      }
+    }
+  }
+
+  // DELETE USER
+  const DeleteUser = async (NTID) => {
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.Admin.DeleteUser}/${NTID}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      if (!response.ok) {
+        const text = await response.text();
+
+        setNotification({ open: true, message: text, type: "error" });
+        return false;
+      } else {
+        setNotification({
+          open: true,
+          message: "User deleted successfully!",
+          type: "success",
+        });
+        GetAllUsers();
+        return true;
+      }
+    } catch (error) {
+      console.error("Delete error:", error);
+      setNotification({ open: true, message: "Delete failed", type: "error" });
+      return false;
+    }
+  };
+
+  //Handle Actions
+
+  const handleAddUser = () => {
+    console.log("CLCIKED ADD USER");
+    gridRef.current.api.setFilterModel(null);
+    gridRef.current.api.setFocusedCell(0, "User_Name");
+    gridRef.current.api.startEditingCell({
+      rowIndex: 0,
+      colKey: "User_Name",
+    });
+    const newUser = {
+      id: 0,
+      NTID: "",
+      User_Name: "",
+      Email_ID: "",
+      Role: "",
+      IsActive: true,
+      isNew: true, // Flag to identify new rows
+    };
+    gridRef.current.api.applyTransaction({
+      add: [newUser],
+      addIndex: 0,
+    });
+    setChangedUsers((prev) => [...prev, newUser]);
+    setRowData((prev) => [newUser, ...prev]);
+  };
+
+  const handleReset = () => {
+    gridRef.current.api.setFilterModel(null);
+    setRowData([]);
+    setChangedUsers([]);
+    GetAllUsers();
+  };
+
+  const handleSave = async () => {
+    AddUpdateUser(changedUsers);
+    //onClose();
+  };
+
+  const handleRemove = async (params) => {
+    console.log("CLICKED CHANGE STATUS");
+    console.log(params.node.rowIndex);
+    if (params.data.id === 0) {
+      gridRef.current.api.applyTransaction({
+        remove: [params.data],
+      });
+      setChangedUsers((prev) => [
+        ...prev.filter((item) => item.id != params.data.id),
+      ]);
+      setRowData((prev) => [
+        ...prev.filter((item) => item.id != params.data.id),
+      ]);
+    } else {
+      if (
+        confirm("Are you sure to delete " + params.data.User_Name + " Role ?")
+      ) {
+        DeleteUser(params.data.NTID);
+      }
+    }
+  };
+
+  //------------------------AG GRID CHANGED VALUES------------
+  const onCellValueChanged = useCallback(
+    (event) => {
+      // console.log(event);
+      // setRowData((prev) => {
+      //   return prev.map((user) =>
+      //     user.NTID === event.data.NTID ? event.data : user
+      //   );
+      // });
+      setChangedUsers((current) => {
+        return [
+          ...current.filter((item) => item.NTID !== event.data.NTID),
+          event.data,
+        ];
+      });
+    },
+    [changedUsers]
+  );
+
+  // ✅ Grid column definitions
+  const columnDefs = [
+    { field: "NTID", headerName: "NTID", editable: false, flex: 1 },
+    {
+      field: "User_Name",
+      headerName: "User Name",
+      flex: 1,
+      editable: (params) => params.data.id === 0,
+      cellEditor: UserEditorGrid,
+      cellEditorParams: {
+        onCellValueChanged: onCellValueChanged,
+        name: "User_Name",
+      },
+    },
+    {
+      field: "Email_ID",
+      headerName: "Email",
+      flex: 1.5,
+      editable: (params) => params.data.id === 0,
+      cellEditor: UserEditorGrid,
+      cellEditorParams: {
+        onCellValueChanged: onCellValueChanged,
+        name: "Email_ID",
+      },
+    },
+    {
+      field: "Role",
+      headerName: "Role",
+      editable: user.isAdmin || user.isContractingFocal,
+      cellEditor: "agSelectCellEditor",
+      cellEditorParams: {
+        values: ["User", "APPFocal", "APPContractingFocal", "Admin"],
+      },
+      flex: 1,
+    },
+    {
+      field: "IsActive",
+      headerName: "Active",
+      cellRenderer: (params) => {
+        return (
+          <>
+            <Switch
+              checked={params.data.IsActive}
+              onChange={(e) => handleChangeActive(e, params)}
+              size="small"
+              color="primary"
+            />
+          </>
+        );
+      },
+      flex: 0.8,
+    },
+    {
+      field: "Created_By",
+      headerName: "Created By",
+      editable: false,
+      flex: 1,
+    },
+    {
+      field: "Updated_By",
+      headerName: "Updated By",
+      editable: false,
+      flex: 1,
+    },
+
+    {
+      field: "Actions",
+      headerName: "Actions",
+      width: 120,
+      cellRenderer: (params) => {
+        return (
+          <Button
+            variant="outlined"
+            size="small"
+            color="error"
+            startIcon={<Clear />}
+            onClick={() => handleRemove(params)}
+            sx={{
+              height: "18px !important",
+              padding: "0px 5px !important",
+              fontSize: "10px !important",
+            }}
+          >
+            Remove
+          </Button>
+        );
+      },
+    },
+  ];
+
+  return (
+    <Dialog open={open} maxWidth="x-lg" fullWidth>
+      <DialogTitle>
+        <Typography fontWeight={600}>Admin User Management</Typography>
+      </DialogTitle>
+
+      <DialogContent>
+        <Stack direction="row" spacing={2} mb={2}>
+          <Button
+            variant="contained"
+            size="small"
+            onClick={handleAddUser}
+            disabled={changedUsers.filter((item) => item.id === 0).length > 0}
+          >
+            Add User
+          </Button>
+          <Button
+            disabled={changedUsers.length <= 0}
+            variant="contained"
+            color="success"
+            size="small"
+            onClick={handleSave}
+          >
+            Save
+          </Button>
+          <Button
+            variant="outlined"
+            color="warning"
+            size="small"
+            onClick={handleReset}
+          >
+            Reset
+          </Button>
+        </Stack>
+
+        <Box sx={{ height: 550, width: "100%" }}>
+          <AgGridReact
+            ref={gridRef}
+            theme={gridTheme}
+            rowData={rowData}
+            columnDefs={columnDefs}
+            suppressClickEdit={false}
+            stopEditingWhenCellsLoseFocus={true}
+            suppressCellFocus={true}
+            pagination={true}
+            paginationPageSize={25}
+            paginationPageSizeSelector={[25, 50, 100]}
+            enableCellTextSelection
+            suppressMovableColumns
+            tooltipInteraction={true}
+            onCellValueChanged={onCellValueChanged}
+          />
+        </Box>
+      </DialogContent>
+
+      <DialogActions>
+        <Button onClick={onClose} color="error">
+          Close
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+const initialUsers = {
+  id: 0,
+  NTID: "",
+  User_Name: " ",
+  Email_ID: "",
+  Role: "",
+  IsActive: 0,
+};
