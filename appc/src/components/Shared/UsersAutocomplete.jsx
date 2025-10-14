@@ -79,6 +79,7 @@ export default function UsersAutocomplete({
           <TextField
             size={size}
             fullWidth
+            autoFocus
             {...params}
             name={name}
             variant={variant}

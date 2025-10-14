@@ -1,5 +1,16 @@
-import { ManageAccounts, Settings } from "@mui/icons-material";
-import { Stack, Avatar, Typography, Badge, Tooltip } from "@mui/material";
+import {
+  AdminPanelSettings,
+  ManageAccounts,
+  Settings,
+} from "@mui/icons-material";
+import {
+  Stack,
+  Avatar,
+  Typography,
+  Badge,
+  Tooltip,
+  Button,
+} from "@mui/material";
 import AdminPage from "../../Pages/Admin/Admin";
 import { useState } from "react";
 import useUser from "../../UserProvider/useUser";
@@ -38,7 +49,15 @@ const UserProfile = ({ name, role, onClick, size = 36 }) => {
           </Typography>
         ) : null}
       </Stack>
-      <Badge
+      <Button
+        size="small"
+        color="light"
+        startIcon={<AdminPanelSettings />}
+        onClick={() => setOpen(true)}
+      >
+        Admin
+      </Button>
+      {/* <Badge
         onClick={() => (user.isAdmin ? setOpen(true) : {})}
         sx={{ cursor: user.isAdmin ? "pointer" : "default" }}
         badgeContent={
@@ -65,7 +84,7 @@ const UserProfile = ({ name, role, onClick, size = 36 }) => {
         >
           {initials}
         </Avatar>
-      </Badge>
+      </Badge> */}
       {/* Admin Popup */}
       <AdminPage
         open={open}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ModuleRegistry } from "ag-grid-community";
+import { ModuleRegistry, ValidationModule } from "ag-grid-community";
 import { AllCommunityModule } from "ag-grid-community";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import "../../../Theme/ag-grid-custom-theme.css";
@@ -31,7 +31,7 @@ import { setLoading, setNotification } from "../../../Services/service";
 import { Server } from "../../../../public/Environment/Server";
 import { Urls } from "../../../../public/Environment/Urls";
 
-ModuleRegistry.registerModules([AllCommunityModule]);
+ModuleRegistry.registerModules([AllCommunityModule, ValidationModule]);
 
 export default function AppList() {
   const [loading] = useState(false);

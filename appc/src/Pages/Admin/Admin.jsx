@@ -19,7 +19,7 @@ import {
 import { AgGridReact } from "ag-grid-react";
 
 import { gridTheme } from "../../Styles/GridTheme";
-import { Clear } from "@mui/icons-material";
+import { Clear, Delete } from "@mui/icons-material";
 import { setLoading, setNotification } from "../../Services/service";
 import { Server } from "../../../public/Environment/Server";
 import { Urls } from "../../../public/Environment/Urls";
@@ -199,6 +199,10 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     //onClose();
   };
 
+  const handleClose = () => {
+    handleReset();
+    onClose();
+  };
   const handleRemove = async (params) => {
     console.log("CLICKED CHANGE STATUS");
     console.log(params.node.rowIndex);
@@ -315,7 +319,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
             variant="outlined"
             size="small"
             color="error"
-            startIcon={<Clear />}
+            startIcon={<Delete />}
             onClick={() => handleRemove(params)}
             sx={{
               height: "18px !important",
@@ -323,7 +327,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
               fontSize: "10px !important",
             }}
           >
-            Remove
+            Delete
           </Button>
         );
       },
@@ -386,7 +390,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       </DialogContent>
 
       <DialogActions>
-        <Button onClick={onClose} color="error">
+        <Button onClick={handleClose} color="error">
           Close
         </Button>
       </DialogActions>
