@@ -57,7 +57,7 @@ export default function ReviewVendorDialog({
           ["DASH Workable Status", clean(values.Dash_Workable_Status)],
           ["Global PACE Eligibility", clean(values.Global_Pace_Eligibility)],
           ["Consigned", clean(values.Consigned)],
-          ["Serialization Supplier", clean(values.serializationSupplier)],
+          ["Serialization Supplier", clean(values.Serialization_Supplier)],
         ],
       },
       {
@@ -75,17 +75,31 @@ export default function ReviewVendorDialog({
           ["PACE Liability", clean(values.Pace_liability_Term)],
           ["DASH Liability", clean(values.Dash_liability_Term)],
           [
-            "PACE LT (4060,4070,4080,4090)",
+            "PACE LT (checked plants)",
             clean(
-              values.paceLT &&
-                Object.values(values.paceLT).filter(Boolean).join("/")
+              values.Plant && values.paceLT
+                ? Array.from(values.Plant)
+                    .map((p) => {
+                      const val = values.paceLT["_" + p];
+                      return val ? `${p}: ${val}` : null;
+                    })
+                    .filter(Boolean)
+                    .join(" / ")
+                : ""
             ),
           ],
           [
-            "DASH LT (4060,4070,4080,4090)",
+            "DASH LT (checked plants)",
             clean(
-              values.dashLT &&
-                Object.values(values.dashLT).filter(Boolean).join("/")
+              values.Plant && values.dashLT
+                ? Array.from(values.Plant)
+                    .map((p) => {
+                      const val = values.dashLT["_" + p];
+                      return val ? `${p}: ${val}` : null;
+                    })
+                    .filter(Boolean)
+                    .join(" / ")
+                : ""
             ),
           ],
         ],

@@ -18,7 +18,7 @@
         public string? SAMEmail { get; set; }
         public string? SBMEmail { get; set; }
         public string? Region { get; set; }
-        public string? Supplier_shipping_location { get; set; }
+        public string? Location { get; set; }
         public Plant PaceLT { get; set; }
         public Plant DashLT { get; set; }
         
