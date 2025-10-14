@@ -10,15 +10,18 @@ import {
   Dialog,
   DialogActions,
   DialogContent,
+  DialogContentText,
   DialogTitle,
   Typography,
 } from "@mui/material";
+import { CheckCircleOutline, WarningAmberTwoTone } from "@mui/icons-material";
 
 export default function AddDialog({ open, onClose }) {
   const [form, setForm] = useState(initialForm);
   const [touched, setTouched] = useState({});
   const [validationMessage, setValidationMessage] = useState("");
   const [successDialog, setSuccessDialog] = useState(false);
+  const [validationDialogOpen, setValidationDialogOpen] = useState(false);
 
   //Reset Form
   function handleReset() {
@@ -60,8 +63,9 @@ export default function AddDialog({ open, onClose }) {
       DashLT[key] = form.dashLT[key] != null ? String(form.dashLT[key]) : "";
     });
     const body = {
+      GUID: form.GUID || "",
       VendorCode: form.VendorCode || "",
-      VendorName: form.VendorName || "",
+      VendorName: form.vendorName || "",
       vendorStatus: form.vendorStatus || "",
       GST_Agency_Status: form.GST_Agency_Status || "",
       APP_Contracting_Focal: form.APP_Contracting_Focal || "",
@@ -150,14 +154,14 @@ export default function AddDialog({ open, onClose }) {
     });
     const body = {
       VendorCode: form.VendorCode || "",
-      VendorName: form.VendorName || "",
+      VendorName: form.vendorName || "",
       vendorStatus: form.vendorStatus || "",
       GST_Agency_Status: form.GST_Agency_Status || "",
       APP_Contracting_Focal: form.APP_Contracting_Focal || "",
       SAMEmail: form.SAMEmail || "",
       SBMEmail: form.SBMEmail || "",
       Region: form.Region || "",
-      Location: form.Supplier_shipping_location || "",
+      Location: form.Location || "",
       pace_dash_agreement_signed: form.pace_dash_agreement_signed,
       Comments: form.Comments || "",
       Consigned: form.Consigned || "",
@@ -200,6 +204,7 @@ export default function AddDialog({ open, onClose }) {
         if (!response.ok) {
           // Show SP message directly if combo already exists
           setValidationMessage(textData);
+          setValidationDialogOpen(true);
           console.warn("Validation failed:", textData);
           setNotification({
             open: true,
@@ -280,6 +285,43 @@ export default function AddDialog({ open, onClose }) {
           touched={touched}
           setTouched={setTouched}
         />
+
+        <Dialog
+          open={validationDialogOpen}
+          onClose={() => setValidationDialogOpen(false)}
+          maxWidth="xs"
+          fullWidth
+        >
+          <DialogTitle
+            sx={{
+              backgroundColor: "#bd0000ff", // Blue header
+              color: "#fff",
+              fontWeight: "bold",
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
+            <WarningAmberTwoTone sx={{ color: "#fff" }} />
+            Validation Message
+          </DialogTitle>
+
+          <DialogContent>
+            <Typography variant="body1" color="black" sx={{ mt: 1 }}>
+              {validationMessage}
+            </Typography>
+          </DialogContent>
+
+          <DialogActions>
+            <Button
+              onClick={() => setValidationDialogOpen(false)}
+              variant="contained"
+              color="#bd0000ff"
+            >
+              OK
+            </Button>
+          </DialogActions>
+        </Dialog>
       </BigDrawer>
 
       <ReviewVendorDialog
@@ -289,18 +331,41 @@ export default function AddDialog({ open, onClose }) {
         onConfirm={CreateVendorForm}
         onClose={() => setReviewOpen(false)}
       />
-      <Dialog open={successDialog} onClose={() => setSuccessDialog(false)}>
-        <DialogTitle>Success</DialogTitle>
+
+      <Dialog
+        open={successDialog}
+        onClose={() => setSuccessDialog(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle
+          sx={{
+            backgroundColor: "#519f4cff", 
+            color: "#fff",
+            fontWeight: "bold",
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
+          <CheckCircleOutline sx={{ color: "#fff" }} />
+          Success
+        </DialogTitle>
+
         <DialogContent>
-          Your vendor request has been created successfully!
+          <Typography variant="body1" color="success.main" sx={{ mt: 1 }}>
+            Your vendor request has been created successfully!
+          </Typography>
         </DialogContent>
+
         <DialogActions>
           <Button
             variant="contained"
-            color="primary"
+            color="white"
             onClick={() => {
               setSuccessDialog(false);
-              handleClose(); // ✅ close the drawer after success
+              setReviewOpen(false);
+              handleClose();
             }}
           >
             OK
@@ -313,6 +378,7 @@ export default function AddDialog({ open, onClose }) {
 
 const initialForm = {
   VendorCode: "",
+  VendorName: "",
   Plant: new Set(),
   Region: "",
   Location: "",
@@ -334,7 +400,7 @@ const initialForm = {
   Dash_liability_Term: "",
   paceLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
   dashLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
-  serializationSupplier: "",
+  Serialization_Supplier: "",
   App_Focal: "",
   Strategy_Segment: "",
 };

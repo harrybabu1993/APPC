@@ -210,8 +210,8 @@ export const columnDefs = [
     floatingFilter: true,
   },
   {
-    headerName: "PACE/DASH Agreement Signed",
-    field: "pace_dash_agreement_signed",
+    headerName: "PACE/DASH Agreement",
+    field: "agreement", // this can be dummy — we’ll use rowData directly
     cellStyle: () => ({
       ...singleLineStyle(),
       display: "flex",
@@ -223,15 +223,6 @@ export const columnDefs = [
     filter: true,
     floatingFilter: true,
     cellRenderer: AgreementChipsRenderer,
-    valueGetter: (params) => {
-      const raw = params?.data?.agreementSigned;
-      if (raw && typeof raw === "object") {
-        const pace = (raw.pace || "No").toString();
-        const dash = (raw.dash || "No").toString();
-        return `PACE:${pace}|DASH:${dash}`;
-      }
-      return typeof raw === "string" ? raw : "No";
-    },
   },
   {
     headerName: "OA #",

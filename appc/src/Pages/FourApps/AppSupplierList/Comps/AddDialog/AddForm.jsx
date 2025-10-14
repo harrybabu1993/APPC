@@ -163,7 +163,7 @@ export default forwardRef(function VendorForm(
     Dash_liability_Term: "",
     paceLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
     dashLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
-    serializationSupplier: "",
+    Serialization_Supplier: "",
     App_Focal: "",
     Strategy_Segment: "",
   });
@@ -224,7 +224,7 @@ export default forwardRef(function VendorForm(
     Pace_Workable_Status: (f) => !!f.Pace_Workable_Status,
     Dash_Workable_Status: (f) => !!f.Dash_Workable_Status,
     Consigned: (f) => !!f.Consigned,
-    serializationSupplier: (f) => !!f.serializationSupplier,
+    Serialization_Supplier: (f) => !!f.Serialization_Supplier,
   };
 
   const errorText = {
@@ -237,7 +237,7 @@ export default forwardRef(function VendorForm(
     Pace_Workable_Status: "PACE Workable Status is required",
     Dash_Workable_Status: "DASH Workable Status is required",
     Consigned: "Consigned selection is required",
-    serializationSupplier: "Serialization Supplier selection is required",
+    Serialization_Supplier: "Serialization Supplier selection is required",
   };
 
   const validate = () => {
@@ -274,7 +274,7 @@ export default forwardRef(function VendorForm(
       Pace_Workable_Status: "",
       Dash_Workable_Status: "",
       Consigned: "",
-      serializationSupplier: "",
+      Serialization_Supplier: "",
       Comments: "",
       Pace_liability_Term: "",
       Dash_liability_Term: "",
@@ -1377,7 +1377,7 @@ export default forwardRef(function VendorForm(
                     direction="row"
                     spacing={1}
                     alignItems="center"
-                    sx={checkboxGroupBorder(showError("serializationSupplier"))}
+                    sx={checkboxGroupBorder(showError("Serialization_Supplier"))}
                   >
                     {[
                       { label: "Yes", value: "Yes" },
@@ -1391,12 +1391,12 @@ export default forwardRef(function VendorForm(
                         <Box
                           component="input"
                           type="radio"
-                          name="serializationSupplier"
+                          name="Serialization_Supplier"
                           value={opt.value}
-                          checked={form.serializationSupplier === opt.value}
+                          checked={form.Serialization_Supplier === opt.value}
                           onChange={(e) => {
-                            setField("serializationSupplier", e.target.value);
-                            markTouched("serializationSupplier");
+                            setField("Serialization_Supplier", e.target.value);
+                            markTouched("Serialization_Supplier");
                           }}
                           sx={{
                             mr: 1,
@@ -1409,11 +1409,11 @@ export default forwardRef(function VendorForm(
                       </Box>
                     ))}
                   </Stack>
-                  {showError("serializationSupplier") && (
+                  {showError("Serialization_Supplier") && (
                     <Typography
                       sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
                     >
-                      {errorText.serializationSupplier}
+                      {errorText.Serialization_Supplier}
                     </Typography>
                   )}
                 </FieldRow>
