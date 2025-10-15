@@ -51,6 +51,7 @@ const HeaderSelectAllRenderer = (props) => {
         indeterminate={indeterminate}
         onChange={onToggle}
         disableRipple
+        sx={{ p: 0, m: 0 }}
         inputProps={{ "aria-label": "Select all rows" }}
       />
     </Box>
@@ -78,12 +79,15 @@ const Table = forwardRef(function Table(
         return {
           ...col,
           checkboxSelection: !!bulkMode,
-          headerCheckboxSelection: !!bulkMode,
+          headerCheckboxSelection: false,
           headerComponent: bulkMode ? HeaderSelectAllRenderer : undefined,
           suppressMenu: true,
           sortable: false,
           resizable: false,
           filter: false,
+          wrapHeaderText: false,
+          autoHeaderHeight: false,
+          headerName: "",
           cellRenderer: !bulkMode ? ActionCellRenderer : undefined,
         };
       }
@@ -101,7 +105,6 @@ const Table = forwardRef(function Table(
     gridApiRef.current?.refreshHeader();
   }, [bulkMode]);
 
-  // Force refresh of the actions column cells when bulk mode toggles so the renderer hides/shows immediately
   useEffect(() => {
     const api = gridApiRef.current;
     if (!api) return;
@@ -112,7 +115,6 @@ const Table = forwardRef(function Table(
     });
   }, [bulkMode]);
 
-  // Select all rows by default when data changes (if enabled)
   useEffect(() => {
     const api = gridApiRef.current;
     if (!api) return;

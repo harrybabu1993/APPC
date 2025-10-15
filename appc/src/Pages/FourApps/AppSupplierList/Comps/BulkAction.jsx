@@ -1,6 +1,8 @@
 import React from "react";
 import { Button, IconButton, Stack as MuiStack } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import DeleteIcon from "@mui/icons-material/Delete";
+import BlockIcon from "@mui/icons-material/Block";
 
 export default function BulkAction({
   selectedCount = 0,
@@ -17,8 +19,8 @@ export default function BulkAction({
         backgroundColor: "#FFF200",
         px: 2,
         py: 1,
-        maxHeight: "60px",
-        height: "60px",
+        maxHeight: "64px",
+        height: "64px",
       }}
     >
       {/* Close button */}
@@ -36,16 +38,24 @@ export default function BulkAction({
         <Button
           variant="contained"
           color="error"
-          sx={{ borderRadius: 2 }}
+          sx={{ borderRadius: 1 }}
           onClick={onDelete}
+          startIcon={<DeleteIcon />}
         >
           Delete ({selectedCount})
         </Button>
         <Button
-          variant="contained"
+          variant="outlined"
           color="error"
-          sx={{ borderRadius: 2 }}
+          sx={{
+            borderRadius: 1,
+            backgroundColor: "#f3eded",
+            "&:hover": {
+              backgroundColor: "#f9d6d6",
+            },
+          }}
           onClick={onDeactivate}
+          startIcon={<BlockIcon />}
         >
           Deactivate ({selectedCount})
         </Button>
