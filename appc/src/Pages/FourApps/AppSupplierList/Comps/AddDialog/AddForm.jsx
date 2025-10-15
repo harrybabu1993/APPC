@@ -440,11 +440,11 @@ export default forwardRef(function VendorForm(
               },
             }));
 
-            setNotification({
-              open: true,
-              message: "Vendor data fetched successfully",
-              type: "success",
-            });
+            // setNotification({
+            //   open: true,
+            //   message: "Vendor data fetched successfully",
+            //   type: "success",
+            // });
           } else {
             clearVendorAutoFields();
             setNotification({
@@ -530,12 +530,18 @@ export default forwardRef(function VendorForm(
                 <Box
                   component="input"
                   type="text"
-                  placeholder="Enter  Vendor Code"
+                  placeholder="Enter Vendor Code"
                   value={form.VendorCode}
                   onChange={(e) => setField("VendorCode", e.target.value)}
                   onBlur={() => {
                     markTouched("VendorCode");
                     getVendorData(form.VendorCode);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      markTouched("VendorCode");
+                      getVendorData(form.VendorCode);
+                    }
                   }}
                   sx={inputBaseSx(
                     showError("VendorCode", (f) => !f.VendorCode)
@@ -692,7 +698,7 @@ export default forwardRef(function VendorForm(
                 <Box
                   component="input"
                   type="text"
-                  placeholder="Enter  Vendor Name..."
+                  placeholder="Enter Amendement Name"
                   value={form.Short_name_for_amendement}
                   onChange={(e) =>
                     setField("Short_name_for_amendement", e.target.value)
@@ -969,38 +975,33 @@ export default forwardRef(function VendorForm(
                   </Typography>
                 )}
               </FieldRow>
-
-              {/* Global PACE Workable: Yes/No */}
+              {/* Global PACE Workable*/}
               <FieldRow label="Global PACE Eligibility">
-                <Stack direction="row" spacing={1} alignItems="center">
-                  {[
-                    { label: "YES", value: "Yes" },
-                    { label: "No", value: "No" },
-                  ].map((opt) => (
-                    <Box
-                      key={opt.value}
-                      component="label"
-                      sx={{ display: "inline-flex", alignItems: "center" }}
-                    >
-                      <Box
-                        component="input"
-                        type="radio"
-                        name="Global_Pace_Eligibility"
-                        value={opt.value}
-                        checked={form.Global_Pace_Eligibility === opt.value}
-                        onChange={(e) => {
-                          setField("Global_Pace_Eligibility", e.target.value);
-                          markTouched("Global_Pace_Eligibility");
-                        }}
-                        sx={{
-                          mr: 1,
-                          accentColor: (t) => t.palette.primary.main,
-                        }}
-                      />
-                      <Typography sx={{ fontSize: 12 }}>{opt.label}</Typography>
-                    </Box>
-                  ))}
-                </Stack>
+                <Box
+                  component="select"
+                  value={form.Global_Pace_Eligibility}
+                  onChange={(e) =>
+                    setField("Global_Pace_Eligibility", e.target.value)
+                  }
+                  onBlur={() => markTouched("Global_Pace_Eligibility")}
+                  sx={selectSx(
+                    form.Global_Pace_Eligibility,
+                    showError("Global_Pace_Eligibility")
+                  )}
+                >
+                  <option value="" disabled>
+                    Select
+                  </option>
+                  <option value="Eligible">Eligible</option>
+                  <option value="Eligible but not onboarded">
+                    Eligible but not onboarded
+                  </option>
+                  <option value="Not Eligible">Not Eligible</option>
+                  <option value="POR not aligned">POR not aligned</option>
+                  <option value=" Not Applicable(N/A, Non-PACE Supplier)">
+                    Not Applicable(N/A, Non-PACE Supplier)
+                  </option>
+                </Box>
               </FieldRow>
 
               {/* Consigned (required) Yes/No */}
@@ -1075,7 +1076,7 @@ export default forwardRef(function VendorForm(
                 <Box
                   component="input"
                   type="text"
-                  placeholder={form.SAMEmail ? "" : "xxxxxx@amat.com"}
+                  placeholder={form.SAMEmail ? "" : "..."}
                   value={form.SAMEmail}
                   onChange={(e) => setField("SAMEmail", e.target.value)}
                   disabled
@@ -1090,7 +1091,7 @@ export default forwardRef(function VendorForm(
                 <Box
                   component="input"
                   type="text"
-                  placeholder={form.SBMEmail ? "" : "xxxxxx@amat.com"}
+                  placeholder={form.SBMEmail ? "" : "..."}
                   value={form.SBMEmail}
                   onChange={(e) => setField("SBMEmail", e.target.value)}
                   disabled
@@ -1377,7 +1378,9 @@ export default forwardRef(function VendorForm(
                     direction="row"
                     spacing={1}
                     alignItems="center"
-                    sx={checkboxGroupBorder(showError("Serialization_Supplier"))}
+                    sx={checkboxGroupBorder(
+                      showError("Serialization_Supplier")
+                    )}
                   >
                     {[
                       { label: "Yes", value: "Yes" },

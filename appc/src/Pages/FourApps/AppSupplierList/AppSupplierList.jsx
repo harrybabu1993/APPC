@@ -358,6 +358,7 @@ export default function AppList() {
           autoHeight={true}
           front={
             <Toolbar
+              rowData={rowData}
               onAddClick={handleAddClick}
               onEnterBulkMode={handleEnterBulkMode}
               onMassUploadClick={handleOpenMassUpload}
@@ -724,6 +725,7 @@ export default function AppList() {
         open={openForm}
         onClose={handleCloseForm}
         onAdd={handleAddVendor}
+        GetAPPCSupplierList={GetAPPCSupplierList}
       />
       {/* mass upload dialog */}
       <MassUploadDialog

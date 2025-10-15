@@ -178,7 +178,7 @@ export default function ReviewVendorDialog({
               color="primary"
             />
           }
-          label="I have reviewed the above information and confirm it is correct."
+          label="I have reviewed and verified the accuracy of the above information."
         />
       </DialogContent>
       <DialogActions>

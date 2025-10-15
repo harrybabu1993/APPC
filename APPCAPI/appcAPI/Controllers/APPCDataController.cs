@@ -173,6 +173,7 @@ namespace appcAPI.Controllers
                     await sqlConnection.OpenAsync();
 
                     string userID = await _unitOfWork.Users.GetUserID();
+                    string userName = await _unitOfWork.Users.GetUserName();
                     string Plant = (formdata.Plant?.Length > 0)
                         ? string.Join("|", formdata.Plant)
                         : string.Empty;
@@ -215,6 +216,7 @@ namespace appcAPI.Controllers
                         sqlCommand.Parameters.AddWithValue("@StrategySegment", formdata.Strategy_Segment);
                         sqlCommand.Parameters.AddWithValue("@Serialization_Supplier", formdata.Serialization_Supplier);
                         sqlCommand.Parameters.AddWithValue("@pace_dash_agreement_signed", formdata.pace_dash_agreement_signed);
+                        sqlCommand.Parameters.AddWithValue("@NTID", userName);
 
                         SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                         outflag.Direction = ParameterDirection.Output;

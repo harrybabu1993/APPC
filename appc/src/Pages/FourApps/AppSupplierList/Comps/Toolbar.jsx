@@ -22,6 +22,7 @@ import FilterDropdown from "../../../../components/Shared/FilterDropdown";
 import MultiVendorIdInput from "./MultiVendorIdInput";
 
 export default function Toolbar({
+  rowData,
   onAddClick,
   onEnterBulkMode,
   onMassUploadClick,
@@ -35,6 +36,10 @@ export default function Toolbar({
   const [vendorName, setVendorName] = useState(null);
   const [sam, setSam] = useState(null);
   const [focal, setFocal] = useState(null);
+  const paceSupplierCount =
+    rowData?.filter((row) => !!row.Pace_CWID)?.length ?? 0;
+  const dashSupplierCount =
+    rowData?.filter((row) => !!row.Dash_CWID)?.length ?? 0;
 
   const vendorOptions = [
     { label: "Paradigm Manufacturing", value: "PARADIGM" },
@@ -153,7 +158,7 @@ export default function Toolbar({
               variant="body2"
               sx={{ fontSize: "16px", fontWeight: 700, lineHeight: 1 }}
             >
-              221
+              {paceSupplierCount}
             </Typography>
           </Box>
 
@@ -182,7 +187,7 @@ export default function Toolbar({
               variant="body2"
               sx={{ fontSize: "16px", fontWeight: 700, lineHeight: 1 }}
             >
-              123
+              {dashSupplierCount}
             </Typography>
           </Box>
         </Stack>

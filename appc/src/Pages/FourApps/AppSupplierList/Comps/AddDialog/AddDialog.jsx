@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import { CheckCircleOutline, WarningAmberTwoTone } from "@mui/icons-material";
 
-export default function AddDialog({ open, onClose }) {
+export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
   const [form, setForm] = useState(initialForm);
   const [touched, setTouched] = useState({});
   const [validationMessage, setValidationMessage] = useState("");
@@ -73,7 +73,7 @@ export default function AddDialog({ open, onClose }) {
       SAMEmail: form.SAMEmail || "",
       SBMEmail: form.SBMEmail || "",
       Region: form.Region || "",
-      Supplier_shipping_location: form.Supplier_shipping_location || "",
+      Location: form.Location || "",
       Comments: form.Comments || "",
       Consigned: form.Consigned || "",
       Global_Pace_Eligibility: form.Global_Pace_Eligibility,
@@ -113,12 +113,13 @@ export default function AddDialog({ open, onClose }) {
         const data = await response.json();
         console.log("SUCCESS RESPONSE:", data);
 
-        setNotification({
-          open: true,
-          message: data.Message || "Form submitted successfully.",
-          type: "success",
-        });
+        // setNotification({
+        //   open: true,
+        //   message: data.Message || "Form submitted successfully.",
+        //   type: "success",
+        // });
         setSuccessDialog(true);
+        GetAPPCSupplierList();
       } else {
         setLoading(false);
         let errorText;
@@ -128,7 +129,7 @@ export default function AddDialog({ open, onClose }) {
         } catch {
           errorText = await response.text();
         }
-        setNotification({ open: true, message: errorText, type: "error" });
+        // setNotification({ open: true, message: errorText, type: "error" });
       }
     };
 
@@ -206,21 +207,21 @@ export default function AddDialog({ open, onClose }) {
           setValidationMessage(textData);
           setValidationDialogOpen(true);
           console.warn("Validation failed:", textData);
-          setNotification({
-            open: true,
-            message: textData,
-            type: "error",
-          });
+          // setNotification({
+          //   open: true,
+          //   message: textData,
+          //   type: "error",
+          // });
           return; // stop further processing
         } else {
           // Validation passed
           console.log("Validation success:", textData);
           setValidationMessage("");
-          setNotification({
-            open: true,
-            message: textData, // "Validation successful. No duplicates found."
-            type: "success",
-          });
+          // setNotification({
+          //   open: true,
+          //   message: textData, // "Validation successful. No duplicates found."
+          //   type: "success",
+          // });
           setReviewOpen(true); // open review dialog only on success
         }
       } catch (error) {
@@ -273,11 +274,7 @@ export default function AddDialog({ open, onClose }) {
           </Button>,
         ]}
       >
-        {validationMessage && (
-          <Typography variant="body2" color="error" sx={{ mb: 1, ml: 2 }}>
-            {validationMessage}
-          </Typography>
-        )}
+      
         <VendorForm
           ref={formRef}
           form={form}
