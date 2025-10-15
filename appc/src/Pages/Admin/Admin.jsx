@@ -167,10 +167,13 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     console.log("CLCIKED ADD USER");
     gridRef.current.api.setFilterModel(null);
     gridRef.current.api.setFocusedCell(0, "User_Name");
-    gridRef.current.api.startEditingCell({
-      rowIndex: 0,
-      colKey: "User_Name",
-    });
+    setTimeout(() => {
+      gridRef.current.api.startEditingCell({
+        rowIndex: 0,
+        colKey: "User_Name",
+      });
+    }, 0);
+
     const newUser = {
       id: 0,
       NTID: "",
@@ -267,6 +270,10 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     },
     [changedUsers]
   );
+
+  const onGridReady = (params) => {
+    gridRef.current = params.api;
+  };
 
   // ✅ Grid column definitions
   const columnDefs = [
@@ -409,6 +416,8 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
             suppressMovableColumns
             tooltipInteraction={true}
             onCellValueChanged={onCellValueChanged}
+            onGridReady={onGridReady}
+            editType="fullRow"
           />
         </Box>
       </DialogContent>
