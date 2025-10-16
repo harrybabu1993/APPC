@@ -90,6 +90,7 @@ export default function Toolbar({
           sx={{
             width: isNarrow ? "100%" : "auto",
             minHeight: 44,
+            marginLeft: { xs: "0", lg: "0.5rem", xl: "1rem" },
           }}
         >
           <IconLabelButtonGroup size="md">
@@ -123,6 +124,10 @@ export default function Toolbar({
               Icon={FileUploadTwoTone}
               color="primary"
               onClick={onMassUploadClick}
+              sx={{
+                marginLeft: "1rem",
+                marginRight: { xs: 0, lg: 0, xl: "1rem" },
+              }}
             />
             <IconLabelButton
               label="Export"
@@ -294,6 +299,11 @@ export default function Toolbar({
           </Box>
         </Stack>
       )}
+
+      {/* temp box for centering filter in big display */}
+      <Stack
+        sx={{ width: "9rem", display: { xs: "none", lg: "none", xl: "block" } }}
+      ></Stack>
     </Stack>
   );
 }

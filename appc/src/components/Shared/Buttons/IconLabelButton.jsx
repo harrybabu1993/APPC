@@ -87,21 +87,14 @@ const IconLabelButton = ({
       <Typography
         className="ilb-label"
         sx={{
-          fontSize: sizeCfg.font,
+          fontSize: { xs: 10, lg: 10, xl: 12 },
           fontWeight: 600,
           color: "currentColor",
-          lineHeight: 1.25,
           mt: 0.25,
           transition: "color 120ms ease",
           textAlign: "center",
-          px: 0.5,
-          width: "100%",
-          whiteSpace: "normal",
-          wordBreak: "break-word",
-          display: "-webkit-box",
-          WebkitLineClamp: (sizeCfg.lines || 2).toString(),
-          WebkitBoxOrient: "vertical",
-          overflow: "visible",
+          whiteSpace: "nowrap",
+          textOverflow: "ellipsis",
         }}
       >
         {label}
