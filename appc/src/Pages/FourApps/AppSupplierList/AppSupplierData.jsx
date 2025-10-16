@@ -49,9 +49,10 @@ const headerMinWidth = (header) => {
 
 // Column Definitions for AppSupplierList
 import AgreementChipsRenderer from "./Comps/AgreementChipsRenderer";
-import { Box, IconButton } from "@mui/material";
+import { Box, IconButton, Typography } from "@mui/material";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { createElement } from "react";
+import { CancelRounded, CheckCircle } from "@mui/icons-material";
 
 // Default edit renderer for actions column (non-bulk mode)
 const DefaultEditRenderer = (params) => {
@@ -112,36 +113,76 @@ export const columnDefs = [
     },
     cellRenderer: ActionCellRenderer,
   },
+
   {
     headerName: "Status",
     field: "Status",
-    valueGetter: (params) =>
-      (params?.data?.Status || "").toLowerCase() === "active" || "Null"
-        ? "Activated"
-        : "Deactivated",
-    cellStyle: (params) => ({
-      ...singleLineStyle(),
-      color:
-        (params?.data?.Status || "").toLowerCase() === "active" || "Null"
-          ? "#2e7d32"
-          : "#d32f2f",
-      fontWeight: 600,
-    }),
-    width: 96,
-    minWidth: 96,
-    resizable: true,
-    filter: true,
-    floatingFilter: true,
+    width: 80,
+    minWidth: 80,
     pinned: "left",
     lockPinned: true,
+    filter: true,
+    floatingFilter: true,
+    cellRenderer: (params) => {
+      const status = params?.data?.Status?.toLowerCase() || "deactivated"; // null treated as deactivated
+      const isActive = status === "active";
+
+      const handleToggle = () => {
+        const newStatus = isActive ? "Deactivated" : "Active";
+        params.node.setDataValue("Status", newStatus);
+      };
+
+      const switchStyle = {
+        position: "relative",
+        width: "40px",
+        height: "22px",
+        borderRadius: "12px",
+        backgroundColor: isActive ? "#2e7d32" : "#bdbdbd",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: isActive ? "flex-end" : "flex-start",
+        padding: "2px",
+        cursor: "pointer",
+        transition: "all 0.2s ease",
+      };
+
+      const circleStyle = {
+        width: "18px",
+        height: "18px",
+        borderRadius: "50%",
+        backgroundColor: "#fff",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: isActive ? "#2e7d32" : "#757575",
+        fontSize: "10px",
+        fontWeight: 600,
+      };
+
+      return (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            height: "100%",
+          }}
+        >
+          <div style={switchStyle} onClick={handleToggle}>
+            <div style={circleStyle}>{isActive ? "✓" : "✕"}</div>
+          </div>
+        </div>
+      );
+    },
   },
+
   {
     headerName: "Modify by Focal",
     field: "Modefied_By_Focal",
-    valueGetter: (params) => {
-      const v = params?.data?.Modefied_By_Focal;
-      return v && String(v).trim() ? "Yes" : "No";
-    },
+    // valueGetter: (params) => {
+    //   const v = params?.data?.Modefied_By_Focal;
+    //   return v && String(v).trim() ? "No" : "No";
+    // },
     cellStyle: singleLineStyle,
     width: 125,
     minWidth: 125,
@@ -504,7 +545,7 @@ export const columnDefs = [
     filter: true,
     floatingFilter: true,
   },
-   {
+  {
     headerName: "Created By",
     field: "Created_By",
     cellStyle: singleLineStyle,
@@ -512,7 +553,7 @@ export const columnDefs = [
     filter: true,
     floatingFilter: true,
   },
-   {
+  {
     headerName: "Created Date",
     field: "Created_Date",
     cellStyle: singleLineStyle,
@@ -520,7 +561,7 @@ export const columnDefs = [
     filter: true,
     floatingFilter: true,
   },
-   {
+  {
     headerName: "Updated By",
     field: "Updated_By",
     cellStyle: singleLineStyle,
@@ -528,7 +569,7 @@ export const columnDefs = [
     filter: true,
     floatingFilter: true,
   },
-   {
+  {
     headerName: "Updated Date",
     field: "Updated_Date",
     cellStyle: singleLineStyle,

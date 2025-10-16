@@ -445,5 +445,108 @@ namespace appcAPI.Controllers
             }
         }
 
+
+
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateStatus([FromBody] SupplierList formdata)
+        {
+            if (formdata == null || string.IsNullOrEmpty(formdata.UniqueID))
+            {
+                return BadRequest("UniqueID cannot be null or empty.");
+            }
+
+            using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
+            {
+                try
+                {
+                    SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_UpdateSupplierStatus]", sqlConnection);
+                    sqlCommand.CommandType = CommandType.StoredProcedure;
+
+                    sqlCommand.Parameters.AddWithValue("@UniqueID", formdata.UniqueID);
+                    sqlCommand.Parameters.AddWithValue("@Status", formdata.Status ?? "Deactivated");
+                    sqlCommand.Parameters.AddWithValue("@Flag", 4);
+
+                    SqlParameter outflagParameter = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
+                    outflagParameter.Direction = ParameterDirection.Output;
+
+                    await sqlConnection.OpenAsync();
+                    await _unitOfWork.DB.GetDataTable(sqlCommand);
+
+                    string outflag = outflagParameter.Value?.ToString();
+
+                    if (!string.IsNullOrEmpty(outflag))
+                    {
+                        if (outflag.Contains("Success", StringComparison.OrdinalIgnoreCase))
+                            return Ok(outflag);
+                        else
+                            return BadRequest(outflag);
+                    }
+                    else
+                    {
+                        return BadRequest("Some error occurred while updating status.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return BadRequest(ex.Message);
+                }
+                finally
+                {
+                    sqlConnection.Close();
+                }
+            }
+        }
+
+
+        [HttpDelete("DeleteAPPCSupplier/{UniqueID}")]
+        public async Task<IActionResult> DeleteAPPCSupplier(string UniqueID)
+        {
+            if (string.IsNullOrEmpty(UniqueID))
+            {
+                return BadRequest("UniqueID cannot be null or empty.");
+            }
+
+            using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
+            {
+                try
+                {
+                    SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_DeleteSupplier]", sqlConnection);
+                    sqlCommand.CommandType = CommandType.StoredProcedure;
+
+                    sqlCommand.Parameters.AddWithValue("@Flag", 5);
+                    sqlCommand.Parameters.AddWithValue("@UniqueID", UniqueID);
+
+                    SqlParameter outflagParameter = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
+                    outflagParameter.Direction = ParameterDirection.Output;
+
+                    await sqlConnection.OpenAsync();
+                    await _unitOfWork.DB.GetDataTable(sqlCommand);
+
+                    string outflag = outflagParameter.Value?.ToString();
+
+                    if (!string.IsNullOrEmpty(outflag))
+                    {
+                        if (outflag.Contains("Deleted Successfully", StringComparison.OrdinalIgnoreCase))
+                            return Ok(outflag);
+                        else
+                            return BadRequest(outflag);
+                    }
+                    else
+                    {
+                        return BadRequest("Some error occurred while deleting supplier.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return BadRequest(ex.Message);
+                }
+                finally
+                {
+                    sqlConnection.Close();
+                }
+            }
+        }
+
     }
 }

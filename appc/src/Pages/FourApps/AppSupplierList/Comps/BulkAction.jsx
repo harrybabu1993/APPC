@@ -3,11 +3,13 @@ import { Button, IconButton, Stack as MuiStack } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
 import BlockIcon from "@mui/icons-material/Block";
+import { CheckCircle } from "@mui/icons-material";
 
 export default function BulkAction({
   selectedCount = 0,
   onDelete,
   onDeactivate,
+  onActivate,
   onClose,
 }) {
   return (
@@ -58,6 +60,21 @@ export default function BulkAction({
           startIcon={<BlockIcon />}
         >
           Deactivate ({selectedCount})
+        </Button>
+        <Button
+          variant="outlined"
+          color="success"
+          sx={{
+            borderRadius: 1,
+            backgroundColor: "#cbf0caff",
+            "&:hover": {
+              backgroundColor: "#219f41ff",
+            },
+          }}
+          onClick={onActivate}
+          startIcon={<CheckCircle />}
+        >
+          Activate ({selectedCount})
         </Button>
       </MuiStack>
     </MuiStack>

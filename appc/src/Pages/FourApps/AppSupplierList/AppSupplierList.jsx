@@ -82,6 +82,89 @@ export default function AppList() {
     }
   };
 
+  //Update the Status
+  function UpdateStatus(uniqueID, newStatus) {
+    console.log("CALLED UPDATE SUPPLIER STATUS");
+    setLoading(true);
+
+    const fetchData = async () => {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.UpdateStatus}`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            UniqueID: uniqueID,
+            Status: newStatus,
+          }),
+        }
+      );
+
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "success" });
+          // 🔄 Optionally reload data table
+          GetAPPCSupplierList();
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error(text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    };
+
+    fetchData().catch((error) => {
+      setLoading(false);
+      console.error(error);
+      setNotification({ open: true, message: error.message, type: "error" });
+    });
+  }
+
+  //Delete the row data
+  function deleteSupplier(uniqueID) {
+    console.log("CALLED DELETE SUPPLIER");
+    setLoading(true);
+
+    const fetchData = async () => {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPC.DeleteSupplier}/${uniqueID}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "success" });
+          GetAPPCSupplierList(); // refresh table after deletion
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error(text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    };
+
+    fetchData().catch((error) => {
+      setLoading(false);
+      console.error(error);
+      setNotification({ open: true, message: error.message, type: "error" });
+    });
+  }
+
   useEffect(() => {
     GetAPPCSupplierList();
   }, []);
@@ -236,7 +319,7 @@ export default function AppList() {
         if (!hasAgreement) return false;
       }
 
-      // Global PACE workable
+      // Global PACE Eligibility
       if (filterGlobalPace) {
         const gp = String(
           getField(r, [
@@ -369,8 +452,9 @@ export default function AppList() {
           back={
             <BulkAction
               selectedCount={selectedCount}
-              onDelete={() => {}}
-              onDeactivate={() => {}}
+              onDelete={() => {deleteSupplier}}
+              onDeactivate={() => {UpdateStatus}}
+              onActivate={() =>{UpdateStatus}}
               onClose={handleExitBulkMode}
             />
           }

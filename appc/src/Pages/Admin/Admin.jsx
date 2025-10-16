@@ -165,7 +165,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
 
   const handleAddUser = () => {
     console.log("CLCIKED ADD USER");
-    gridRef.current.api.setFilterModel(null);
+    gridRef?.current?.api?.setFilterModel(null);
     gridRef.current.api.setFocusedCell(0, "User_Name");
     setTimeout(() => {
       gridRef.current.api.startEditingCell({
@@ -192,7 +192,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   };
 
   const handleReset = () => {
-    gridRef.current.api.setFilterModel(null);
+    gridRef?.current?.api?.setFilterModel(null);
     setRowData([]);
     setChangedUsers([]);
     GetAllUsers();
@@ -271,9 +271,9 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     [changedUsers]
   );
 
-  const onGridReady = (params) => {
-    gridRef.current = params.api;
-  };
+  // const onGridReady = (params) => {
+  //   gridRef.current = params.api;
+  // };
 
   // ✅ Grid column definitions
   const columnDefs = [
@@ -416,8 +416,8 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
             suppressMovableColumns
             tooltipInteraction={true}
             onCellValueChanged={onCellValueChanged}
-            onGridReady={onGridReady}
-            editType="fullRow"
+            // onGridReady={onGridReady}
+            // editType="fullRow"
           />
         </Box>
       </DialogContent>
