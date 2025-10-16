@@ -137,7 +137,9 @@ namespace appcAPI.Controllers
                                 User_Name = dataSet.Tables[1].AsEnumerable().Select(sam => sam.Field<string>("User_Name")).ToList(),
                                 Email_ID = dataSet.Tables[1].AsEnumerable().Select(sam => sam.Field<string>("Email_ID")).ToList(),
                                 APPFocalUser_ID = dataSet.Tables[2].AsEnumerable().Select(sam => sam.Field<string>("User_Name")).ToList(),
-                                APPFocalEmail_ID = dataSet.Tables[2].AsEnumerable().Select(sam => sam.Field<string>("Email_ID")).ToList()
+                                APPFocalEmail_ID = dataSet.Tables[2].AsEnumerable().Select(sam => sam.Field<string>("Email_ID")).ToList(),
+                                VendorName = dataSet.Tables[3].AsEnumerable().Select(sam => sam.Field<string>("VendorName")).ToList(),
+                                SAM = dataSet.Tables[4].AsEnumerable().Select(sam => sam.Field<string>("SAM")).ToList()
 
 
                             };
@@ -348,14 +350,15 @@ namespace appcAPI.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> UpdateRequest(SupplierList formdata)
+        public async Task<IActionResult> UpdateVendorRequest(SupplierList formdata)
         {
             using SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
             try
             {
                 if (formdata == null)
                     return BadRequest("Form data is null.");
-
+                string userID = await _unitOfWork.Users.GetUserID();
+                string userName = await _unitOfWork.Users.GetUserName();
                 // Flatten plant array into string (if multiple selected)
                 string Plant = (formdata.Plant?.Length > 0)
                     ? string.Join("|", formdata.Plant)
@@ -402,6 +405,7 @@ namespace appcAPI.Controllers
                 sqlCommand.Parameters.AddWithValue("@DASHLT4090", formdata.DashLT._4090);
                 sqlCommand.Parameters.AddWithValue("@APPFocal", formdata.App_Focal);
                 sqlCommand.Parameters.AddWithValue("@StrategySegment", formdata.Strategy_Segment);
+                sqlCommand.Parameters.AddWithValue("@NTID", userName);
 
                 // Output parameter for result message
                 SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
@@ -418,10 +422,6 @@ namespace appcAPI.Controllers
                     if (result.Contains("updated", StringComparison.OrdinalIgnoreCase))
                     {
                         return Ok(new { Message = result, Status = "Updated" });
-                    }
-                    else if (result.Contains("created", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return Ok(new { Message = result, Status = "Inserted" });
                     }
                     else
                     {

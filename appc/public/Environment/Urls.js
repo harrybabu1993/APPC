@@ -8,7 +8,7 @@ export const Urls = {
     GetDropdownData: "APPCData/GetDropdownData",
     CreateRequest: "APPCData/CreateRequest",
     ValidateRequest: "APPCData/ValidateRequest",
-    UpdateRequest: "APPCData/UpdateRequest",
+    UpdateVendorRequest: "APPCData/UpdateVendorRequest",
     UpdateStatus: "APPCData/UpdateStatus",
     DeleteAPPCSupplier: "APPCData/DeleteAPPCSupplier",
   },

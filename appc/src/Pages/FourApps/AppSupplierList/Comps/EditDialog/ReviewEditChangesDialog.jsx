@@ -7,7 +7,10 @@ import {
   Stack,
   Typography,
   Divider,
+  FormControlLabel,
+  Checkbox,
 } from "@mui/material";
+import { useState } from "react";
 
 export default function ReviewEditChangesDialog({
   open,
@@ -17,6 +20,8 @@ export default function ReviewEditChangesDialog({
   onClose,
 }) {
   const entries = Object.entries(diff || {});
+  const [ack, setAck] = useState(false);
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle
@@ -57,13 +62,38 @@ export default function ReviewEditChangesDialog({
             </Stack>
           ))}
         </Stack>
+        <FormControlLabel
+          sx={{ mt: 3 }}
+          control={
+            <Checkbox
+              checked={ack}
+              onChange={(e) => setAck(e.target.checked)}
+              color="primary"
+            />
+          }
+          label="I have reviewed and verified the accuracy of the above information."
+        />
       </DialogContent>
       <DialogActions>
-        <Button onClick={onBack}>Back</Button>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          onClick={() => {
+            setAck(false);
+            onBack();
+          }}
+        >
+          Back
+        </Button>
+        <Button
+          onClick={() => {
+            setAck(false);
+            onClose();
+          }}
+        >
+          Cancel
+        </Button>
         <Button
           variant="contained"
-          disabled={entries.length === 0}
+          disabled={entries.length === 0 || !ack}
           onClick={() => onConfirm(entries)}
         >
           Save Changes

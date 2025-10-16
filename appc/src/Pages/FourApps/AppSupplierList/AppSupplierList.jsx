@@ -342,60 +342,6 @@ export default function AppList() {
     setRowData(originalData);
   };
 
-  const handleAddVendor = (vals) => {
-    const newRow = {
-      actions: "",
-      status: "New",
-      modifyByFocal: vals.focal4 || vals.focal3 || "",
-      vendorCode: vals.vendorCode,
-      vendorName: vals.vendorName || "Paradigm Manufacturing Incorporated",
-      vendorStatus: "Active",
-      plant:
-        (Array.isArray(vals.plants)
-          ? vals.plants[0]
-          : vals.plants?.values?.[0]) || "",
-      uniqueId: `${(Array.isArray(vals.plants) ? vals.plants[0] : "") || ""}${
-        vals.vendorCode
-      }`,
-      agreementSigned: {
-        pace: vals.paceCwid ? "Yes" : "No",
-        dash: vals.dashCwid ? "Yes" : "No",
-      },
-      oaNo: "",
-      paceSaNo: "",
-      pace2SaNo: "",
-      dashSaNo: "",
-      gstStatus: vals.gst4060 || "",
-      appFocal: vals.appFocal || "",
-      sam: vals.samEmail ? vals.samEmail.split("@")[0] : "",
-      sbm: vals.sbmEmail ? vals.sbmEmail.split("@")[0] : "",
-      region: vals.region,
-      shippingLocation: vals.shippingLocation,
-      paceLt: Object.values(vals.paceLT || {})
-        .filter(Boolean)
-        .join(", "),
-      dashLt: Object.values(vals.dashLT || {})
-        .filter(Boolean)
-        .join(", "),
-      paceWorkableStatus: vals.paceWorkable,
-      dashWorkableStatus: vals.dashWorkable,
-      globalPaceEligibility: vals.globalPaceEligibility || "",
-      consigned: vals.consigned,
-      serializationSupplier: vals.serializationSupplier,
-      shortNameAmendment: vals.shortNameAmendment,
-      docusign: vals.docusign,
-      paceCwid: vals.paceCwid,
-      dashCwid: vals.dashCwid,
-      paceLiability: vals.paceLiability,
-      dashLiability: vals.dashLiability,
-      pact: "",
-      comments: vals.comments,
-      appFocal2: vals.appFocal || "",
-      strategySegment: vals.strategySegment || "",
-    };
-    setRowData((prev) => [newRow, ...prev]);
-  };
-
   const handleEdit = (rowDataItem, rowIndex) => {
     setEditRow({ data: rowDataItem, index: rowIndex });
     setEditOpen(true);
@@ -729,11 +675,11 @@ export default function AppList() {
               sx={{ bgcolor: "#fff", borderRadius: 1 }}
             >
               <InputLabel sx={{ color: "#747779", fontSize: 12 }}>
-                Global PACE Workable
+                Global PACE Eligibility
               </InputLabel>
               <Select
                 value={filterGlobalPace}
-                label="Global PACE Workable"
+                label="Global PACE Eligibility"
                 onChange={(e) => setFilterGlobalPace(e.target.value)}
                 sx={{
                   bgcolor: "#fff",
@@ -796,7 +742,6 @@ export default function AppList() {
       <AddDialog
         open={openForm}
         onClose={handleCloseForm}
-        onAdd={handleAddVendor}
         GetAPPCSupplierList={GetAPPCSupplierList}
       />
       {/* mass upload dialog */}

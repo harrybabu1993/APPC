@@ -3,6 +3,9 @@ import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import VendorForm from "../AddDialog/AddForm";
 import { Button } from "@mui/material";
 import ReviewEditChangesDialog from "./ReviewEditChangesDialog";
+import { Urls } from "../../../../../../public/Environment/Urls";
+import { Server } from "../../../../../../public/Environment/Server";
+import { setLoading, setNotification } from "../../../../../Services/service";
 
 export default function EditVendorDrawer({ open, row, onClose, onApply }) {
   const formRef = useRef(null);
@@ -22,11 +25,10 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     const normalizeYesNo = (val) => {
       if (!val) return "";
       const str = String(val).toLowerCase();
-      if (str === "yes") return "yes";
-      if (str === "no") return "no";
+      if (str === "yes") return "Yes";
+      if (str === "no") return "No";
       return "";
     };
-
     // Helper to normalize plant data - handle both string and array
     const normalizePlants = (plantData) => {
       if (plantData instanceof Set) return plantData;
@@ -50,65 +52,89 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     };
 
     // Helper to parse Lead Time objects
-    const parseLT = (ltData, selectedPlants) => {
-      if (
-        typeof ltData === "number" ||
-        (typeof ltData === "string" && ltData && !ltData.startsWith("{"))
-      ) {
-        const value = String(ltData);
-        const result = {
-          _4060: "",
-          _4070: "",
-          _4080: "",
-          _4090: "",
-        };
-        // Populate value only for selected Plant
-        if (selectedPlants) {
-          selectedPlants.forEach((plant) => {
-            const plantNum =
-              typeof plant === "string" ? parseInt(plant) : plant;
-            if (plantNum in result) {
-              result[plantNum] = value;
-            }
-          });
-        }
-        return result;
+    // const parseLT = (ltData, selectedPlants) => {
+    //   if (
+    //     typeof ltData === "number" ||
+    //     (typeof ltData === "string" && ltData && !ltData.startsWith("{"))
+    //   ) {
+    //     const value = String(ltData);
+    //     const result = {
+    //       _4060: "",
+    //       _4070: "",
+    //       _4080: "",
+    //       _4090: "",
+    //     };
+    //     // Populate value only for selected Plant
+    //     if (selectedPlants) {
+    //       selectedPlants.forEach((plant) => {
+    //         const plantNum =
+    //           typeof plant === "string" ? parseInt(plant) : plant;
+    //         if (plantNum in result) {
+    //           result[plantNum] = value;
+    //         }
+    //       });
+    //     }
+    //     return result;
+    //   }
+
+    //   // If it's already a proper object with plant codes, return it
+    //   if (
+    //     typeof ltData === "object" &&
+    //     ltData !== null &&
+    //     !Array.isArray(ltData)
+    //   ) {
+    //     // Normalize keys to strings and ensure all plant codes exist
+    //     const normalized = {
+    //       _4060: ltData["_4060"] || ltData[_4060] || "",
+    //       _4070: ltData["_4070"] || ltData[_4070] || "",
+    //       _4080: ltData["_4080"] || ltData[_4080] || "",
+    //       _4090: ltData["_4090"] || ltData[_4090] || "",
+    //     };
+    //     return normalized;
+    //   }
+
+    //   // If it's a string, try to parse it as JSON
+    //   if (typeof ltData === "string" && ltData.trim()) {
+    //     try {
+    //       const parsed = JSON.parse(ltData);
+    //       if (typeof parsed === "object" && parsed !== null) {
+    //         return {
+    //           _4060: parsed["_4060"] || parsed[_4060] || "",
+    //           _4070: parsed["_4070"] || parsed[_4070] || "",
+    //           _4080: parsed["_4080"] || parsed[_4080] || "",
+    //           _4090: parsed["_4090"] || parsed[_4090] || "",
+    //         };
+    //       }
+    //     } catch {
+    //       console.warn("Failed to parse LT data:", ltData);
+    //     }
+    //   }
+
+    //   // Default empty object
+    //   return { _4060: "", _4070: "", _4080: "", _4090: "" };
+    // };
+    const parseLT = (ltData) => {
+      if (!ltData) return { _4060: "", _4070: "", _4080: "", _4090: "" };
+
+      // If it's a number or string number, apply to all plants
+      if (typeof ltData === "number" || !isNaN(Number(ltData))) {
+        const val = String(ltData);
+        return { _4060: val, _4070: val, _4080: val, _4090: val };
       }
 
-      // If it's already a proper object with plant codes, return it
-      if (
-        typeof ltData === "object" &&
-        ltData !== null &&
-        !Array.isArray(ltData)
-      ) {
-        // Normalize keys to strings and ensure all plant codes exist
-        const normalized = {
-          _4060: ltData["_4060"] || ltData[_4060] || "",
-          _4070: ltData["_4070"] || ltData[_4070] || "",
-          _4080: ltData["_4080"] || ltData[_4080] || "",
-          _4090: ltData["_4090"] || ltData[_4090] || "",
-        };
-        return normalized;
-      }
-
-      // If it's a string, try to parse it as JSON
-      if (typeof ltData === "string" && ltData.trim()) {
+      // If it's a stringified object, parse it
+      if (typeof ltData === "string") {
         try {
           const parsed = JSON.parse(ltData);
-          if (typeof parsed === "object" && parsed !== null) {
-            return {
-              _4060: parsed["_4060"] || parsed[_4060] || "",
-              _4070: parsed["_4070"] || parsed[_4070] || "",
-              _4080: parsed["_4080"] || parsed[_4080] || "",
-              _4090: parsed["_4090"] || parsed[_4090] || "",
-            };
-          }
+          if (typeof parsed === "object" && parsed !== null) return parsed;
         } catch {
-          console.warn("Failed to parse LT data:", ltData);
+          return { _4060: "", _4070: "", _4080: "", _4090: "" };
         }
       }
 
-      // Default empty object
+      // If already an object
+      if (typeof ltData === "object") return ltData;
+
       return { _4060: "", _4070: "", _4080: "", _4090: "" };
     };
 
@@ -127,8 +153,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       vendorStatus: r.VendorStatus || r.vendorStatus || "",
       Plant: r.Plant ? normalizePlants(r.Plant) : normalizePlants(r.Plant),
       Region: r.Region || r.Region || "",
-      Location:
-        r.Supplier_shipping_location || r.Location || "",
+      Location: r.Supplier_shipping_location || r.Location || "",
       Short_name_for_amendement:
         r.Short_name_for_ammendement || r.Short_name_for_amendement || "",
       Docusign: normalizeYesNo(r.Docusign || r.Docusign),
@@ -140,14 +165,23 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       GST_Agency_Status: normalizeGstStatus(
         r.GST_Agency_Status || r.gstStatus || r.GST_Agency_Status
       ),
-      APP_Contracting_Focal: r.APP_Contracting_Focal || r.Pace_Dash_Contracting_Focal || r.App_Focal || "",
+      APP_Contracting_Focal:
+        r.APP_Contracting_Focal ||
+        r.Pace_Dash_Contracting_Focal ||
+        r.App_Focal ||
+        "",
       Pace_Workable_Status:
-        r.Pace_Workable_Status || r.Pace_Workable_Status || r.Pace_Workable_Status || "",
+        r.Pace_Workable_Status ||
+        r.Pace_Workable_Status ||
+        r.Pace_Workable_Status ||
+        "",
       Dash_Workable_Status:
-        r.Dash_Workable_Status || r.Dash_Workable_Status || r.Dash_Workable_Status || "",
-      Global_Pace_Eligibility: normalizeYesNo(
-        r.Global_Pace_Eligibility || r.Global_Pace_Eligibility
-      ),
+        r.Dash_Workable_Status ||
+        r.Dash_Workable_Status ||
+        r.Dash_Workable_Status ||
+        "",
+      Global_Pace_Eligibility:
+        r.Global_Pace_Eligibility || r.Global_Pace_Eligibility || "",
       Consigned: normalizeYesNo(r.Consigned || r.Consigned),
       Comments: r.Comments || r.Comments || "",
       SAMEmail: r.SAM
@@ -163,15 +197,13 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       Pace_liability_Term: r.Pace_liability_Term || r.Pace_liability_Term || "",
       Dash_liability_Term: r.Dash_liability_Term || r.Dash_liability_Term || "",
       paceLT: parseLT(
-        r.Pace_LT || r.paceLT,
-        r.Plant ? normalizePlants(r.Plant) : normalizePlants(r.Plant)
+        r.Pace_LT || r.paceLT
       ),
       dashLT: parseLT(
-        r.Dash_LT || r.dashLT,
-        r.Plant ? normalizePlants(r.Plant) : normalizePlants(r.Plant)
+        r.Dash_LT || r.dashLT
       ),
-      serializationSupplier: normalizeYesNo(
-        r.Serialization_Supplier || r.serializationSupplier
+      Serialization_Supplier: normalizeYesNo(
+        r.Serialization_Supplier || r.Serialization_Supplier
       ),
       App_Focal: r.App_Focal || r.App_Focal || "",
       Strategy_Segment: r.Strategy_Segment || r.Strategy_Segment || "",
@@ -195,13 +227,16 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       let origVal = originalValues[k];
       let curVal = current[k];
       if (k === "Plant") {
-        origVal = Array.from(origVal || []);
-        curVal = Array.from(curVal || []);
+        const origSet = new Set(Array.from(origVal || []));
+        const curSet = new Set(Array.from(curVal || []));
         if (
-          origVal.length !== curVal.length ||
-          origVal.some((v, i) => curVal[i] !== v)
+          origSet.size !== curSet.size ||
+          [...origSet].some((x) => !curSet.has(x))
         ) {
-          diff[k] = { from: origVal.join(", "), to: curVal.join(", ") };
+          diff[k] = {
+            from: [...origSet].join(", "),
+            to: [...curSet].join(", "),
+          };
         }
         return;
       }
@@ -230,23 +265,76 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     return diff;
   };
 
-  const handleOpenReview = () => setReviewOpen(true);
+  //Fetch
+  const UpdateVendorRequest = async (patch) => {
+    if (!row?.data?.UniqueID) {
+      console.error("Missing UniqueID for update");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.UpdateVendorRequest}`,
+        {
+          method: "PUT",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            UniqueID: row.data.UniqueID, // existing vendor’s unique ID
+            ...patch, // only updated fields from computeDiff
+          }),
+        }
+      );
+
+      const data = await response.json();
+      if (response.ok) {
+        setNotification("success", "Vendor updated successfully!");
+        onApply?.(data);
+        onClose?.();
+      } else {
+        console.error("Update failed:", data);
+        setNotification("error", data.message || "Failed to update vendor");
+      }
+    } catch (err) {
+      console.error("Error updating vendor:", err);
+      setNotification("error", "Something went wrong while updating");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenReview = () => {
+    if (formRef.current) {
+      const { valid, errors } = formRef.current.validate();
+      if (!valid) {
+        setNotification({
+          open: true,
+          message: "Please fill required fields.",
+          type: "warning",
+        });
+        return;
+      }
+    }
+    setReviewOpen(true);
+  };
   const handleConfirm = () => {
     const diff = computeDiff();
     const patch = {};
     Object.entries(diff).forEach(([k, v]) => {
       patch[k] = v.to;
     });
-    if (patch.Pace_Workable_Status) patch.Pace_Workable_Status = patch.Pace_Workable_Status;
-    if (patch.Dash_Workable_Status) patch.Dash_Workable_Status = patch.Dash_Workable_Status;
+
     if (patch.SAMEmail) patch.sam = patch.SAMEmail.split("@")[0];
     if (patch.SBMEmail) patch.sbm = patch.SBMEmail.split("@")[0];
-    ["SAMEmail", "SBMEmail", "Pace_Workable_Status", "Dash_Workable_Status", "Plant"].forEach(
-      (k) => {
-        if (k in patch) delete patch[k];
-      }
-    );
-    onApply && onApply(patch);
+    ["SAMEmail", "SBMEmail", "Plant"].forEach((k) => {
+      if (k in patch) delete patch[k];
+    });
+
+    UpdateVendorRequest(patch);
     setReviewOpen(false);
   };
 
@@ -267,7 +355,11 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
         title="Edit Vendor"
         actions={actions}
       >
-        <VendorForm ref={formRef} initialValues={originalValues} />
+        <VendorForm
+          readOnly={true}
+          ref={formRef}
+          initialValues={originalValues}
+        />
       </BigDrawer>
       <ReviewEditChangesDialog
         open={reviewOpen}

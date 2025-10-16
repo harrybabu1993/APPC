@@ -127,6 +127,7 @@ function FieldRow({
 export default forwardRef(function VendorForm(
   {
     initialValues,
+    readOnly = false,
     form: externalForm,
     setForm: externalSetForm,
     touched: externalTouched,
@@ -192,10 +193,10 @@ export default forwardRef(function VendorForm(
           // Ensure LT objects have proper structure with string keys
           if (v && typeof v === "object") {
             mapped[k] = {
-              // _4060: v["_4060"] || v[_4060] || "",
-              // _4070: v["_4070"] || v[_4070] || "",
-              // _4080: v["_4080"] || v[_4080] || "",
-              // _4090: v["_4090"] || v[_4090] || "",
+              4060: v["4060"] || v[4060] || "",
+              4070: v["4070"] || v[4070] || "",
+              4080: v["4080"] || v[4080] || "",
+              4090: v["4090"] || v[4090] || "",
             };
           }
         } else if (k in mapped) {
@@ -546,6 +547,7 @@ export default forwardRef(function VendorForm(
                   sx={inputBaseSx(
                     showError("VendorCode", (f) => !f.VendorCode)
                   )}
+                  disabled={readOnly}
                 />
                 {showError("VendorCode") && (
                   <Typography
@@ -627,6 +629,7 @@ export default forwardRef(function VendorForm(
                               ? t.palette.error.main
                               : t.palette.primary.main,
                         }}
+                        disabled={readOnly}
                       />
                       <Typography
                         sx={{
@@ -1216,6 +1219,7 @@ export default forwardRef(function VendorForm(
                                 ? t.palette.error.main
                                 : t.palette.primary.main,
                           }}
+                          disabled={readOnly}
                         />
                         <Typography
                           sx={{
@@ -1472,6 +1476,8 @@ const initialDropdowns = {
   email_ID: [],
   appFocalUser_ID: [],
   appFocalEmail_ID: [],
+  vendorName: [],
+  sam: [],
 };
 
 export { SectionTitle, Section, SectionGroup };
