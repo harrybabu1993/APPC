@@ -8,8 +8,7 @@ import { CheckCircle } from "@mui/icons-material";
 export default function BulkAction({
   selectedCount = 0,
   onDelete,
-  onDeactivate,
-  onActivate,
+  UpdateStatus,
   onClose,
 }) {
   return (
@@ -56,7 +55,7 @@ export default function BulkAction({
               backgroundColor: "#f9d6d6",
             },
           }}
-          onClick={onDeactivate}
+          onClick={()=>UpdateStatus('Deactive')}
           startIcon={<BlockIcon />}
         >
           Deactivate ({selectedCount})
@@ -71,7 +70,7 @@ export default function BulkAction({
               backgroundColor: "#219f41ff",
             },
           }}
-          onClick={onActivate}
+          onClick={()=>UpdateStatus('Active')}
           startIcon={<CheckCircle />}
         >
           Activate ({selectedCount})

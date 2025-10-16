@@ -53,6 +53,7 @@ import { Box, IconButton, Typography } from "@mui/material";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import { createElement } from "react";
 import { CancelRounded, CheckCircle } from "@mui/icons-material";
+import { UpdateStatus } from "../../../Services/service";
 
 // Default edit renderer for actions column (non-bulk mode)
 const DefaultEditRenderer = (params) => {
@@ -90,7 +91,7 @@ const DefaultEditRenderer = (params) => {
   );
 };
 
-export const columnDefs = [
+export const columnDefs=(GetAPPCSupplierList) => [
   {
     headerName: "",
     field: "actions",
@@ -124,12 +125,14 @@ export const columnDefs = [
     filter: true,
     floatingFilter: true,
     cellRenderer: (params) => {
-      const status = params?.data?.Status?.toLowerCase() || "deactivated"; // null treated as deactivated
+      const status = params?.data?.Status?.toLowerCase() || "Deactive"; // null treated as deactivated
       const isActive = status === "active";
 
       const handleToggle = () => {
-        const newStatus = isActive ? "Deactivated" : "Active";
-        params.node.setDataValue("Status", newStatus);
+        const newStatus = isActive ? "Deactive" : "Active";
+        params.node.setDataValue( newStatus);
+        UpdateStatus(newStatus,[params.data.UniqueID],GetAPPCSupplierList)
+        
       };
 
       const switchStyle = {

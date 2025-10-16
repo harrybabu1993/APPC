@@ -449,22 +449,31 @@ namespace appcAPI.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> UpdateStatus([FromBody] SupplierList formdata)
+        public async Task<IActionResult> UpdateStatus([FromBody] StatusUpdate formdata)
         {
-            if (formdata == null || string.IsNullOrEmpty(formdata.UniqueID))
+            if (formdata == null || formdata.UniqueIDs.Length<=0)
             {
                 return BadRequest("UniqueID cannot be null or empty.");
             }
+            
+            string uniqueIDs=string.Empty;
+
+            if (formdata.UniqueIDs.Length > 0)
+            {
+                uniqueIDs=string.Join("|",formdata.UniqueIDs);
+            }
+            string userName = await _unitOfWork.Users.GetUserName();
 
             using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
             {
                 try
                 {
-                    SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_UpdateSupplierStatus]", sqlConnection);
+                    SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_GetAPPCSupplierList]", sqlConnection);
                     sqlCommand.CommandType = CommandType.StoredProcedure;
 
-                    sqlCommand.Parameters.AddWithValue("@UniqueID", formdata.UniqueID);
-                    sqlCommand.Parameters.AddWithValue("@Status", formdata.Status ?? "Deactivated");
+                    sqlCommand.Parameters.AddWithValue("@UniqueIDs", uniqueIDs);
+                    sqlCommand.Parameters.AddWithValue("@Status", formdata.Status);
+                    sqlCommand.Parameters.AddWithValue("@NTID", userName);
                     sqlCommand.Parameters.AddWithValue("@Flag", 4);
 
                     SqlParameter outflagParameter = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
@@ -499,23 +508,30 @@ namespace appcAPI.Controllers
         }
 
 
-        [HttpDelete("DeleteAPPCSupplier/{UniqueID}")]
-        public async Task<IActionResult> DeleteAPPCSupplier(string UniqueID)
+        [HttpDelete]
+        public async Task<IActionResult> DeleteAPPCSupplier(string[] UniqueIDs)
         {
-            if (string.IsNullOrEmpty(UniqueID))
+            if (UniqueIDs == null || UniqueIDs.Length <= 0)
             {
                 return BadRequest("UniqueID cannot be null or empty.");
+            }
+
+            string uniqueIDs = string.Empty;
+
+            if (UniqueIDs.Length > 0)
+            {
+                uniqueIDs = string.Join("|",UniqueIDs);
             }
 
             using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
             {
                 try
                 {
-                    SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_DeleteSupplier]", sqlConnection);
+                    SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_GetAPPCSupplierList]", sqlConnection);
                     sqlCommand.CommandType = CommandType.StoredProcedure;
 
                     sqlCommand.Parameters.AddWithValue("@Flag", 5);
-                    sqlCommand.Parameters.AddWithValue("@UniqueID", UniqueID);
+                    sqlCommand.Parameters.AddWithValue("@UniqueIDs", uniqueIDs);
 
                     SqlParameter outflagParameter = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                     outflagParameter.Direction = ParameterDirection.Output;

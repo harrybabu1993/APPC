@@ -39,3 +39,47 @@ export function getLoginUserDetails() {
     console.error(e);
   });
 }
+
+export function UpdateStatus(newStatus, uniqueIDs, GetAPPCSupplierList) {
+  if (!uniqueIDs) return;
+  if (confirm("Are you sure to update status to " + newStatus + " ?")) {
+    setLoading(true);
+    const fetchData = async () => {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.UpdateStatus}`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            UniqueIDs: uniqueIDs,
+            Status: newStatus,
+          }),
+        }
+      );
+
+      if (response.statusText === "OK") {
+        setLoading(false);
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "success" });
+          // 🔄 Optionally reload data table
+          GetAPPCSupplierList();
+        });
+      } else {
+        setLoading(false);
+        response.text().then((text) => {
+          console.error(text);
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    };
+
+    fetchData().catch((error) => {
+      setLoading(false);
+      console.error(error);
+      setNotification({ open: true, message: error.message, type: "error" });
+    });
+  }
+}

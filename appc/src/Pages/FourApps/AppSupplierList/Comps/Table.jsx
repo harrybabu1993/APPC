@@ -79,7 +79,7 @@ const Table = forwardRef(function Table(
         return {
           ...col,
           checkboxSelection: !!bulkMode,
-          headerCheckboxSelection: false,
+          headerCheckboxSelection: !!bulkMode,
           headerComponent: bulkMode ? HeaderSelectAllRenderer : undefined,
           suppressMenu: true,
           sortable: false,
@@ -163,7 +163,7 @@ const Table = forwardRef(function Table(
         }}
         onSelectionChanged={(params) => {
           const selected = params.api.getSelectedRows();
-          onSelectionChanged?.(selected.length, selected);
+          onSelectionChanged?.(selected, selected.length);
           gridApiRef.current?.refreshHeader();
         }}
         defaultColDef={{

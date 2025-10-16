@@ -27,7 +27,11 @@ import FlipHeader from "./Comps/FlipHeader";
 import { useRef } from "react";
 import { columnDefs } from "./AppSupplierData";
 import EditVendorDrawer from "./Comps/EditDialog/EditVendorDrawer";
-import { setLoading, setNotification } from "../../../Services/service";
+import {
+  setLoading,
+  setNotification,
+  UpdateStatus,
+} from "../../../Services/service";
 import { Server } from "../../../../public/Environment/Server";
 import { Urls } from "../../../../public/Environment/Urls";
 
@@ -40,6 +44,7 @@ export default function AppList() {
   const [openForm, setOpenForm] = useState(false);
   const [bulkMode, setBulkMode] = useState(false);
   const [selectedCount, setSelectedCount] = useState(0);
+  const [selectedRows, setSelectedRows] = useState([]);
   const [openMassUpload, setOpenMassUpload] = useState(false);
   const tableRef = useRef(null);
   const [editOpen, setEditOpen] = useState(false);
@@ -83,86 +88,68 @@ export default function AppList() {
   };
 
   //Update the Status
-  function UpdateStatus(uniqueID, newStatus) {
+  function handleStatus(newStatus) {
     console.log("CALLED UPDATE SUPPLIER STATUS");
-    setLoading(true);
-
-    const fetchData = async () => {
-      const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.UpdateStatus}`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            UniqueID: uniqueID,
-            Status: newStatus,
-          }),
-        }
-      );
-
-      if (response.statusText === "OK") {
-        setLoading(false);
-        response.text().then((text) => {
-          setNotification({ open: true, message: text, type: "success" });
-          // 🔄 Optionally reload data table
-          GetAPPCSupplierList();
-        });
-      } else {
-        setLoading(false);
-        response.text().then((text) => {
-          console.error(text);
-          setNotification({ open: true, message: text, type: "error" });
-        });
-      }
-    };
-
-    fetchData().catch((error) => {
-      setLoading(false);
-      console.error(error);
-      setNotification({ open: true, message: error.message, type: "error" });
-    });
+    let uniqueIDs = selectedRows.map((item) => item.UniqueID);
+    if (selectedCount === 0) {
+      setNotification({
+        open: true,
+        message: "No rows selected",
+        type: "warning",
+      });
+      return;
+    }
+    UpdateStatus(newStatus, uniqueIDs, GetAPPCSupplierList);
   }
 
   //Delete the row data
-  function deleteSupplier(uniqueID) {
+  function deleteSupplier() {
     console.log("CALLED DELETE SUPPLIER");
+    if (selectedCount === 0) {
+      setNotification({
+        open: true,
+        message: "No rows selected",
+        type: "warning",
+      });
+      return;
+    }
+    let UniqueID = selectedRows.map((item) => item.UniqueID);
     setLoading(true);
+    if (confirm("Are you sure to delete selected record(s)?")) {
+      const fetchData = async () => {
+        const response = await fetch(
+          `${Server.URL}${Urls.APPCSupplierList.DeleteAPPCSupplier}`,
+          {
+            method: "DELETE",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(UniqueID),
+          }
+        );
 
-    const fetchData = async () => {
-      const response = await fetch(
-        `${Server.URL}${Urls.APPC.DeleteSupplier}/${uniqueID}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
+        if (response.statusText === "OK") {
+          setLoading(false);
+          response.text().then((text) => {
+            setNotification({ open: true, message: text, type: "success" });
+            GetAPPCSupplierList(); // refresh table after deletion
+          });
+        } else {
+          setLoading(false);
+          response.text().then((text) => {
+            console.error(text);
+            setNotification({ open: true, message: text, type: "error" });
+          });
         }
-      );
+      };
 
-      if (response.statusText === "OK") {
+      fetchData().catch((error) => {
         setLoading(false);
-        response.text().then((text) => {
-          setNotification({ open: true, message: text, type: "success" });
-          GetAPPCSupplierList(); // refresh table after deletion
-        });
-      } else {
-        setLoading(false);
-        response.text().then((text) => {
-          console.error(text);
-          setNotification({ open: true, message: text, type: "error" });
-        });
-      }
-    };
-
-    fetchData().catch((error) => {
-      setLoading(false);
-      console.error(error);
-      setNotification({ open: true, message: error.message, type: "error" });
-    });
+        console.error(error);
+        setNotification({ open: true, message: error.message, type: "error" });
+      });
+    }
   }
 
   useEffect(() => {
@@ -189,7 +176,9 @@ export default function AppList() {
     }
   };
 
-  const handleSelectionChanged = (count) => {
+  const handleSelectionChanged = (selected, count) => {
+    console.log(selected);
+    setSelectedRows(selected);
     setSelectedCount(count);
   };
 
@@ -452,9 +441,8 @@ export default function AppList() {
           back={
             <BulkAction
               selectedCount={selectedCount}
-              onDelete={() => {deleteSupplier}}
-              onDeactivate={() => {UpdateStatus}}
-              onActivate={() =>{UpdateStatus}}
+              onDelete={deleteSupplier}
+              UpdateStatus={handleStatus}
               onClose={handleExitBulkMode}
             />
           }
@@ -464,7 +452,7 @@ export default function AppList() {
         <Table
           ref={tableRef}
           rowData={rowData}
-          columnDefs={columnDefs}
+          columnDefs={columnDefs(GetAPPCSupplierList)}
           loading={loading}
           bulkMode={bulkMode}
           onSelectionChanged={handleSelectionChanged}
