@@ -155,7 +155,11 @@ export default function Toolbar({
           >
             <Typography
               variant="caption"
-              sx={{ fontSize: "10px", fontWeight: 400, lineHeight: 1 }}
+              sx={{
+                fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                fontWeight: 400,
+                lineHeight: 1,
+              }}
             >
               PACE Supplier :
             </Typography>
