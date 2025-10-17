@@ -125,7 +125,7 @@ export const columnDefs=(GetAPPCSupplierList) => [
     filter: true,
     floatingFilter: true,
     cellRenderer: (params) => {
-      const status = params?.data?.Status?.toLowerCase() || "Deactive"; // null treated as deactivated
+      const status = (params?.data?.Status  || "Deactive").toString().toLowerCase(); // null treated as deactivated
       const isActive = status === "active";
 
       const handleToggle = () => {

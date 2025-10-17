@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -12,6 +12,8 @@ import {
   CheckBox,
   FileDownload,
   FileUploadTwoTone,
+  FreeCancellation,
+  RefreshTwoTone,
   SearchRounded,
 } from "@mui/icons-material";
 import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOutlined";
@@ -28,52 +30,94 @@ export default function Toolbar({
   onMassUploadClick,
   onMoreFiltersClick,
   hideFilters = false,
+  GetAPPCSupplierList,
 }) {
   const theme = useTheme();
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
 
-  // filter dropdown state
-  const [vendorName, setVendorName] = useState(null);
-  const [sam, setSam] = useState(null);
-  const [focal, setFocal] = useState(null);
+  // State for filter form
+  const [filterForm, setFilterForm] = useState(initialFilterForm);
+
   const paceSupplierCount =
     rowData?.filter((row) => !!row.Pace_CWID)?.length ?? 0;
   const dashSupplierCount =
     rowData?.filter((row) => !!row.Dash_CWID)?.length ?? 0;
 
-  const vendorOptions = [
-    { label: "Nexus Dynamics", value: "NEXUS" },
-    { label: "Vertex Systems", value: "VERTEX" },
-    { label: "Orion Fabrication", value: "ORION" },
-    { label: "Titan Industrial", value: "TITAN" },
-    { label: "Quantum Engineering", value: "QUANTUM" },
-    { label: "Apex Components", value: "APEX" },
-    { label: "Summit Precision", value: "SUMMIT" },
-    { label: "Zenith Tools", value: "ZENITH" },
-    { label: "Nova Manufacturing", value: "NOVA" },
-    { label: "Optima Techworks", value: "OPTIMA" },
-    { label: "Matrix Automation", value: "MATRIX" },
-    { label: "Fusion Fabricators", value: "FUSION" },
-    { label: "Everest Engineering", value: "EVEREST" },
-    { label: "Spectra Systems", value: "SPECTRA" },
-    { label: "Vanguard Industries", value: "VANGUARD" },
-    { label: "Helix Robotics", value: "HELIX" },
-    { label: "Pioneer Machining", value: "PIONEER" },
-    { label: "Atlas Components", value: "ATLAS" },
-    { label: "Omni Precision", value: "OMNI" },
-    { label: "Stellar Technologies", value: "STELLAR" },
-  ];
+  // Dropdown options
+  const vendorOptions = useMemo(() => {
+    if (!rowData) return [];
+    const uniqueVendors = [
+      ...new Set(rowData.map((r) => r.VendorName).filter(Boolean)),
+    ];
+    return uniqueVendors.map((v) => ({ label: v, value: v }));
+  }, [rowData]);
 
-  const samOptions = [
-    { label: "SAM1", value: "SAM1" },
-    { label: "SAM2", value: "SAM2" },
-    { label: "SAM3", value: "SAM3" },
-  ];
-  const focalOptions = [
-    { label: "Focal1", value: "F1" },
-    { label: "Focal2", value: "F2" },
-    { label: "Focal3", value: "F3" },
-  ];
+  const SAMOptions = useMemo(() => {
+    if (!rowData) return [];
+    const uniqueSAMs = [...new Set(rowData.map((r) => r.SAM).filter(Boolean))];
+    return uniqueSAMs.map((s) => ({ label: s, value: s }));
+  }, [rowData]);
+
+  const focalOptions = useMemo(() => {
+    if (!rowData) return [];
+    const uniqueFocals = [
+      ...new Set(
+        rowData.map((r) => r.Pace_Dash_Contracting_Focal).filter(Boolean)
+      ),
+    ];
+    return uniqueFocals.map((f) => ({ label: f, value: f }));
+  }, [rowData]);
+
+  const plantOptions = useMemo(() => {
+    if (!rowData) return [];
+    const uniquePlants = [
+      ...new Set(rowData.map((r) => r.Plant).filter(Boolean)),
+    ];
+    return uniquePlants.map((p) => ({ label: p, value: p }));
+  }, [rowData]);
+
+  const globalPaceOptions = useMemo(() => {
+    if (!rowData) return [];
+    const uniqueGlobals = [
+      ...new Set(rowData.map((r) => r.Global_Pace_Eligibility).filter(Boolean)),
+    ];
+    return uniqueGlobals.map((g) => ({ label: g, value: g }));
+  }, [rowData]);
+
+  // Handle search
+  const handleSearch = () => {
+    if (GetAPPCSupplierList) {
+      const payload = {
+        VendorCodes: filterForm.VendorCodes || [],
+        VendorNames: filterForm.VendorNames
+          ? Array.isArray(filterForm.VendorNames)
+            ? filterForm.VendorNames
+            : [filterForm.VendorNames]
+          : [],
+        SAMs: filterForm.SAMs
+          ? Array.isArray(filterForm.SAMs)
+            ? filterForm.SAMs
+            : [filterForm.SAMs]
+          : [],
+        AppContractingFocals: filterForm.AppContractingFocals
+          ? Array.isArray(filterForm.AppContractingFocals)
+            ? filterForm.AppContractingFocals
+            : [filterForm.AppContractingFocals]
+          : [],
+        Plants: filterForm.Plants || [],
+        GlobalPaceEligibilitys: filterForm.GlobalPaceEligibilitys || [],
+      };
+      GetAPPCSupplierList(payload);
+    }
+  };
+
+  // Reset filters
+  const handleReset = () => {
+    setFilterForm(initialFilterForm);
+    if (GetAPPCSupplierList) {
+      GetAPPCSupplierList(initialFilterForm);
+    }
+  };
 
   return (
     <Stack
@@ -91,7 +135,7 @@ export default function Toolbar({
         height: isNarrow ? "auto" : 64,
       }}
     >
-      {/* Row 1: Left group  */}
+      {/* Row 1: Left group */}
       <Stack
         direction="row"
         alignItems="center"
@@ -153,6 +197,7 @@ export default function Toolbar({
             />
           </IconLabelButtonGroup>
         </Stack>
+
         {/* summary boxes */}
         <Stack direction={isNarrow ? "row" : "column"}>
           <Box
@@ -245,33 +290,64 @@ export default function Toolbar({
             <Box sx={{ height: 40, flexShrink: 0 }}>
               <MultiVendorIdInput
                 width={150}
-                onChange={(vals) => {
-                  void vals;
-                }}
+                onChange={(vals) =>
+                  setFilterForm((prev) => ({ ...prev, VendorCodes: vals }))
+                }
+                value={filterForm.VendorCodes}
               />
             </Box>
             <FilterDropdown
               width={175}
               placeholder="Select Vendor Name"
               options={vendorOptions}
-              value={vendorName}
-              onChange={setVendorName}
+              value={filterForm.VendorNames}
+              onChange={(val) =>
+                setFilterForm((prev) => ({ ...prev, VendorNames: val }))
+              }
               minWidth={300}
             />
             <FilterDropdown
               width={150}
               placeholder="Select SAM"
-              options={samOptions}
-              value={sam}
-              onChange={setSam}
+              options={SAMOptions}
+              value={filterForm.SAMs}
+              onChange={(val) =>
+                setFilterForm((prev) => ({ ...prev, SAMs: val }))
+              }
             />
             <FilterDropdown
               width={194}
-              placeholder="Select Contracting Focal"
+              placeholder="Select APP Contracting Focal"
               options={focalOptions}
-              value={focal}
-              onChange={setFocal}
+              value={filterForm.AppContractingFocals}
+              onChange={(val) =>
+                setFilterForm((prev) => ({
+                  ...prev,
+                  AppContractingFocals: val,
+                }))
+              }
             />
+            {/* <FilterDropdown
+              width={150}
+              placeholder="Select Plant"
+              options={plantOptions}
+              value={filterForm.Plants}
+              onChange={(val) =>
+                setFilterForm((prev) => ({ ...prev, Plants: val }))
+              }
+            /> */}
+            {/* <FilterDropdown
+              width={194}
+              placeholder="Select Global Pace Eligibility"
+              options={globalPaceOptions}
+              value={filterForm.GlobalPaceEligibilitys}
+              onChange={(val) =>
+                setFilterForm((prev) => ({
+                  ...prev,
+                  GlobalPaceEligibilitys: val,
+                }))
+              }
+            /> */}
           </Box>
 
           {/* Action buttons */}
@@ -286,6 +362,7 @@ export default function Toolbar({
           >
             <IconButton
               size="small"
+              onClick={handleSearch}
               aria-label="search"
               sx={{
                 p: 1,
@@ -304,6 +381,16 @@ export default function Toolbar({
             >
               <SearchRounded fontSize="small" />
             </IconButton>
+            <Button
+              variant="text"
+              color="secondary"
+              sx={{ height: "100%", textDecoration: "underline" }}
+              onClick={handleReset}
+            >
+              <RefreshTwoTone  />
+              Filters
+            </Button>
+
             <Button
               variant="text"
               color="primary"
@@ -325,7 +412,17 @@ export default function Toolbar({
       {/* temp box for centering filter in big display */}
       <Stack
         sx={{ width: "9rem", display: { xs: "none", lg: "none", xl: "block" } }}
-      ></Stack>
+      />
     </Stack>
   );
 }
+
+// Initial filter form
+const initialFilterForm = {
+  VendorCodes: [],
+  VendorNames: [],
+  SAMs: [],
+  AppContractingFocals: [],
+  Plants: [],
+  GlobalPaceEligibilitys: [],
+};

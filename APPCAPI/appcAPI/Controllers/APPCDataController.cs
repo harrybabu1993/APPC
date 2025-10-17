@@ -24,48 +24,121 @@ namespace appcAPI.Controllers
 
 
 
-        [HttpGet]
-        public async Task<IActionResult> GetAPPCSupplierList()
-        {       
-                using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
-                try
+        //[HttpGet]
+        //public async Task<IActionResult> GetAPPCSupplierList()
+        //{       
+        //        using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
+        //        try
+        //        {
+        //            sqlConnection.Open();
+
+        //            using (SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_GetAPPCSupplierList]", sqlConnection))
+        //        {
+        //            sqlCommand.CommandType = CommandType.StoredProcedure;
+        //            sqlCommand.Parameters.AddWithValue("@flag", 1);
+
+        //                SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
+        //            outflag.Direction = ParameterDirection.Output;
+
+
+
+        //            DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
+        //            string result = outflag?.Value?.ToString();
+
+        //            if (dataTable != null && dataTable.Rows.Count > 0)
+        //            {
+        //                var supplierList = JsonConvert.SerializeObject(dataTable);
+        //                return Ok(supplierList);
+        //            }
+        //            else if (!string.IsNullOrWhiteSpace(result))
+        //            {
+        //                return BadRequest(result);
+        //            }
+        //            else
+        //            {
+        //                return NotFound("No supplier data found.");
+        //            }
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return StatusCode(500, $"Error: {ex.Message}\n{ex.StackTrace}");
+        //    }
+        //}
+
+
+        [HttpPost]
+        public async Task<IActionResult> GetAPPCSupplierList(SupplierFilterModel filters)
+        {
+            try
+            {
+                using SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
+                await sqlConnection.OpenAsync();
+
+                using SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_GetAPPCSupplierList]", sqlConnection)
                 {
-                    sqlConnection.Open();
+                    CommandType = CommandType.StoredProcedure
+                };
 
-                    using (SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_GetAPPCSupplierList]", sqlConnection))
+                // Required flag
+                sqlCommand.Parameters.AddWithValue("@Flag", 1);
+
+                // Send filters as | separated strings, or NULL if empty
+                sqlCommand.Parameters.AddWithValue("@VendorCodes", filters.VendorCodes != null && filters.VendorCodes.Any()
+                    ? string.Join("|", filters.VendorCodes)
+                    : (object)DBNull.Value);
+
+                sqlCommand.Parameters.AddWithValue("@VendorNames", filters.VendorNames != null && filters.VendorNames.Any()
+                    ? string.Join("|", filters.VendorNames)
+                    : (object)DBNull.Value);
+
+                sqlCommand.Parameters.AddWithValue("@SAMs", filters.SAMs != null && filters.SAMs.Any()
+                    ? string.Join("|", filters.SAMs)
+                    : (object)DBNull.Value);
+
+                sqlCommand.Parameters.AddWithValue("@APPContractingFocals", filters.AppContractingFocals != null && filters.AppContractingFocals.Any()
+                    ? string.Join("|", filters.AppContractingFocals)
+                    : (object)DBNull.Value);
+
+                sqlCommand.Parameters.AddWithValue("@Plants", filters.Plants != null && filters.Plants.Any()
+                    ? string.Join("|", filters.Plants)
+                    : (object)DBNull.Value);
+
+                sqlCommand.Parameters.AddWithValue("@GlobalPaceEligibilitys", filters.GlobalPaceEligibilitys != null && filters.GlobalPaceEligibilitys.Any()
+                    ? string.Join("|", filters.GlobalPaceEligibilitys)
+                    : (object)DBNull.Value);
+
+                SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
+                outflag.Direction = ParameterDirection.Output;
+
+                DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
+                string result = outflag?.Value?.ToString();
+
+                if (dataTable != null && dataTable.Rows.Count > 0)
                 {
-                    sqlCommand.CommandType = CommandType.StoredProcedure;
-                    sqlCommand.Parameters.AddWithValue("@flag", 1);
+                    // Convert DataTable to clean JSON array
+                    var supplierList = dataTable.AsEnumerable()
+                        .Select(row => dataTable.Columns.Cast<DataColumn>()
+                            .ToDictionary(col => col.ColumnName, col => row[col])
+                        ).ToList();
 
-                        SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
-                    outflag.Direction = ParameterDirection.Output;
-
-                    
-
-                    DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
-                    string result = outflag?.Value?.ToString();
-
-                    if (dataTable != null && dataTable.Rows.Count > 0)
-                    {
-                        var supplierList = JsonConvert.SerializeObject(dataTable);
-                        return Ok(supplierList);
-                    }
-                    else if (!string.IsNullOrWhiteSpace(result))
-                    {
-                        return BadRequest(result);
-                    }
-                    else
-                    {
-                        return NotFound("No supplier data found.");
-                    }
+                    return Ok(supplierList);
+                }
+                else if (!string.IsNullOrWhiteSpace(result))
+                {
+                    return BadRequest(result);
+                }
+                else
+                {
+                    return NotFound("No supplier data found.");
                 }
             }
             catch (Exception ex)
             {
-                return StatusCode(500, $"Error: {ex.Message}\n{ex.StackTrace}");
+                // Log ex.StackTrace in real app
+                return StatusCode(500, "An unexpected error occurred while fetching supplier data.");
             }
         }
-
 
         [HttpGet]
         public async Task<IActionResult> GetVendorData(string VendorCode)
@@ -406,6 +479,8 @@ namespace appcAPI.Controllers
                 sqlCommand.Parameters.AddWithValue("@DASHLT4090", formdata.DashLT?._4090);
                 sqlCommand.Parameters.AddWithValue("@APPFocal", formdata.App_Focal);
                 sqlCommand.Parameters.AddWithValue("@StrategySegment", formdata.Strategy_Segment);
+                sqlCommand.Parameters.AddWithValue("@Serialization_Supplier", formdata.Serialization_Supplier);
+                sqlCommand.Parameters.AddWithValue("@pace_dash_agreement_signed", formdata.pace_dash_agreement_signed);
                 sqlCommand.Parameters.AddWithValue("@NTID", userName);
 
                 // Output parameter for result message

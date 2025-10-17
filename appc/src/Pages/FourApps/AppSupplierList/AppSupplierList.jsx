@@ -51,43 +51,61 @@ export default function AppList() {
   const [editRow, setEditRow] = useState(null);
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false);
   const [moreFiltersPinned, setMoreFiltersPinned] = useState(false);
+  const [vendorNameOptions, setVendorNameOptions] = useState([]);
+  const [samOptions, setSamOptions] = useState([]);
+  const [focalOptions, setFocalOptions] = useState([]);
+  const [plantOptions, setPlantOptions] = useState([]);
+  // const [agreementOptions, setAgreementOptions] = useState([]);
+  const globalPaceOptions = [
+    "Eligible",
+    "Not Eligible",
+    "Eligible but not onboarded",
+    "POR not aligned",
+    "Not Applicable(N/A, Non-PACE Supplier)",
+  ];
   const panelRef = useRef(null);
 
-  const GetAPPCSupplierList = async () => {
-    setLoading(true);
+  //Update the Status
 
+  const GetAPPCSupplierList = async (filters = {}) => {
+    setLoading(true);
     try {
+      // Ensure each filter array exists, or send empty array
+      const payload = {
+        VendorCodes: filters.VendorCodes || [],
+        VendorNames: filters.VendorNames || [],
+        SAMs: filters.SAMs || [],
+        AppContractingFocals: filters.AppContractingFocals || [],
+        Plants: filters.Plants || [],
+        GlobalPaceEligibilitys: filters.GlobalPaceEligibilitys || [],
+      };
+
       const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.GetAPPCSupplierList}`,
+        `${Server.URL}${Urls.APPCSupplierList.GetAPPCSupplierList}`, // POST endpoint
         {
-          method: "GET",
+          method: "POST",
           credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
         }
       );
-      if (response.statusText === "OK") {
-        setLoading(false);
-        response.json().then((data) => {
-          setOriginalData(data);
-          setRowData(data);
-        });
+
+      if (response.ok) {
+        const data = await response.json();
+        setOriginalData(data); // store full data
+        setRowData(data); // bind to ag-Grid
       } else {
-        setLoading(false);
-        response.text().then((text) => {
-          console.error(text);
-          setNotification({ open: true, message: text, type: "error" });
-        });
+        const text = await response.text();
+        console.error(text);
+        setNotification({ open: true, message: text, type: "error" });
       }
-    } catch (error) {
-      console.error("Fetch error:", error);
+    } catch (err) {
+      console.error(err);
+      setNotification({ open: true, message: err.message, type: "error" });
     } finally {
       setLoading(false);
     }
   };
-
-  //Update the Status
   function handleStatus(newStatus) {
     console.log("CALLED UPDATE SUPPLIER STATUS");
     let uniqueIDs = selectedRows.map((item) => item.UniqueID);
@@ -156,6 +174,25 @@ export default function AppList() {
   useEffect(() => {
     GetAPPCSupplierList();
   }, []);
+
+  useEffect(() => {
+    if (!originalData) return;
+
+    const unique = (arr) => [...new Set(arr.filter(Boolean))];
+
+    setVendorNameOptions(
+      unique(originalData.map((r) => r.VendorName || r.vendorName))
+    );
+
+    setSamOptions(unique(originalData.map((r) => r.SAM || r.sam)));
+    setFocalOptions(
+      unique(
+        originalData.map((r) => r.Pace_Dash_Contracting_Focal || r.appFocal)
+      )
+    );
+    setPlantOptions(unique(originalData.map((r) => r.Plant || r.plant)));
+    // setAgreementOptions(["Yes", "No"]);
+  }, [originalData]);
 
   const handleAddClick = () => {
     setOpenForm(true);
@@ -276,38 +313,38 @@ export default function AppList() {
       }
 
       // Agreement signed (PACE/DASH aggregated)
-      if (filterAgreement) {
-        const agreementObj = getField(r, [
-          "agreementSigned",
-          "pace_dash_agreement_signed",
-          "paceDashAgreementSigned",
-        ]);
-        let hasAgreement = false;
-        if (agreementObj == null) {
-          hasAgreement = false;
-        } else if (typeof agreementObj === "string") {
-          hasAgreement = agreementObj
-            .toLowerCase()
-            .includes(filterAgreement.toLowerCase());
-        } else if (typeof agreementObj === "object") {
-          const pace = String(
-            agreementObj.pace ||
-              agreementObj.PACE ||
-              agreementObj.pace_signed ||
-              ""
-          );
-          const dash = String(
-            agreementObj.dash ||
-              agreementObj.DASH ||
-              agreementObj.dash_signed ||
-              ""
-          );
-          hasAgreement = [pace, dash].some(
-            (v) => v && v.toLowerCase().includes(filterAgreement.toLowerCase())
-          );
-        }
-        if (!hasAgreement) return false;
-      }
+      // if (filterAgreement) {
+      //   const agreementObj = getField(r, [
+      //     "agreementSigned",
+      //     "pace_dash_agreement_signed",
+      //     "paceDashAgreementSigned",
+      //   ]);
+      //   let hasAgreement = false;
+      //   if (agreementObj == null) {
+      //     hasAgreement = false;
+      //   } else if (typeof agreementObj === "string") {
+      //     hasAgreement = agreementObj
+      //       .toLowerCase()
+      //       .includes(filterAgreement.toLowerCase());
+      //   } else if (typeof agreementObj === "object") {
+      //     const pace = String(
+      //       agreementObj.pace ||
+      //         agreementObj.PACE ||
+      //         agreementObj.pace_signed ||
+      //         ""
+      //     );
+      //     const dash = String(
+      //       agreementObj.dash ||
+      //         agreementObj.DASH ||
+      //         agreementObj.dash_signed ||
+      //         ""
+      //     );
+      //     hasAgreement = [pace, dash].some(
+      //       (v) => v && v.toLowerCase().includes(filterAgreement.toLowerCase())
+      //     );
+      //   }
+      //   if (!hasAgreement) return false;
+      // }
 
       // Global PACE Eligibility
       if (filterGlobalPace) {
@@ -317,8 +354,8 @@ export default function AppList() {
             "globalPaceEligibility",
             "globalPace",
           ]) || ""
-        );
-        if (!gp.toLowerCase().includes(filterGlobalPace.toLowerCase()))
+        ).trim();
+        if (gp.toLowerCase() !==filterGlobalPace.toLowerCase())
           return false;
       }
 
@@ -382,6 +419,7 @@ export default function AppList() {
               onEnterBulkMode={handleEnterBulkMode}
               onMassUploadClick={handleOpenMassUpload}
               onMoreFiltersClick={handleOpenMoreFilters}
+              GetAPPCSupplierList={GetAPPCSupplierList}
               hideFilters={moreFiltersOpen}
             />
           }
@@ -425,7 +463,7 @@ export default function AppList() {
             backgroundColor: (theme) => theme.palette.paleBlue,
           }}
         >
-          {/* simple header with close */}
+          {/* Header */}
           <Stack
             direction="row"
             alignItems="center"
@@ -437,7 +475,6 @@ export default function AppList() {
               paddingLeft: 2,
             }}
           >
-            {/* Title */}
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
               <Box
                 component="span"
@@ -446,7 +483,6 @@ export default function AppList() {
                 More Filters
               </Box>
             </Box>
-            {/* Icons */}
             <Box sx={{ display: "flex", alignItems: "center" }}>
               <IconButton onClick={handlePinning} sx={{ color: "#fff" }}>
                 {moreFiltersPinned ? <PushPinIcon /> : <PushPinOutlinedIcon />}
@@ -460,14 +496,16 @@ export default function AppList() {
               </IconButton>
             </Box>
           </Stack>
-          {/* filter content area (scrollable) */}
+
+          {/* Filter content area */}
           <Stack
             direction="column"
             sx={{ p: 2, gap: 1, overflow: "auto", flex: 1 }}
           >
+            {/* Vendor IDs */}
             <Box>
               <InputLabel sx={{ mb: 0.5, color: "#747779", fontSize: 12 }}>
-                Vendor IDs :
+                Vendor Codes :
               </InputLabel>
               <TextareaAutosize
                 aria-label="Vendor IDs"
@@ -489,6 +527,7 @@ export default function AppList() {
               />
             </Box>
 
+            {/* SAP Vendor Name */}
             <FormControl
               fullWidth
               size="small"
@@ -499,7 +538,6 @@ export default function AppList() {
               </InputLabel>
               <Select
                 value={filterVendorName}
-                label="SAP Vendor Name"
                 onChange={(e) => setFilterVendorName(e.target.value)}
                 sx={{
                   bgcolor: "#fff",
@@ -512,21 +550,16 @@ export default function AppList() {
                   PaperProps: { sx: { fontSize: 12 } },
                 }}
               >
-                <MenuItem value="" sx={{ fontSize: 12 }}>
-                  Select
-                </MenuItem>
-                <MenuItem value="Paradigm" sx={{ fontSize: 12 }}>
-                  Paradigm Manufacturing
-                </MenuItem>
-                <MenuItem value="Altamira" sx={{ fontSize: 12 }}>
-                  Altamira Materials
-                </MenuItem>
-                <MenuItem value="ACECO" sx={{ fontSize: 12 }}>
-                  ACECO Precision
-                </MenuItem>
+                <MenuItem value="">Select</MenuItem>
+                {vendorNameOptions.map((name) => (
+                  <MenuItem key={name} value={name}>
+                    {name}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
+            {/* SAM */}
             <FormControl
               fullWidth
               size="small"
@@ -537,7 +570,6 @@ export default function AppList() {
               </InputLabel>
               <Select
                 value={filterSam}
-                label="SAM"
                 onChange={(e) => setFilterSam(e.target.value)}
                 sx={{
                   bgcolor: "#fff",
@@ -550,21 +582,16 @@ export default function AppList() {
                   PaperProps: { sx: { fontSize: 12 } },
                 }}
               >
-                <MenuItem value="" sx={{ fontSize: 12 }}>
-                  Select
-                </MenuItem>
-                <MenuItem value="SAM1" sx={{ fontSize: 12 }}>
-                  SAM1
-                </MenuItem>
-                <MenuItem value="SAM2" sx={{ fontSize: 12 }}>
-                  SAM2
-                </MenuItem>
-                <MenuItem value="SAM3" sx={{ fontSize: 12 }}>
-                  SAM3
-                </MenuItem>
+                <MenuItem value="">Select</MenuItem>
+                {samOptions.map((sam) => (
+                  <MenuItem key={sam} value={sam}>
+                    {sam}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
+            {/* Contracting Focal */}
             <FormControl
               fullWidth
               size="small"
@@ -575,7 +602,6 @@ export default function AppList() {
               </InputLabel>
               <Select
                 value={filterFocal}
-                label="Contracting Focal"
                 onChange={(e) => setFilterFocal(e.target.value)}
                 sx={{
                   bgcolor: "#fff",
@@ -588,18 +614,16 @@ export default function AppList() {
                   PaperProps: { sx: { fontSize: 12 } },
                 }}
               >
-                <MenuItem value="" sx={{ fontSize: 12 }}>
-                  Select
-                </MenuItem>
-                <MenuItem value="F1" sx={{ fontSize: 12 }}>
-                  Focal1
-                </MenuItem>
-                <MenuItem value="F2" sx={{ fontSize: 12 }}>
-                  Focal2
-                </MenuItem>
+                <MenuItem value="">Select</MenuItem>
+                {focalOptions.map((f) => (
+                  <MenuItem key={f} value={f}>
+                    {f}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
+            {/* Plant */}
             <FormControl
               fullWidth
               size="small"
@@ -610,7 +634,6 @@ export default function AppList() {
               </InputLabel>
               <Select
                 value={filterPlant}
-                label="Plant"
                 onChange={(e) => setFilterPlant(e.target.value)}
                 sx={{
                   bgcolor: "#fff",
@@ -623,18 +646,16 @@ export default function AppList() {
                   PaperProps: { sx: { fontSize: 12 } },
                 }}
               >
-                <MenuItem value="" sx={{ fontSize: 12 }}>
-                  Select
-                </MenuItem>
-                <MenuItem value="PlantA" sx={{ fontSize: 12 }}>
-                  Plant A
-                </MenuItem>
-                <MenuItem value="PlantB" sx={{ fontSize: 12 }}>
-                  Plant B
-                </MenuItem>
+                <MenuItem value="">Select</MenuItem>
+                {plantOptions.map((p) => (
+                  <MenuItem key={p} value={p}>
+                    {p}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
 
+            {/* Agreement
             <FormControl
               fullWidth
               size="small"
@@ -645,7 +666,6 @@ export default function AppList() {
               </InputLabel>
               <Select
                 value={filterAgreement}
-                label="PACE/DASH Agr Signed"
                 onChange={(e) => setFilterAgreement(e.target.value)}
                 sx={{
                   bgcolor: "#fff",
@@ -658,18 +678,16 @@ export default function AppList() {
                   PaperProps: { sx: { fontSize: 12 } },
                 }}
               >
-                <MenuItem value="" sx={{ fontSize: 12 }}>
-                  Select
-                </MenuItem>
-                <MenuItem value="Yes" sx={{ fontSize: 12 }}>
-                  Yes
-                </MenuItem>
-                <MenuItem value="No" sx={{ fontSize: 12 }}>
-                  No
-                </MenuItem>
+                <MenuItem value="">Select</MenuItem>
+                {agreementOptions.map((a) => (
+                  <MenuItem key={a} value={a}>
+                    {a}
+                  </MenuItem>
+                ))}
               </Select>
-            </FormControl>
+            </FormControl> */}
 
+            {/* Global PACE */}
             <FormControl
               fullWidth
               size="small"
@@ -680,7 +698,6 @@ export default function AppList() {
               </InputLabel>
               <Select
                 value={filterGlobalPace}
-                label="Global PACE Eligibility"
                 onChange={(e) => setFilterGlobalPace(e.target.value)}
                 sx={{
                   bgcolor: "#fff",
@@ -693,26 +710,18 @@ export default function AppList() {
                   PaperProps: { sx: { fontSize: 12 } },
                 }}
               >
-                <MenuItem value="" sx={{ fontSize: 12 }}>
-                  Select
-                </MenuItem>
-                <MenuItem value="Yes" sx={{ fontSize: 12 }}>
-                  Yes
-                </MenuItem>
-                <MenuItem value="No" sx={{ fontSize: 12 }}>
-                  No
-                </MenuItem>
+                <MenuItem value="">Select</MenuItem>
+                {globalPaceOptions.map((g) => (
+                  <MenuItem key={g} value={g}>
+                    {g}
+                  </MenuItem>
+                ))}
               </Select>
             </FormControl>
           </Stack>
 
-          {/* action bar fixed at bottom */}
-          <Box
-            sx={{
-              p: 2,
-              borderTop: "1px solid rgba(0,0,0,0.08)",
-            }}
-          >
+          {/* Action buttons */}
+          <Box sx={{ p: 2, borderTop: "1px solid rgba(0,0,0,0.08)" }}>
             <Box sx={{ display: "flex", gap: 1 }}>
               <Button
                 variant="contained"
