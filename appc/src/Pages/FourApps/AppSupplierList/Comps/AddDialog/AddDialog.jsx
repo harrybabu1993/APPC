@@ -238,53 +238,6 @@ export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
     fetchData();
   }
 
-  // //Update the request
-  // function UpdateVendorRequest(updatedData) {
-  //   console.log("CALLED UPDATE SUPPLIER REQUEST");
-  //   setLoading(true);
-
-  //   const fetchData = async () => {
-  //     try {
-  //       const response = await fetch(
-  //         `${Server.URL}${Urls.APPCSupplierList.UpdateVendorRequest}`,
-  //         {
-  //           method: "POST",
-  //           credentials: "include",
-  //           headers: {
-  //             "Content-Type": "application/json",
-  //           },
-  //           body: JSON.stringify(updatedData),
-  //         }
-  //       );
-
-  //       const result = await response.json();
-
-  //       if (response.ok) {
-  //         setNotification(
-  //           "success",
-  //           result.Message || "Request updated successfully"
-  //         );
-  //         console.log("✅ Update success:", result);
-  //       } else {
-  //         setNotification(
-  //           "error",
-  //           result.Message || "Failed to update request"
-  //         );
-  //         console.error("❌ Update failed:", result);
-  //       }
-  //     } catch (error) {
-  //       console.error("⚠️ Error while updating supplier request:", error);
-  //       setNotification(
-  //         "error",
-  //         "An unexpected error occurred while updating."
-  //       );
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-
-  //   fetchData();
-  // }
 
   return (
     <>

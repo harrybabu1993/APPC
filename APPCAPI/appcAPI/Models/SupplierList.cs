@@ -6,7 +6,7 @@
         public string? GUID { get; set; }
         public string? VendorCode { get; set; }
         public string? VendorName { get; set; }
-        public string?[] Plant { get; set; }
+        public string[]? Plant { get; set; }
         public string? UniqueID { get; set; }
         public string? pace_dash_agreement_signed { get; set; }
         public string? OA { get; set; }
@@ -19,8 +19,8 @@
         public string? SBMEmail { get; set; }
         public string? Region { get; set; }
         public string? Location { get; set; }
-        public Plant PaceLT { get; set; }
-        public Plant DashLT { get; set; }
+        public Plant? PaceLT { get; set; }
+        public Plant? DashLT { get; set; }
         
 
         public string? Pace_Workable_Status { get; set; }

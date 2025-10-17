@@ -104,6 +104,7 @@ export default function AppList() {
 
   //Delete the row data
   function deleteSupplier() {
+    setLoading(true);
     console.log("CALLED DELETE SUPPLIER");
     if (selectedCount === 0) {
       setNotification({
@@ -114,7 +115,7 @@ export default function AppList() {
       return;
     }
     let UniqueID = selectedRows.map((item) => item.UniqueID);
-    setLoading(true);
+
     if (confirm("Are you sure to delete selected record(s)?")) {
       const fetchData = async () => {
         const response = await fetch(
@@ -762,6 +763,7 @@ export default function AppList() {
         row={editRow}
         onClose={handleCloseEdit}
         onApply={handleApplyEdit}
+        GetAPPCSupplierList={GetAPPCSupplierList}
       />
     </Stack>
   );

@@ -1,15 +1,31 @@
 import React, { useRef, useState, useMemo, useEffect } from "react";
 import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import VendorForm from "../AddDialog/AddForm";
-import { Button } from "@mui/material";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from "@mui/material";
 import ReviewEditChangesDialog from "./ReviewEditChangesDialog";
 import { Urls } from "../../../../../../public/Environment/Urls";
 import { Server } from "../../../../../../public/Environment/Server";
 import { setLoading, setNotification } from "../../../../../Services/service";
+import { CheckCircleOutline } from "@mui/icons-material";
 
-export default function EditVendorDrawer({ open, row, onClose, onApply }) {
+export default function EditVendorDrawer({
+  open,
+  row,
+  onClose,
+  onApply,
+  GetAPPCSupplierList,
+}) {
   const formRef = useRef(null);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [successDialog, setSuccessDialog] = useState(false);
+
   const originalValues = useMemo(() => {
     if (!row?.data) return null;
     const r = row.data;
@@ -52,67 +68,6 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     };
 
     // Helper to parse Lead Time objects
-    // const parseLT = (ltData, selectedPlants) => {
-    //   if (
-    //     typeof ltData === "number" ||
-    //     (typeof ltData === "string" && ltData && !ltData.startsWith("{"))
-    //   ) {
-    //     const value = String(ltData);
-    //     const result = {
-    //       _4060: "",
-    //       _4070: "",
-    //       _4080: "",
-    //       _4090: "",
-    //     };
-    //     // Populate value only for selected Plant
-    //     if (selectedPlants) {
-    //       selectedPlants.forEach((plant) => {
-    //         const plantNum =
-    //           typeof plant === "string" ? parseInt(plant) : plant;
-    //         if (plantNum in result) {
-    //           result[plantNum] = value;
-    //         }
-    //       });
-    //     }
-    //     return result;
-    //   }
-
-    //   // If it's already a proper object with plant codes, return it
-    //   if (
-    //     typeof ltData === "object" &&
-    //     ltData !== null &&
-    //     !Array.isArray(ltData)
-    //   ) {
-    //     // Normalize keys to strings and ensure all plant codes exist
-    //     const normalized = {
-    //       _4060: ltData["_4060"] || ltData[_4060] || "",
-    //       _4070: ltData["_4070"] || ltData[_4070] || "",
-    //       _4080: ltData["_4080"] || ltData[_4080] || "",
-    //       _4090: ltData["_4090"] || ltData[_4090] || "",
-    //     };
-    //     return normalized;
-    //   }
-
-    //   // If it's a string, try to parse it as JSON
-    //   if (typeof ltData === "string" && ltData.trim()) {
-    //     try {
-    //       const parsed = JSON.parse(ltData);
-    //       if (typeof parsed === "object" && parsed !== null) {
-    //         return {
-    //           _4060: parsed["_4060"] || parsed[_4060] || "",
-    //           _4070: parsed["_4070"] || parsed[_4070] || "",
-    //           _4080: parsed["_4080"] || parsed[_4080] || "",
-    //           _4090: parsed["_4090"] || parsed[_4090] || "",
-    //         };
-    //       }
-    //     } catch {
-    //       console.warn("Failed to parse LT data:", ltData);
-    //     }
-    //   }
-
-    //   // Default empty object
-    //   return { _4060: "", _4070: "", _4080: "", _4090: "" };
-    // };
     const parseLT = (ltData) => {
       if (!ltData) return { _4060: "", _4070: "", _4080: "", _4090: "" };
 
@@ -148,6 +103,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     };
 
     return {
+      UniqueID: r.UniqueID || "",
       VendorCode: r.VendorCode || r.VendorCode || "",
       vendorName: r.VendorName || r.vendorName || "",
       vendorStatus: r.VendorStatus || r.vendorStatus || "",
@@ -160,7 +116,11 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       Pace_CWID: r.Pace_CWID || r.Pace_CWID || "",
       Dash_CWID: r.Dash_CWID || r.Dash_CWID || "",
       pace_dash_agreement_signed: formatAgreementSigned(
-        r.pace_dash_agreement_signed || r.agreementSigned
+        r.pace_dash_agreement_signed ||
+          r.agreementSigned || {
+            pace: r.Pace_CWID ? "Yes" : "No",
+            dash: r.Dash_CWID ? "Yes" : "No",
+          }
       ),
       GST_Agency_Status: normalizeGstStatus(
         r.GST_Agency_Status || r.gstStatus || r.GST_Agency_Status
@@ -196,12 +156,8 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
         : "",
       Pace_liability_Term: r.Pace_liability_Term || r.Pace_liability_Term || "",
       Dash_liability_Term: r.Dash_liability_Term || r.Dash_liability_Term || "",
-      paceLT: parseLT(
-        r.Pace_LT || r.paceLT
-      ),
-      dashLT: parseLT(
-        r.Dash_LT || r.dashLT
-      ),
+      paceLT: parseLT(r.Pace_LT || r.paceLT),
+      dashLT: parseLT(r.Dash_LT || r.dashLT),
       Serialization_Supplier: normalizeYesNo(
         r.Serialization_Supplier || r.Serialization_Supplier
       ),
@@ -224,6 +180,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     const current = formRef.current.getValues();
     const diff = {};
     Object.keys(originalValues).forEach((k) => {
+      if (k === "UniqueID") return;
       let origVal = originalValues[k];
       let curVal = current[k];
       if (k === "Plant") {
@@ -278,7 +235,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
       const response = await fetch(
         `${Server.URL}${Urls.APPCSupplierList.UpdateVendorRequest}`,
         {
-          method: "PUT",
+          method: "Post",
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
@@ -299,6 +256,8 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
         console.error("Update failed:", data);
         setNotification("error", data.message || "Failed to update vendor");
       }
+      setSuccessDialog(true);
+      GetAPPCSupplierList();
     } catch (err) {
       console.error("Error updating vendor:", err);
       setNotification("error", "Something went wrong while updating");
@@ -325,7 +284,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     const diff = computeDiff();
     const patch = {};
     Object.entries(diff).forEach(([k, v]) => {
-      patch[k] = v.to;
+      patch[k] = k === "paceLT" || k === "dashLT" ? JSON.parse(v.to) : v.to;
     });
 
     if (patch.SAMEmail) patch.sam = patch.SAMEmail.split("@")[0];
@@ -333,7 +292,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
     ["SAMEmail", "SBMEmail", "Plant"].forEach((k) => {
       if (k in patch) delete patch[k];
     });
-
+    console.log(patch);
     UpdateVendorRequest(patch);
     setReviewOpen(false);
   };
@@ -359,6 +318,7 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
           readOnly={true}
           ref={formRef}
           initialValues={originalValues}
+          isEdit={true}
         />
       </BigDrawer>
       <ReviewEditChangesDialog
@@ -368,6 +328,47 @@ export default function EditVendorDrawer({ open, row, onClose, onApply }) {
         onConfirm={handleConfirm}
         onClose={() => setReviewOpen(false)}
       />
+
+      <Dialog
+        open={successDialog}
+        onClose={() => setSuccessDialog(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle
+          sx={{
+            backgroundColor: "#519f4cff",
+            color: "#fff",
+            fontWeight: "bold",
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
+          <CheckCircleOutline sx={{ color: "#fff" }} />
+          Success
+        </DialogTitle>
+
+        <DialogContent>
+          <Typography variant="body1" color="success.main" sx={{ mt: 1 }}>
+            Your vendor request has been updated successfully!
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            variant="contained"
+            color="white"
+            onClick={() => {
+              setReviewOpen(false);
+              setSuccessDialog(false);
+              onClose();
+            }}
+          >
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

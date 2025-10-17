@@ -127,6 +127,7 @@ function FieldRow({
 export default forwardRef(function VendorForm(
   {
     initialValues,
+    isEdit,
     readOnly = false,
     form: externalForm,
     setForm: externalSetForm,
@@ -193,10 +194,10 @@ export default forwardRef(function VendorForm(
           // Ensure LT objects have proper structure with string keys
           if (v && typeof v === "object") {
             mapped[k] = {
-              4060: v["4060"] || v[4060] || "",
-              4070: v["4070"] || v[4070] || "",
-              4080: v["4080"] || v[4080] || "",
-              4090: v["4090"] || v[4090] || "",
+              _4060: v["_4060"] || v[4060] || "",
+              _4070: v["_4070"] || v[4070] || "",
+              _4080: v["_4080"] || v[4080] || "",
+              _4090: v["_4090"] || v[4090] || "",
             };
           }
         } else if (k in mapped) {
@@ -560,6 +561,14 @@ export default forwardRef(function VendorForm(
 
               {/* Row: Vendor Name (display-only) */}
               <FieldRow label="Vendor Name" value={form.vendorName || "-"} />
+              {isEdit && (
+                <FieldRow
+                  label="Unique ID"
+                  value={initialValues?.UniqueID}
+                  disabled={readOnly}
+                  fullWidth
+                />
+              )}
 
               {/* Row: Vendor Status (display-only, dynamic) */}
               <FieldRow label="Vendor Status">
@@ -573,7 +582,7 @@ export default forwardRef(function VendorForm(
                         : t.palette.success?.main || "#2e7d32",
                   })}
                 >
-                  {form.vendorStatus || "Active"}
+                  {form.vendorStatus}
                 </Typography>
               </FieldRow>
             </Section>
