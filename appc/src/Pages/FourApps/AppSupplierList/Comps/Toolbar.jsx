@@ -42,11 +42,28 @@ export default function Toolbar({
     rowData?.filter((row) => !!row.Dash_CWID)?.length ?? 0;
 
   const vendorOptions = [
-    { label: "Paradigm Manufacturing", value: "PARADIGM" },
-    { label: "Altamira Materials", value: "ALTAMIRA" },
-    { label: "ACECO Precision", value: "ACECO" },
-    { label: "Bay Advanced Tech", value: "BAYADV" },
+    { label: "Nexus Dynamics", value: "NEXUS" },
+    { label: "Vertex Systems", value: "VERTEX" },
+    { label: "Orion Fabrication", value: "ORION" },
+    { label: "Titan Industrial", value: "TITAN" },
+    { label: "Quantum Engineering", value: "QUANTUM" },
+    { label: "Apex Components", value: "APEX" },
+    { label: "Summit Precision", value: "SUMMIT" },
+    { label: "Zenith Tools", value: "ZENITH" },
+    { label: "Nova Manufacturing", value: "NOVA" },
+    { label: "Optima Techworks", value: "OPTIMA" },
+    { label: "Matrix Automation", value: "MATRIX" },
+    { label: "Fusion Fabricators", value: "FUSION" },
+    { label: "Everest Engineering", value: "EVEREST" },
+    { label: "Spectra Systems", value: "SPECTRA" },
+    { label: "Vanguard Industries", value: "VANGUARD" },
+    { label: "Helix Robotics", value: "HELIX" },
+    { label: "Pioneer Machining", value: "PIONEER" },
+    { label: "Atlas Components", value: "ATLAS" },
+    { label: "Omni Precision", value: "OMNI" },
+    { label: "Stellar Technologies", value: "STELLAR" },
   ];
+
   const samOptions = [
     { label: "SAM1", value: "SAM1" },
     { label: "SAM2", value: "SAM2" },
@@ -188,11 +205,7 @@ export default function Toolbar({
           >
             <Typography
               variant="caption"
-              sx={{
-                fontSize: { xs: "10px", lg: "10px", xl: "12px" },
-                fontWeight: 400,
-                lineHeight: 1,
-              }}
+              sx={{ fontSize: "10px", fontWeight: 400, lineHeight: 1 }}
             >
               DASH Supplier :
             </Typography>
@@ -243,6 +256,7 @@ export default function Toolbar({
               options={vendorOptions}
               value={vendorName}
               onChange={setVendorName}
+              minWidth={300}
             />
             <FilterDropdown
               width={150}

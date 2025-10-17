@@ -1,237 +1,365 @@
-import React, {
-  useState,
-  useRef,
-  useLayoutEffect,
-  useEffect,
-  useCallback,
-} from "react";
-import { createPortal } from "react-dom";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  Box,
+  Button,
+  Checkbox,
+  Chip,
+  IconButton,
+  List,
+  ListItem,
+  Paper,
+  Popover,
+  TextField,
+  Typography,
+  Tooltip,
+} from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import CloseRounded from "@mui/icons-material/CloseRounded";
+import CheckBoxOutlineBlankIcon from "@mui/icons-material/CheckBoxOutlineBlank";
+import CheckBoxIcon from "@mui/icons-material/CheckBox";
 
+/**
+ * Controlled Popover-based FilterDropdown
+ * Props:
+ * - options: [{ label, value }]
+ * - placeholder
+ * - value: array of values
+ * - onChange: (newValues) => void
+ * - width
+ * - maxMenuHeight
+ * - disabled
+ * - maxTagChars
+ * - minWidth: string | number (optional) -  minimum width for the Popover
+ */
 export default function FilterDropdown({
   options = [],
   placeholder = "Select",
-  value = null,
+  value = [],
   onChange,
-  width = 180,
-  maxMenuHeight = 260,
-  searchPlaceholder = "Search...",
+  width = "100%",
+  minWidth,
+  maxMenuHeight = 500,
   disabled = false,
-  zIndex = 4000,
+  maxTagChars = 13,
 }) {
-  const btnRef = useRef(null);
-  const [open, setOpen] = useState(false);
-  const [coords, setCoords] = useState({ top: 0, left: 0, width });
-  const [query, setQuery] = useState("");
+  const [anchorEl, setAnchorEl] = useState(null);
+  const open = Boolean(anchorEl);
+  const [pendingValue, setPendingValue] = useState(value || []);
+  const [search, setSearch] = useState("");
+  const inputRef = useRef(null);
 
-  const selected = options.find((o) => o.value === value) || null;
-  const filtered = query
-    ? options.filter((o) =>
-        o.label.toLowerCase().includes(query.toLowerCase().trim())
+  useEffect(() => setPendingValue(value || []), [value]);
+
+  const muiOptions = options.map((o) => ({ ...o }));
+  const filteredOptions = search
+    ? muiOptions.filter((opt) =>
+        opt.label.toLowerCase().includes(search.toLowerCase())
       )
-    : options;
+    : muiOptions;
 
-  const close = useCallback(() => setOpen(false), []);
-  const toggle = () => {
+  const selectedOptions = muiOptions.filter((opt) =>
+    pendingValue.includes(opt.value)
+  );
+
+  const truncatedLabel = (label) =>
+    !label
+      ? ""
+      : label.length <= maxTagChars
+      ? label
+      : label.slice(0, maxTagChars) + "...";
+
+  const handleOpen = (e) => {
     if (disabled) return;
-    setOpen((o) => !o);
+    openPopover(e.currentTarget);
   };
 
-  // Position (fixed) so it layers above everything and unaffected by parent overflow
-  const measure = () => {
-    const el = btnRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    setCoords({ top: r.bottom + 2, left: r.left, width: r.width });
-  };
-
-  useLayoutEffect(() => {
-    if (open) measure();
-  }, [open, width]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onScroll = () => measure();
-    const onResize = () => measure();
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", onResize);
-    const onDocClick = (e) => {
-      if (
-        btnRef.current &&
-        !btnRef.current.contains(e.target) &&
-        !(menuRef.current && menuRef.current.contains(e.target))
-      ) {
-        close();
-      }
-    };
-    document.addEventListener("mousedown", onDocClick);
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") close();
+  const openPopover = (anchor) => {
+    if (disabled) return;
+    const anchorEl = anchor || inputRef.current;
+    setAnchorEl(anchorEl);
+    requestAnimationFrame(() => {
+      const el = document.querySelector("#filter-dropdown-search");
+      if (el) el.focus();
     });
-    return () => {
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onResize);
-      document.removeEventListener("mousedown", onDocClick);
-    };
-  }, [open, close]);
+  };
 
-  const menuRef = useRef(null);
+  const handleClose = () => setAnchorEl(null);
 
-  const selectValue = (v) => {
-    if (onChange) onChange(v);
-    close();
+  const toggleOption = (val) => {
+    setPendingValue((pv) =>
+      pv.includes(val) ? pv.filter((v) => v !== val) : [...pv, val]
+    );
   };
 
   return (
-    <>
-      <button
-        type="button"
-        ref={btnRef}
-        onClick={toggle}
-        disabled={disabled}
-        style={{
-          width,
-          height: 34,
-          // match existing input look
+    <Box sx={{ width }}>
+      <Paper
+        onClick={handleOpen}
+        ref={inputRef}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          px: 1,
+          height: 32,
           background: "#F4FBFF",
           border: "1px solid rgba(52,125,162,0.35)",
-          borderRadius: 3,
-          fontSize: 12,
-          color: "#1f1f1f",
-          padding: "6px 28px 6px 8px",
-          textAlign: "left",
-          position: "relative",
-          cursor: disabled ? "not-allowed" : "pointer",
-          lineHeight: "20px",
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
+          cursor: disabled ? "default" : "pointer",
+          boxShadow: open ? 3 : 0,
         }}
       >
-        {selected ? (
-          selected.label
-        ) : (
-          <span style={{ opacity: 0.6 }}>{placeholder}</span>
-        )}
-        <span
-          style={{
-            position: "absolute",
-            right: 8,
-            top: "50%",
-            transform: "translateY(-50%)",
-            pointerEvents: "none",
-            color: "#6F8B9B",
+        <Box
+          sx={{
             display: "flex",
+            gap: 0.5,
+            alignItems: "center",
+            minWidth: 0,
+            maxWidth: "100%",
           }}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </span>
-      </button>
-      {open &&
-        createPortal(
-          <div
-            ref={menuRef}
-            style={{
-              position: "fixed",
-              top: coords.top,
-              left: coords.left,
-              width: coords.width,
-              background: "#fff",
-              border: "1px solid rgba(52,125,162,0.35)",
-              borderRadius: 4,
-              boxShadow:
-                "0 4px 10px -2px rgba(0,0,0,0.12), 0 2px 4px -1px rgba(0,0,0,0.08)",
-              zIndex,
-              fontSize: 12,
-              display: "flex",
-              flexDirection: "column",
-              maxHeight: maxMenuHeight + 42, // search + list
-            }}
-          >
-            <div
-              style={{
-                padding: "6px 8px",
-                borderBottom: "1px solid rgba(52,125,162,0.25)",
-                background: "#F4FBFF",
+          {selectedOptions && selectedOptions.length > 0 ? (
+            <Box
+              sx={{
+                display: "flex",
+                gap: 0.5,
+                alignItems: "center",
+                minWidth: 0,
+                maxWidth: "100%",
               }}
             >
-              <input
-                autoFocus
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={searchPlaceholder}
-                style={{
-                  width: "100%",
-                  fontSize: 12,
-                  padding: "4px 6px",
-                  border: "1px solid rgba(52,125,162,0.35)",
-                  borderRadius: 3,
-                  background: "#fff",
-                  outline: "none",
-                }}
-              />
-            </div>
-            <div
-              style={{
-                overflowY: "auto",
-                maxHeight: maxMenuHeight,
-              }}
-            >
-              {filtered.length === 0 && (
-                <div
-                  style={{
-                    padding: "8px 10px",
-                    color: "#666",
-                    fontStyle: "italic",
-                  }}
-                >
-                  No results
-                </div>
-              )}
-              {filtered.map((opt) => {
-                const isSel = opt.value === value;
-                return (
-                  <div
-                    key={opt.value}
-                    onClick={() => selectValue(opt.value)}
-                    style={{
-                      padding: "6px 10px",
-                      cursor: "pointer",
-                      background: isSel ? "#E3F2FA" : "transparent",
-                      fontWeight: isSel ? 600 : 400,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 6,
-                      userSelect: "none",
+              <Chip
+                label={
+                  <Typography
+                    sx={{
+                      fontSize: 10,
                       whiteSpace: "nowrap",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      display: "block",
+                      maxWidth: "100%",
                     }}
                   >
-                    <span
-                      style={{
-                        flex: 1,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                      }}
-                    >
-                      {opt.label}
-                    </span>
-                  </div>
+                    {truncatedLabel(selectedOptions[0].label)}
+                  </Typography>
+                }
+                size="small"
+              />
+              {selectedOptions.length > 1 && (
+                <Chip
+                  label={`+${selectedOptions.length - 1}`}
+                  size="small"
+                  onClick={(e) => {
+                    // open the popover to view all selections
+                    e.stopPropagation();
+                    openPopover(inputRef.current);
+                  }}
+                  sx={{ cursor: "pointer", fontSize: 10 }}
+                />
+              )}
+            </Box>
+          ) : (
+            <Typography
+              sx={{
+                color: (t) => t.palette.primary.dark,
+                fontSize: 12,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                display: "block",
+                maxWidth: "100%",
+              }}
+            >
+              {placeholder}
+            </Typography>
+          )}
+        </Box>
+        <Box sx={{ flex: 1 }} />
+        <IconButton
+          size="small"
+          sx={{ p: 0.5 }}
+          aria-label={
+            pendingValue && pendingValue.length > 0
+              ? "Clear selections"
+              : "Open search"
+          }
+          onClick={(e) => {
+            e.stopPropagation();
+            if (pendingValue && pendingValue.length > 0) {
+              setPendingValue([]);
+            } else {
+              handleOpen(e);
+            }
+          }}
+        >
+          {pendingValue && pendingValue.length > 0 ? (
+            <CloseRounded fontSize="small" />
+          ) : (
+            <SearchIcon fontSize="small" />
+          )}
+        </IconButton>
+      </Paper>
+
+      <Popover
+        open={open}
+        anchorEl={anchorEl}
+        onClose={handleClose}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+        PaperProps={{
+          sx: {
+            width: typeof width === "number" ? width : `calc(${width})`,
+            minWidth: minWidth
+              ? typeof minWidth === "number"
+                ? `${minWidth}px`
+                : minWidth
+              : typeof width === "number"
+              ? `${width}px`
+              : width,
+          },
+        }}
+      >
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            maxHeight: maxMenuHeight,
+            width: "100%",
+          }}
+        >
+          <Box
+            sx={{
+              p: 1,
+              display: "flex",
+              gap: 1,
+              flexWrap: "wrap",
+              maxHeight: "10rem",
+              overflow: "auto",
+              flex: "0 0 auto",
+              borderBottom: (t) => `1px solid ${t.palette.divider}`,
+              position: "relative",
+              "&:hover .filter-chips-clear": { opacity: 1 },
+            }}
+          >
+            {pendingValue && pendingValue.length > 0 ? (
+              <>
+                {selectedOptions.map((opt) => (
+                  <Chip
+                    key={opt.value}
+                    label={opt.label}
+                    size="small"
+                    onDelete={() => toggleOption(opt.value)}
+                  />
+                ))}
+                <Tooltip title="Clear selections">
+                  <IconButton
+                    size="small"
+                    className="filter-chips-clear"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPendingValue([]);
+                    }}
+                    sx={{
+                      position: "absolute",
+                      right: 6,
+                      top: 6,
+                      p: 0.5,
+                      // hidden by default, visible on parent hover
+                      opacity: 0,
+                      transition: "opacity 160ms ease",
+                      background: (t) => t.palette.background.paper,
+                      "&:hover": { opacity: 0.9 },
+                    }}
+                    aria-label="Clear selections"
+                  >
+                    <CloseRounded fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              </>
+            ) : (
+              <Typography sx={{ fontSize: 12, color: "text.secondary" }}>
+                No selections
+              </Typography>
+            )}
+          </Box>
+
+          <Box sx={{ p: 1, pt: 1, pb: 0 }}>
+            <TextField
+              id="filter-dropdown-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search..."
+              size="small"
+              variant="outlined"
+              fullWidth
+              InputProps={{ sx: { fontSize: 12, borderRadius: 1 } }}
+            />
+          </Box>
+
+          <Box sx={{ overflow: "auto", flex: 1, minHeight: 0 }}>
+            <List dense disablePadding>
+              {filteredOptions.map((opt) => {
+                const checked = pendingValue.includes(opt.value);
+                return (
+                  <ListItem
+                    key={opt.value}
+                    button
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => toggleOption(opt.value)}
+                    sx={{ px: 1, cursor: "pointer", height: 28 }}
+                  >
+                    <Checkbox
+                      checked={checked}
+                      onChange={() => toggleOption(opt.value)}
+                      onMouseDown={(e) => e.stopPropagation()}
+                      icon={<CheckBoxOutlineBlankIcon fontSize="small" />}
+                      checkedIcon={<CheckBoxIcon fontSize="small" />}
+                      size="small"
+                      sx={{ mr: 1 }}
+                    />
+                    <Typography sx={{ fontSize: 12 }}>{opt.label}</Typography>
+                  </ListItem>
                 );
               })}
-            </div>
-          </div>,
-          document.body
-        )}
-    </>
+            </List>
+          </Box>
+
+          {pendingValue && pendingValue.length > 0 && (
+            <Box
+              sx={{
+                position: "sticky",
+                bottom: 0,
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 1,
+                p: 1,
+                borderTop: (t) => `1px solid ${t.palette.divider}`,
+                background: (t) => t.palette.background.paper,
+                zIndex: 2,
+              }}
+            >
+              <Button
+                size="small"
+                color="inherit"
+                onClick={() => {
+                  setPendingValue([]);
+                }}
+              >
+                Clear
+              </Button>
+              <Button
+                size="small"
+                color="primary"
+                variant="contained"
+                onClick={() => {
+                  onChange?.(pendingValue);
+                  handleClose();
+                }}
+              >
+                Apply
+              </Button>
+            </Box>
+          )}
+        </Box>
+      </Popover>
+    </Box>
   );
 }
