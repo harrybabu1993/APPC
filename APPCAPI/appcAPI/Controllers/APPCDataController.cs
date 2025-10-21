@@ -9,6 +9,7 @@ using Newtonsoft.Json;
 using Microsoft.SqlServer.Server;
 using System.Net.Mail;
 using System;
+using OfficeOpenXml;
 
 namespace appcAPI.Controllers
 {
@@ -656,6 +657,7 @@ namespace appcAPI.Controllers
 
             try
             {
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 var extension = Path.GetExtension(file.FileName);
                 if (extension.ToLower() != ".xlsx")
                 {
@@ -673,16 +675,27 @@ namespace appcAPI.Controllers
 
                 var requiredFields = new List<string>
         {
-           "Vencor Code*",
-        "Plant*",
-        "Short Name for Amendment* ",
-        "Docusign*",
-        "APP Contracting Focal*",
-        "PACE Workable Status*",
-        "DASH Workable Status*",
-        "Consigned*",
+           "Vendor Code*",
+           "Plant*",
+           "Region",
+           "Supplier Shipping Location",
+           "Short Name for Amendment* ",
+            "Docusign*",
+            "PACE CWID*",
+             "DASH CWID*",
+             "4060 GST Agency Status",
+            "APP Contracting Focal*",
+            "PACE Workable Status*",
+            "DASH Workable Status*",
+            "Global PACE Eligibility",
+             "Consigned*",
+               "Comments",
+                "PACE Liability Term",
+             "DASH Liability Term",
+              "PACE LT",
+             "DASH LT",
         "Serialization Supplier*",
-        "Global PACE Eligibility"
+                    "APP Focal"
         };
 
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };

@@ -3,100 +3,94 @@ import { Box, Stack, Typography, Link as MuiLink } from "@mui/material";
 import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
-import { useRef, useState, useCallback } from "react";
-import Papa from "papaparse";
-import Table from "../Table";
+import { useRef, useState } from "react";
 import { columnDefs } from "../../AppSupplierData";
+import Table from "../Table";
+import { Server } from "../../../../../../public/Environment/Server";
+import { Urls } from "../../../../../../public/Environment/Urls";
+
 
 export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
   const fileInputRef = useRef(null);
+  const [file, setFile] = useState(null);
   const [rows, setRows] = useState([]);
   const [gridColumns, setGridColumns] = useState(columnDefs);
-  const [stats, setStats] = useState({ total: 0, valid: 0, invalid: 0 });
-  const [selectedRows, setSelectedRows] = useState([]);
+  const [stats, setStats] = useState({ total: 0 });
+  const [loading, setLoading] = useState(false);
 
   const handleChooseClick = () => fileInputRef.current?.click();
 
-  const handleFiles = useCallback((fileList) => {
-    if (!fileList || fileList.length === 0) return;
-    const file = fileList[0];
-    const name = file.name || "";
-    const isCsv = name.toLowerCase().endsWith(".csv");
-    if (!isCsv) {
-      alert("Please upload a .csv file");
+  const handleFileSelect = (files) => {
+    const selectedFile = files?.[0];
+    if (!selectedFile) return;
+
+    const name = selectedFile.name.toLowerCase();
+    if (!name.endsWith(".xlsx")) {
+      alert("Please upload only .xlsx files");
       return;
     }
 
-    Papa.parse(file, {
-      header: true,
-      dynamicTyping: false,
-      skipEmptyLines: true,
-      complete: (results) => {
-        const data = (results?.data || []).filter(Boolean);
-        const fields = results?.meta?.fields || Object.keys(data[0] || {});
+    setFile(selectedFile);
+  };
 
-        // Helpers for column sizing and single-line cell style
-        const singleLineStyle = () => ({
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-        });
+  const handleFetch = async () => {
+    if (!file) {
+      alert("Please choose an Excel file before fetching");
+      return;
+    }
 
-        const headerMinWidth = (header) => {
-          if (!header) return 80;
-          const base = Math.ceil(header.length * 9 + 28);
-          return Math.max(80, Math.min(360, base));
-        };
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
 
-        // Generate ag-Grid column definitions from CSV headers with widths
-        const generatedColsCore = (fields || []).map((f) => {
-          const w = headerMinWidth(f);
-          return {
-            headerName: f,
-            field: f,
-            sortable: true,
-            filter: true,
-            floatingFilter: true,
-            resizable: true,
-            width: w,
-            minWidth: w,
-            flex: 0,
-            cellStyle: singleLineStyle(),
-          };
-        });
+      // ✅ Replace with your actual backend endpoint
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.UploadExcelFile}`,
+        {
+          method: "POST",
+          body: formData,
+          credentials:"include",
+        }
+      );
 
-        const actionsCol = {
-          headerName: "",
-          field: "actions",
-          width: 40,
-          minWidth: 40,
-          maxWidth: 56,
-          resizable: false,
-          sortable: false,
-          filter: false,
-          suppressMenu: true,
-        };
+      if (!response.ok) {
+        const err = await response.text();
+        alert(`Validation failed: ${err}`);
+        setLoading(false);
+        return;
+      }
 
-        const generatedCols = [actionsCol, ...generatedColsCore];
+      const result = await response.json();
+      const data = result?.Data || result;
 
-        setRows(data);
-        setGridColumns(generatedCols.length > 0 ? generatedCols : columnDefs);
+      if (!Array.isArray(data) || data.length === 0) {
+        alert("No valid data found in uploaded file.");
+        setLoading(false);
+        return;
+      }
 
-        const total = data.length;
-        const firstKey = fields?.[0];
-        const valid = firstKey
-          ? data.filter((r) => (r?.[firstKey] ?? "").toString().trim() !== "")
-              .length
-          : total;
-        const invalid = Math.max(total - valid, 0);
-        setStats({ total, valid, invalid });
-        setSelectedRows(data);
-      },
-      error: () => {
-        alert("Failed to parse CSV. Please check the file and try again.");
-      },
-    });
-  }, []);
+      // Generate ag-Grid column definitions dynamically
+      const headers = Object.keys(data[0]);
+      const generatedCols = headers.map((h) => ({
+        headerName: h,
+        field: h,
+        sortable: true,
+        filter: true,
+        resizable: true,
+        floatingFilter: true,
+      }));
+
+      setGridColumns(generatedCols);
+      setRows(data);
+      setStats({ total: data.length });
+    } catch (err) {
+      console.error("Fetch error:", err);
+      alert("Something went wrong while fetching data.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <BigDrawer
@@ -105,17 +99,17 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
       title="Mass Upload Vendors"
       actions={[
         <Button
+          key="add"
           variant="contained"
           color="primary"
-          onClick={() => {
-            const toUpload = selectedRows.length > 0 ? selectedRows : rows;
-            onAdd?.(toUpload);
-          }}
+          onClick={() => onAdd?.(rows)}
           sx={{ borderRadius: 3 }}
+          disabled={!rows.length}
         >
           Add
         </Button>,
         <Button
+          key="reset"
           variant="outlined"
           color="primary"
           onClick={onReset}
@@ -124,6 +118,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
           Reset
         </Button>,
         <Button
+          key="close"
           variant="outlined"
           color="primary"
           onClick={onClose}
@@ -136,13 +131,12 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
       <Box
         sx={{
           height: "100%",
-          boxSizing: "border-box",
           display: "flex",
           flexDirection: "column",
         }}
       >
         <Stack spacing={1} sx={{ px: 1, pt: 1 }}>
-          {/* Top: Download Templates + links */}
+          {/* Template download */}
           <Box
             sx={{
               display: "flex",
@@ -150,13 +144,10 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
               justifyContent: "space-between",
             }}
           >
-            <Typography
-              variant="body2"
-              sx={{ color: "custom.darkNavy", fontWeight: 600, fontSize: 12 }}
-            >
-              Download Templates :
+            <Typography variant="body2" sx={{ fontWeight: 600, fontSize: 12 }}>
+              Download Template:
             </Typography>
-            <Stack direction="row" spacing={3} alignItems="center">
+            <Stack direction="row" spacing={2} alignItems="center">
               <Stack
                 direction="row"
                 spacing={0.5}
@@ -171,18 +162,18 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
                   color="primary.main"
                   sx={{ fontWeight: 600 }}
                 >
-                  New Template
+                  Template
                 </MuiLink>
               </Stack>
             </Stack>
-          </Box>{" "}
-          {/* Bottom: Stats row */}
-          {/* Middle: Upload area (100px height) */}
+          </Box>
+
+          {/* Upload area */}
           <Box
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
-              handleFiles(e.dataTransfer.files);
+              handleFileSelect(e.dataTransfer.files);
             }}
             sx={{
               border: "1.5px dashed",
@@ -193,6 +184,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
               alignItems: "center",
               justifyContent: "center",
               bgcolor: "#EAF6FF",
+              position: "relative",
             }}
           >
             <Stack spacing={0.5} alignItems="center">
@@ -214,43 +206,53 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
                 to upload
               </Typography>
               <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                (Only .csv file is allowed)
+                (Only .xlsx file is allowed)
               </Typography>
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".csv"
+                accept=".xlsx"
                 style={{ display: "none" }}
-                onChange={(e) => handleFiles(e.target.files)}
+                onChange={(e) => handleFileSelect(e.target.files)}
               />
             </Stack>
+
+            {/* ✅ Fetch button aligned right inside upload box */}
+            <Button
+              variant="contained"
+              size="small"
+              onClick={handleFetch}
+              sx={{
+                position: "absolute",
+                right: 16,
+                bottom: 16,
+                borderRadius: 2,
+                height: 28,
+              }}
+              disabled={!file || loading}
+            >
+              {loading ? "Fetching..." : "Fetch"}
+            </Button>
           </Box>
-          <Button
-            sx={{ borderRadius: 2, height: 30 }}
-            variant="contained"
-            size="small"
-            //onClick={handleFetch}
-          >
-            Fetch
-          </Button>
-          <Typography variant="caption" sx={{ color: "custom.darkNavy" }}>
-            Total Records :{" "}
+
+          <Typography variant="caption" sx={{ mt: 0.5 }}>
+            Total Records:{" "}
             <Box
               component="span"
               sx={{ color: "primary.main", fontWeight: 700 }}
             >
               {stats.total}
-            </Box>{" "}
+            </Box>
           </Typography>
         </Stack>
 
-        {/* Table container  */}
+        {/* Table */}
         <Box sx={{ flex: 1, minHeight: 0, mt: 1 }}>
           <Table
             rowData={rows}
             columnDefs={gridColumns}
-            loading={false}
-            bulkMode={true}
+            loading={loading}
+             bulkMode={true}
             defaultSelectAll
             onSelectionChanged={(count, selected) => {
               setSelectedRows(selected || []);

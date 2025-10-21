@@ -11,6 +11,7 @@ export const Urls = {
     UpdateVendorRequest: "APPCData/UpdateVendorRequest",
     UpdateStatus: "APPCData/UpdateStatus",
     DeleteAPPCSupplier: "APPCData/DeleteAPPCSupplier",
+    UploadExcelFile: "APPCData/UploadExcelFile",
   },
   Admin: {
     GetEmployeeDetails: "Admin/GetEmployeeDetails",
