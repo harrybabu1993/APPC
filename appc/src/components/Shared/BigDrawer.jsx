@@ -34,7 +34,7 @@ export default function BigDrawer({
       // onClose={onClose}
       PaperProps={{
         sx: {
-          width: { xs: "100vw", sm: 900, md: 1193 },
+          width: { xs: "100vw", sm: 900, md: 1400 },
           maxWidth: "100vw",
           bgcolor: theme.palette.background.paper,
           boxShadow: 6,

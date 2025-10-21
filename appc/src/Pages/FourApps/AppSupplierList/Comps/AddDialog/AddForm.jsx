@@ -163,8 +163,8 @@ export default forwardRef(function VendorForm(
     SBMEmail: "",
     Pace_liability_Term: "",
     Dash_liability_Term: "",
-    paceLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
-    dashLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
+    paceLT: { _4060: "", _4070: "", _4030: "", _4020: "" },
+    dashLT: { _4060: "", _4070: "", _4030: "", _4020: "" },
     Serialization_Supplier: "",
     App_Focal: "",
     Strategy_Segment: "",
@@ -196,8 +196,8 @@ export default forwardRef(function VendorForm(
             mapped[k] = {
               _4060: v["_4060"] || v[4060] || "",
               _4070: v["_4070"] || v[4070] || "",
-              _4080: v["_4080"] || v[4080] || "",
-              _4090: v["_4090"] || v[4090] || "",
+              _4030: v["_4030"] || v[4030] || "",
+              _4020: v["_4020"] || v[4020] || "",
             };
           }
         } else if (k in mapped) {
@@ -280,8 +280,8 @@ export default forwardRef(function VendorForm(
       Comments: "",
       Pace_liability_Term: "",
       Dash_liability_Term: "",
-      paceLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
-      dashLT: { _4060: "", _4070: "", _4080: "", _4090: "" },
+      paceLT: { _4060: "", _4070: "", _4030: "", _4020: "" },
+      dashLT: { _4060: "", _4070: "", _4030: "", _4020: "" },
     }));
     setTouched({});
   };
@@ -431,14 +431,14 @@ export default forwardRef(function VendorForm(
               paceLT: {
                 _4060: vendor.PaceLT4060 ?? "",
                 _4070: vendor.PaceLT4070 ?? "",
-                _4080: vendor.PaceLT4080 ?? "",
-                _4090: vendor.PaceLT4090 ?? "",
+                _4030: vendor.PaceLT4030 ?? "",
+                _4020: vendor.PaceLT4020 ?? "",
               },
               dashLT: {
                 _4060: vendor.DashLT4060 ?? "",
                 _4070: vendor.DashLT4070 ?? "",
-                _4080: vendor.DashLT4080 ?? "",
-                _4090: vendor.DashLT4090 ?? "",
+                _4030: vendor.DashLT4030 ?? "",
+                _4020: vendor.DashLT4020 ?? "",
               },
             }));
 
@@ -590,7 +590,7 @@ export default forwardRef(function VendorForm(
               {/* Row: Plant (required) with native checkboxes */}
               <FieldRow label="Plant" required>
                 <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
-                  {["4060", "4070", "4080", "4090"].map((code) => (
+                  {["4060", "4070", "4030", "4020"].map((code) => (
                     <Box
                       key={code}
                       component="label"
@@ -945,9 +945,14 @@ export default forwardRef(function VendorForm(
                   <option value="" disabled>
                     Select
                   </option>
-                  <option value="Workable">Workable</option>
-                  <option value="Not Workable">Not Workable</option>
-                  <option value="Pending">Pending</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No, New Adds on Hold">
+                    No, New Adds on Hold
+                  </option>
+                  <option value="No">No</option>
+                  <option value="Yes, Pending Set Up">
+                    Yes, Pending Set Up
+                  </option>
                 </Box>
                 {showError("Pace_Workable_Status") && (
                   <Typography
@@ -975,9 +980,14 @@ export default forwardRef(function VendorForm(
                   <option value="" disabled>
                     Select
                   </option>
-                  <option value="Workable">Workable</option>
-                  <option value="Not Workable">Not Workable</option>
-                  <option value="Pending">Pending</option>
+                  <option value="Yes">Yes</option>
+                  <option value="No, New Adds on Hold">
+                    No, New Adds on Hold
+                  </option>
+                  <option value="No">No</option>
+                  <option value="Yes, Pending Set Up">
+                    Yes, Pending Set Up
+                  </option>
                 </Box>
                 {showError("Dash_Workable_Status") && (
                   <Typography
@@ -1008,10 +1018,11 @@ export default forwardRef(function VendorForm(
                   <option value="Eligible but not onboarded">
                     Eligible but not onboarded
                   </option>
-                  <option value="Not Eligible">Not Eligible</option>
-                  <option value="POR not aligned">POR not aligned</option>
-                  <option value=" Not Applicable(N/A, Non-PACE Supplier)">
-                    Not Applicable(N/A, Non-PACE Supplier)
+                  <option value="Not Eligible,POR not aligned">
+                    Not Eligible,POR not aligned
+                  </option>
+                  <option value="N/A, Non-PACE Supplier">
+                    N/A, Non-PACE Supplier
                   </option>
                 </Box>
               </FieldRow>
@@ -1188,7 +1199,7 @@ export default forwardRef(function VendorForm(
                         Plant Code :
                       </Typography>
                     </Box>
-                    {["4060", "4070", "4080", "4090"].map((code) => (
+                    {["4060", "4070", "4030", "4020"].map((code) => (
                       <Box
                         key={code}
                         sx={{ display: "flex", alignItems: "center" }}
@@ -1279,7 +1290,7 @@ export default forwardRef(function VendorForm(
                         PACE LT :
                       </Typography>
                     </Box>
-                    {["4060", "4070", "4080", "4090"].map((code) => {
+                    {["4060", "4070", "4030", "4020"].map((code) => {
                       const enabled = form.Plant.has(code);
                       const ltValue =
                         form.paceLT?.["_" + code] ||
@@ -1344,7 +1355,7 @@ export default forwardRef(function VendorForm(
                         DASH LT :
                       </Typography>
                     </Box>
-                    {["4060", "4070", "4080", "4090"].map((code) => {
+                    {["4060", "4070", "4030", "4020"].map((code) => {
                       const enabled = form.Plant.has(code);
                       const ltValue =
                         form.dashLT?.["_" + code] ||

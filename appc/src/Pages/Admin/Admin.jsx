@@ -306,7 +306,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       editable: user.isAdmin || user.isContractingFocal,
       cellEditor: "agSelectCellEditor",
       cellEditorParams: {
-        values: ["User", "APPFocal", "APPContractingFocal", "Admin"],
+        values: ["User", "APPFocal", "APPContractingFocal", "Admin", "APPFocal-Write"],
       },
       flex: 1,
     },

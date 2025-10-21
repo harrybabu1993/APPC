@@ -69,12 +69,12 @@ export default function EditVendorDrawer({
 
     // Helper to parse Lead Time objects
     const parseLT = (ltData) => {
-      if (!ltData) return { _4060: "", _4070: "", _4080: "", _4090: "" };
+      if (!ltData) return { _4060: "", _4070: "", _4030: "", _4020: "" };
 
       // If it's a number or string number, apply to all plants
       if (typeof ltData === "number" || !isNaN(Number(ltData))) {
         const val = String(ltData);
-        return { _4060: val, _4070: val, _4080: val, _4090: val };
+        return { _4060: val, _4070: val, _4030: val, _4020: val };
       }
 
       // If it's a stringified object, parse it
@@ -83,14 +83,14 @@ export default function EditVendorDrawer({
           const parsed = JSON.parse(ltData);
           if (typeof parsed === "object" && parsed !== null) return parsed;
         } catch {
-          return { _4060: "", _4070: "", _4080: "", _4090: "" };
+          return { _4060: "", _4070: "", _4030: "", _4020: "" };
         }
       }
 
       // If already an object
       if (typeof ltData === "object") return ltData;
 
-      return { _4060: "", _4070: "", _4080: "", _4090: "" };
+      return { _4060: "", _4070: "", _4030: "", _4020: "" };
     };
 
     // Helper to format agreementSigned object for display

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -7,6 +7,7 @@ import {
   useMediaQuery,
   IconButton,
   Typography,
+  Switch,
 } from "@mui/material";
 import {
   CheckBox,
@@ -25,15 +26,18 @@ import MultiVendorIdInput from "./MultiVendorIdInput";
 
 export default function Toolbar({
   rowData,
+  setRowData,
   onAddClick,
   onEnterBulkMode,
   onMassUploadClick,
   onMoreFiltersClick,
   hideFilters = false,
+  originalData,
   GetAPPCSupplierList,
 }) {
   const theme = useTheme();
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
+  const [includeDeactivated, setIncludeDeactivated] = useState(false);
 
   // State for filter form
   const [filterForm, setFilterForm] = useState(initialFilterForm);
@@ -45,44 +49,52 @@ export default function Toolbar({
 
   // Dropdown options
   const vendorOptions = useMemo(() => {
-    if (!rowData) return [];
+    if (!originalData) return [];
     const uniqueVendors = [
-      ...new Set(rowData.map((r) => r.VendorName).filter(Boolean)),
+      ...new Set(originalData.map((r) => r.VendorName).filter(Boolean)),
     ];
+    uniqueVendors.sort((a, b) => a.localeCompare(b));
     return uniqueVendors.map((v) => ({ label: v, value: v }));
-  }, [rowData]);
+  }, [originalData]);
 
   const SAMOptions = useMemo(() => {
-    if (!rowData) return [];
-    const uniqueSAMs = [...new Set(rowData.map((r) => r.SAM).filter(Boolean))];
+    if (!originalData) return [];
+    const uniqueSAMs = [
+      ...new Set(originalData.map((r) => r.SAM).filter(Boolean)),
+    ];
+    uniqueSAMs.sort((a, b) => a.localeCompare(b));
     return uniqueSAMs.map((s) => ({ label: s, value: s }));
-  }, [rowData]);
+  }, [originalData]);
 
   const focalOptions = useMemo(() => {
-    if (!rowData) return [];
+    if (!originalData) return [];
     const uniqueFocals = [
       ...new Set(
-        rowData.map((r) => r.Pace_Dash_Contracting_Focal).filter(Boolean)
+        originalData.map((r) => r.Pace_Dash_Contracting_Focal).filter(Boolean)
       ),
     ];
+    uniqueFocals.sort((a, b) => a.localeCompare(b));
+
     return uniqueFocals.map((f) => ({ label: f, value: f }));
-  }, [rowData]);
+  }, [originalData]);
 
   const plantOptions = useMemo(() => {
-    if (!rowData) return [];
+    if (!originalData) return [];
     const uniquePlants = [
-      ...new Set(rowData.map((r) => r.Plant).filter(Boolean)),
+      ...new Set(originalData.map((r) => r.Plant).filter(Boolean)),
     ];
     return uniquePlants.map((p) => ({ label: p, value: p }));
-  }, [rowData]);
+  }, [originalData]);
 
   const globalPaceOptions = useMemo(() => {
-    if (!rowData) return [];
+    if (!originalData) return [];
     const uniqueGlobals = [
-      ...new Set(rowData.map((r) => r.Global_Pace_Eligibility).filter(Boolean)),
+      ...new Set(
+        originalData.map((r) => r.Global_Pace_Eligibility).filter(Boolean)
+      ),
     ];
     return uniqueGlobals.map((g) => ({ label: g, value: g }));
-  }, [rowData]);
+  }, [originalData]);
 
   // Handle search
   const handleSearch = () => {
@@ -107,17 +119,62 @@ export default function Toolbar({
         Plants: filterForm.Plants || [],
         GlobalPaceEligibilitys: filterForm.GlobalPaceEligibilitys || [],
       };
-      GetAPPCSupplierList(payload);
+      GetAPPCSupplierList(payload, true);
     }
   };
 
   // Reset filters
   const handleReset = () => {
     setFilterForm(initialFilterForm);
+    setIncludeDeactivated(false);
+
+    if (originalData?.length) {
+      const activeRows = originalData.filter((row) => row.Status === "Active");
+      setRowData(activeRows);
+    }
+
     if (GetAPPCSupplierList) {
       GetAPPCSupplierList(initialFilterForm);
     }
   };
+
+  //Activated&Deaticated Toggle function
+  const handleToggleDeactivated = () => {
+    const newValue = !includeDeactivated;
+    setIncludeDeactivated(newValue);
+
+    // Filter based on Active/Deactivated
+    let filtered = [...originalData];
+
+    if (!newValue) {
+      // Only active rows
+      filtered = filtered.filter((row) => row.Status === "Active");
+    }
+    // else include all rows (active + deactivated)
+
+    setRowData(filtered);
+  };
+
+  // PACE & DASH SUPPLIER COUNT BUTTON
+  const handleQuickFilter = (type) => {
+    let filtered = [...originalData]; // full list
+
+    if (type === "PACE") {
+      filtered = filtered.filter((row) => !!row.Pace_CWID);
+    } else if (type === "DASH") {
+      filtered = filtered.filter((row) => !!row.Dash_CWID);
+    }
+
+    setRowData(filtered); // update the grid
+  };
+
+  useEffect(() => {
+    // When page loads or refreshes, always show only Active suppliers
+    if (originalData?.length) {
+      const activeRows = originalData.filter((row) => row.Status === "Active");
+      setRowData(activeRows);
+    }
+  }, [originalData]);
 
   return (
     <Stack
@@ -201,7 +258,9 @@ export default function Toolbar({
         {/* summary boxes */}
         <Stack direction={isNarrow ? "row" : "column"}>
           <Box
+            onClick={() => handleQuickFilter("PACE")}
             sx={{
+              cursor: "pointer",
               backgroundColor: "rgb(87, 156, 191)",
               color: "white",
               padding: "8px 12px",
@@ -234,7 +293,9 @@ export default function Toolbar({
           </Box>
 
           <Box
+            onClick={() => handleQuickFilter("DASH")}
             sx={{
+              cursor: "pointer",
               backgroundColor: "rgb(243, 208, 117)",
               color: "black",
               padding: "8px 12px",
@@ -263,7 +324,22 @@ export default function Toolbar({
           </Box>
         </Stack>
       </Stack>
+      <Stack
+        direction={isNarrow ? "row" : "column"}
+        spacing={1}
+        alignItems="center"
+      >
+        {/* Pace/Dash Supplier boxes here */}
 
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <Typography variant="caption">Include Deactivated:</Typography>
+          <Switch
+            checked={includeDeactivated}
+            onChange={() => handleToggleDeactivated()}
+            size="small"
+          />
+        </Box>
+      </Stack>
       {/* Row 2: Filters + buttons  */}
       {!hideFilters && (
         <Stack
@@ -384,11 +460,15 @@ export default function Toolbar({
             <Button
               variant="text"
               color="secondary"
-              sx={{ height: "100%", textDecoration: "underline" }}
+              sx={{
+                height: "100%",
+                textDecoration: "underline",
+                // fontStyle: "italic",
+                padding: "0.5rem",
+              }}
               onClick={handleReset}
             >
-              <RefreshTwoTone  />
-              Filters
+              Reset
             </Button>
 
             <Button
@@ -397,7 +477,7 @@ export default function Toolbar({
               sx={{
                 height: "100%",
                 textDecoration: "underline",
-                fontStyle: "italic",
+                // fontStyle: "italic",
                 padding: "0.5rem",
               }}
               onClick={onMoreFiltersClick}

@@ -123,6 +123,14 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
         >
           Reset
         </Button>,
+        <Button
+          variant="outlined"
+          color="primary"
+          onClick={onClose}
+          sx={{ borderRadius: 3, backgroundColor: "#f8f8f8" }}
+        >
+          Close
+        </Button>,
       ]}
     >
       <Box
@@ -166,24 +174,9 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
                   New Template
                 </MuiLink>
               </Stack>
-              <Stack
-                direction="row"
-                spacing={0.5}
-                alignItems="center"
-                sx={{ cursor: "pointer", fontSize: 12 }}
-              >
-                <DownloadOutlinedIcon fontSize="small" color="primary" />
-                <MuiLink
-                  underline="always"
-                  color="primary.main"
-                  sx={{ fontWeight: 600 }}
-                >
-                  Modify Template
-                </MuiLink>
-              </Stack>
             </Stack>
-          </Box>
-
+          </Box>{" "}
+          {/* Bottom: Stats row */}
           {/* Middle: Upload area (100px height) */}
           <Box
             onDragOver={(e) => e.preventDefault()}
@@ -232,8 +225,14 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
               />
             </Stack>
           </Box>
-
-          {/* Bottom: Stats row */}
+          <Button
+            sx={{ borderRadius: 2, height: 30 }}
+            variant="contained"
+            size="small"
+            //onClick={handleFetch}
+          >
+            Fetch
+          </Button>
           <Typography variant="caption" sx={{ color: "custom.darkNavy" }}>
             Total Records :{" "}
             <Box
@@ -242,17 +241,6 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
             >
               {stats.total}
             </Box>{" "}
-            | Valid Records :{" "}
-            <Box
-              component="span"
-              sx={{ color: "success.main", fontWeight: 700 }}
-            >
-              {stats.valid}
-            </Box>{" "}
-            | Invalid Records :{" "}
-            <Box component="span" sx={{ color: "error.main", fontWeight: 700 }}>
-              {stats.invalid}
-            </Box>
           </Typography>
         </Stack>
 

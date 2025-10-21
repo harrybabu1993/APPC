@@ -17,6 +17,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import CheckBoxOutlineBlankIcon from "@mui/icons-material/CheckBoxOutlineBlank";
 import CheckBoxIcon from "@mui/icons-material/CheckBox";
+import { ArrowDropDown } from "@mui/icons-material";
 
 /**
  * Controlled Popover-based FilterDropdown
@@ -193,7 +194,7 @@ export default function FilterDropdown({
           {pendingValue && pendingValue.length > 0 ? (
             <CloseRounded fontSize="small" />
           ) : (
-            <SearchIcon fontSize="small" />
+            <ArrowDropDown fontSize="small" />
           )}
         </IconButton>
       </Paper>

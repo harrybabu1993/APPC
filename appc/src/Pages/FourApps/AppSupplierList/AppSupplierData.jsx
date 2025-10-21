@@ -91,7 +91,7 @@ const DefaultEditRenderer = (params) => {
   );
 };
 
-export const columnDefs=(GetAPPCSupplierList) => [
+export const columnDefs = (GetAPPCSupplierList) => [
   {
     headerName: "",
     field: "actions",
@@ -115,51 +115,94 @@ export const columnDefs=(GetAPPCSupplierList) => [
     cellRenderer: ActionCellRenderer,
   },
 
+  // {
+  //   headerName: "Status",
+  //   field: "Status",
+  //   width: 80,
+  //   minWidth: 80,
+  //   pinned: "left",
+  //   lockPinned: true,
+  //   filter: true,
+  //   floatingFilter: true,
+  //   cellRenderer: (params) => {
+  //     const status = (params?.data?.Status || "Deactive")
+  //       .toString()
+  //       .toLowerCase(); // null treated as deactivated
+  //     const isActive = status === "active";
+
+  //     const handleToggle = () => {
+  //       const newStatus = isActive ? "Deactive" : "Active";
+  //       params.node.setDataValue(newStatus);
+  //       UpdateStatus(newStatus, [params.data.UniqueID], GetAPPCSupplierList);
+  //     };
+
+  //     const switchStyle = {
+  //       position: "relative",
+  //       width: "40px",
+  //       height: "22px",
+  //       borderRadius: "12px",
+  //       backgroundColor: isActive ? "#2e7d32" : "#bdbdbd",
+  //       display: "flex",
+  //       alignItems: "center",
+  //       justifyContent: isActive ? "flex-end" : "flex-start",
+  //       padding: "2px",
+  //       cursor: "pointer",
+  //       transition: "all 0.2s ease",
+  //     };
+
+  //     const circleStyle = {
+  //       width: "18px",
+  //       height: "18px",
+  //       borderRadius: "50%",
+  //       backgroundColor: "#fff",
+  //       display: "flex",
+  //       alignItems: "center",
+  //       justifyContent: "center",
+  //       color: isActive ? "#2e7d32" : "#757575",
+  //       fontSize: "10px",
+  //       fontWeight: 600,
+  //     };
+
+  //     return (
+  //       <div
+  //         style={{
+  //           display: "flex",
+  //           justifyContent: "center",
+  //           alignItems: "center",
+  //           height: "100%",
+  //         }}
+  //       >
+  //         <div style={switchStyle} onClick={handleToggle}>
+  //           <div style={circleStyle}>{isActive ? "✓" : "✕"}</div>
+  //         </div>
+  //       </div>
+  //     );
+  //   },
+  // },
+
   {
-    headerName: "Status",
+    headerName: "Active Status",
     field: "Status",
-    width: 80,
-    minWidth: 80,
+    width: 120,
+    minWidth: 120,
     pinned: "left",
     lockPinned: true,
     filter: true,
     floatingFilter: true,
     cellRenderer: (params) => {
-      const status = (params?.data?.Status  || "Deactive").toString().toLowerCase(); // null treated as deactivated
+      const status = (params?.data?.Status || "Deactive")
+        .toString()
+        .toLowerCase();
       const isActive = status === "active";
 
-      const handleToggle = () => {
-        const newStatus = isActive ? "Deactive" : "Active";
-        params.node.setDataValue( newStatus);
-        UpdateStatus(newStatus,[params.data.UniqueID],GetAPPCSupplierList)
-        
-      };
-
-      const switchStyle = {
-        position: "relative",
-        width: "40px",
-        height: "22px",
-        borderRadius: "12px",
-        backgroundColor: isActive ? "#2e7d32" : "#bdbdbd",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: isActive ? "flex-end" : "flex-start",
-        padding: "2px",
-        cursor: "pointer",
-        transition: "all 0.2s ease",
-      };
-
-      const circleStyle = {
-        width: "18px",
-        height: "18px",
-        borderRadius: "50%",
-        backgroundColor: "#fff",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        color: isActive ? "#2e7d32" : "#757575",
-        fontSize: "10px",
-        fontWeight: 600,
+      const labelStyle = {
+        borderRadius: "8px",
+        backgroundColor: isActive ? "#C8E6C9" : "#FFCDD2",
+        color: isActive ? "#2E7D32" : "#C62828",
+        fontWeight: "bold",
+        fontSize: "12px",
+        textAlign: "center",
+        width: "100%",
       };
 
       return (
@@ -171,30 +214,12 @@ export const columnDefs=(GetAPPCSupplierList) => [
             height: "100%",
           }}
         >
-          <div style={switchStyle} onClick={handleToggle}>
-            <div style={circleStyle}>{isActive ? "✓" : "✕"}</div>
-          </div>
+          <div style={labelStyle}>{isActive ? "Activated" : "Deactivated"}</div>
         </div>
       );
     },
   },
 
-  {
-    headerName: "Modify by Focal",
-    field: "Modefied_By_Focal",
-    // valueGetter: (params) => {
-    //   const v = params?.data?.Modefied_By_Focal;
-    //   return v && String(v).trim() ? "No" : "No";
-    // },
-    cellStyle: singleLineStyle,
-    width: 125,
-    minWidth: 125,
-    resizable: true,
-    filter: true,
-    floatingFilter: true,
-    pinned: "left",
-    lockPinned: true,
-  },
   {
     headerName: "Vendor Code",
     field: "VendorCode",
@@ -242,6 +267,8 @@ export const columnDefs=(GetAPPCSupplierList) => [
     resizable: true,
     filter: true,
     floatingFilter: true,
+    pinned: "left",
+    lockPinned: true,
   },
   {
     headerName: "Unique ID",
@@ -577,6 +604,20 @@ export const columnDefs=(GetAPPCSupplierList) => [
     field: "Updated_Date",
     cellStyle: singleLineStyle,
     minWidth: headerMinWidth("Strategy Segment"),
+    filter: true,
+    floatingFilter: true,
+  },
+  {
+    headerName: "Modify by Focal",
+    field: "Modefied_By_Focal",
+    // valueGetter: (params) => {
+    //   const v = params?.data?.Modefied_By_Focal;
+    //   return v && String(v).trim() ? "No" : "No";
+    // },
+    cellStyle: singleLineStyle,
+    width: 125,
+    minWidth: 125,
+    resizable: true,
     filter: true,
     floatingFilter: true,
   },

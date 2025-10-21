@@ -58,16 +58,15 @@ export default function AppList() {
   // const [agreementOptions, setAgreementOptions] = useState([]);
   const globalPaceOptions = [
     "Eligible",
-    "Not Eligible",
     "Eligible but not onboarded",
-    "POR not aligned",
-    "Not Applicable(N/A, Non-PACE Supplier)",
+    "Not Eligible,POR not aligned",
+    "N/A, Non-PACE Supplier",
   ];
   const panelRef = useRef(null);
 
   //Update the Status
 
-  const GetAPPCSupplierList = async (filters = {}) => {
+  const GetAPPCSupplierList = async (filters = {}, isSearch = false) => {
     setLoading(true);
     try {
       // Ensure each filter array exists, or send empty array
@@ -92,7 +91,9 @@ export default function AppList() {
 
       if (response.ok) {
         const data = await response.json();
-        setOriginalData(data); // store full data
+        if (!isSearch) {
+          setOriginalData(data); // store full data
+        }
         setRowData(data); // bind to ag-Grid
       } else {
         const text = await response.text();
@@ -172,7 +173,7 @@ export default function AppList() {
   }
 
   useEffect(() => {
-    GetAPPCSupplierList();
+    GetAPPCSupplierList({}, false);
   }, []);
 
   useEffect(() => {
@@ -355,8 +356,7 @@ export default function AppList() {
             "globalPace",
           ]) || ""
         ).trim();
-        if (gp.toLowerCase() !==filterGlobalPace.toLowerCase())
-          return false;
+        if (gp.toLowerCase() !== filterGlobalPace.toLowerCase()) return false;
       }
 
       return true;
@@ -415,6 +415,8 @@ export default function AppList() {
           front={
             <Toolbar
               rowData={rowData}
+              setRowData={setRowData}
+              originalData={originalData}
               onAddClick={handleAddClick}
               onEnterBulkMode={handleEnterBulkMode}
               onMassUploadClick={handleOpenMassUpload}
