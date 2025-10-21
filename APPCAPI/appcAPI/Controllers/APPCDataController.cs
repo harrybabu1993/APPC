@@ -5,7 +5,10 @@ using Microsoft.Data.SqlClient;
 using appcAPI.UnitWork;
 using appcAPI.Models;
 using Newtonsoft.Json;
+
 using Microsoft.SqlServer.Server;
+using System.Net.Mail;
+using System;
 
 namespace appcAPI.Controllers
 {
@@ -639,6 +642,202 @@ namespace appcAPI.Controllers
                 }
             }
         }
+
+
+
+
+        [HttpPost]
+        public async Task<IActionResult> UploadExcelFile(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No file uploaded or file is empty.");
+            }
+
+            try
+            {
+                var extension = Path.GetExtension(file.FileName);
+                if (extension.ToLower() != ".xlsx")
+                {
+                    return BadRequest("Only .xlsx files are supported.");
+                }
+
+                using var stream = new MemoryStream();
+                await file.CopyToAsync(stream);
+                stream.Position = 0;
+
+                using var package = new OfficeOpenXml.ExcelPackage(stream);
+                var worksheet = package.Workbook.Worksheets[0];
+                var rowCount = worksheet.Dimension.Rows;
+                var colCount = worksheet.Dimension.Columns;
+
+                var requiredFields = new List<string>
+        {
+           "Vencor Code*",
+        "Plant*",
+        "Short Name for Amendment* ",
+        "Docusign*",
+        "APP Contracting Focal*",
+        "PACE Workable Status*",
+        "DASH Workable Status*",
+        "Consigned*",
+        "Serialization Supplier*",
+        "Global PACE Eligibility"
+        };
+
+                var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
+                var YesNovalidation = new HashSet<string> { "Yes", "No" };
+
+                var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending" };
+
+                var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No,New Adds on Hold", "Yes,Pending Set Up" };
+
+                 var GolbalPcaeeligibleValidation = new HashSet<string> { "Eligible", "Eligible but not onboarded", "Not Eligible, POR not aligned", "N/A, Non-PACE Supplier" };
+
+                var headers = new List<string>();
+                var headerToIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+                for (int col = 1; col <= colCount; col++)
+                {
+                    var header = worksheet.Cells[1, col].Text.Trim();
+                    headers.Add(header);
+                    if (!string.IsNullOrWhiteSpace(header))
+                    {
+                        headerToIndex[header] = col;
+                    }
+                }
+
+                if (!requiredFields.All(field => headerToIndex.ContainsKey(field)))
+                {
+                    return BadRequest("The uploaded file does not contain all required fields.");
+                }
+
+                var dataTable = new DataTable();
+                foreach (var header in headers)
+                {
+                    dataTable.Columns.Add(header);
+                }
+
+                for (int row = 2; row <= rowCount; row++)
+                {
+                    bool isRowEmpty = true;
+                    for (int col = 1; col <= colCount; col++)
+                    {
+                        if (!string.IsNullOrWhiteSpace(worksheet.Cells[row, col].Text))
+                        {
+                            isRowEmpty = false;
+                            break;
+                        }
+                    }
+
+                    if (isRowEmpty)
+                    {
+                        continue; // Skip fully empty rows
+                    }
+
+                    // Validate required fields are not empty
+                    foreach (var field in requiredFields)
+                    {
+                        var colIndex = headerToIndex[field];
+                        var value = worksheet.Cells[row, colIndex].Text?.Trim();
+                        if (string.IsNullOrWhiteSpace(value))
+                        {
+                            return BadRequest($"Missing data in required column '{field}' at row {row}.");
+                        }
+
+                        // Validate allowed values
+                        if (field.Equals("Plant*", StringComparison.OrdinalIgnoreCase) && !valiPlants.Contains(value))
+                        {
+                            return BadRequest($"Invalid Plant* value '{value}' at row {row}. Allowed values: {string.Join(", ", valiPlants)}");
+                        }
+
+                        if (field.Equals("Docusign*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        {
+                            return BadRequest($"Invalid Docusign value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
+                        }
+
+                        if (field.Equals("PACE Workable Status*", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
+                        {
+                            return BadRequest($"Invalid PACE Workable Status value '{value}' at row {row}. Allowed values: {string.Join(", ", WorkableStatusValidation)}");
+                        }
+
+                        if (field.Equals("DASH  Workable Status*", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
+                        {
+                            return BadRequest($"Invalid DASH  Workable Status value '{value}' at row {row}. Allowed values: {string.Join(", ", WorkableStatusValidation)}");
+                        }
+
+                        if (field.Equals("Global PACE Eligibility", StringComparison.OrdinalIgnoreCase) && !GolbalPcaeeligibleValidation.Contains(value))
+                        {
+                            return BadRequest($"Invalid Global PACE Eligibility value '{value}' at row {row}. Allowed values: {string.Join(", ", GolbalPcaeeligibleValidation)}");
+                        }
+
+                        if (field.Equals("Consigned*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        {
+                            return BadRequest($"Invalid Consigned* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
+                        }
+
+                        if (field.Equals("Serialization Supplier*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        {
+                            return BadRequest($"Invalid Serialization Supplier* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
+                        }
+
+                    }
+
+                    // Add row to DataTable
+                    var dataRow = dataTable.NewRow();
+                    for (int col = 1; col <= colCount; col++)
+                    {
+                        dataRow[col - 1] = worksheet.Cells[row, col].Text?.Trim();
+                    }
+                    dataTable.Rows.Add(dataRow);
+                }
+
+                if (dataTable.Rows.Count == 0)
+                {
+                    return BadRequest("Excel file contains no valid data rows.");
+                }
+
+                using var sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
+                await sqlConnection.OpenAsync();
+                String  GUID = Guid.NewGuid().ToString();
+                using var cmd = new SqlCommand("dbo.USP_APPC_MassUpload", sqlConnection)
+                {
+                    CommandType = CommandType.StoredProcedure,
+                    CommandTimeout = 340
+                };
+
+                cmd.Parameters.AddWithValue("@ExcelData", dataTable);
+                cmd.Parameters.AddWithValue("@UserID", _unitOfWork.Users.GetUserName());
+                cmd.Parameters.AddWithValue("@flag", '1');
+                cmd.Parameters.AddWithValue("@GUID", GUID);
+
+                var outFlag = cmd.Parameters.Add("@outflag", SqlDbType.VarChar, 1000);
+                outFlag.Direction = ParameterDirection.Output;
+
+                DataTable resultTable = await _unitOfWork.DB.GetDataTable(cmd); ;
+                var result = outFlag.Value.ToString();
+
+                if (result == "Successfully Validated.")
+                {
+                    var supplierList = dataTable.AsEnumerable()
+                       .Select(row => dataTable.Columns.Cast<DataColumn>()
+                           .ToDictionary(col => col.ColumnName, col => row[col])
+                       ).ToList();
+
+                    return Ok(supplierList);
+                   
+                }
+                else
+                {
+                    return BadRequest(result);
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"An error occurred: {ex.Message}");
+            }
+        }
+
 
     }
 }
