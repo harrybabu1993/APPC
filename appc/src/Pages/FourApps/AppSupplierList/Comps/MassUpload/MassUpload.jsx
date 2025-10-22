@@ -9,16 +9,22 @@ import Table from "../Table";
 import { Server } from "../../../../../../public/Environment/Server";
 import { Urls } from "../../../../../../public/Environment/Urls";
 
-
 export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
   const fileInputRef = useRef(null);
   const [file, setFile] = useState(null);
   const [rows, setRows] = useState([]);
-  const [gridColumns, setGridColumns] = useState(columnDefs);
+  const [gridColumns, setGridColumns] = useState(columnDefs());
   const [stats, setStats] = useState({ total: 0 });
   const [loading, setLoading] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
 
-  const handleChooseClick = () => fileInputRef.current?.click();
+  const handleChooseClick = () => {
+    // Clear previous selection before opening file dialog
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    fileInputRef.current?.click();
+  };
 
   const handleFileSelect = (files) => {
     const selectedFile = files?.[0];
@@ -44,13 +50,12 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
       const formData = new FormData();
       formData.append("file", file);
 
-      // ✅ Replace with your actual backend endpoint
       const response = await fetch(
         `${Server.URL}${Urls.APPCSupplierList.UploadExcelFile}`,
         {
           method: "POST",
           body: formData,
-          credentials:"include",
+          credentials: "include",
         }
       );
 
@@ -70,20 +75,12 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
         return;
       }
 
-      // Generate ag-Grid column definitions dynamically
-      const headers = Object.keys(data[0]);
-      const generatedCols = headers.map((h) => ({
-        headerName: h,
-        field: h,
-        sortable: true,
-        filter: true,
-        resizable: true,
-        floatingFilter: true,
-      }));
-
-      setGridColumns(generatedCols);
+      // ✅ ONLY update row data
       setRows(data);
       setStats({ total: data.length });
+
+      // Clear file after fetch
+      setFile(null);
     } catch (err) {
       console.error("Fetch error:", err);
       alert("Something went wrong while fetching data.");
@@ -91,11 +88,28 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
       setLoading(false);
     }
   };
+  const handleReset = () => {
+    setRows([]);
+    setGridColumns(columnDefs()); // call function
+    setStats({ total: 0 });
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    onReset?.();
+  };
+
+  const handleClose = () => {
+    setRows([]);
+    setGridColumns(columnDefs()); // call function
+    setStats({ total: 0 });
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    onClose?.();
+  };
 
   return (
     <BigDrawer
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       title="Mass Upload Vendors"
       actions={[
         <Button
@@ -112,7 +126,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
           key="reset"
           variant="outlined"
           color="primary"
-          onClick={onReset}
+          onClick={handleReset}
           sx={{ borderRadius: 3, backgroundColor: "#f8f8f8" }}
         >
           Reset
@@ -121,7 +135,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
           key="close"
           variant="outlined"
           color="primary"
-          onClick={onClose}
+          onClick={handleClose}
           sx={{ borderRadius: 3, backgroundColor: "#f8f8f8" }}
         >
           Close
@@ -205,8 +219,10 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
                 </Box>{" "}
                 to upload
               </Typography>
-              <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                (Only .xlsx file is allowed)
+              <Typography variant="caption" sx={{ color: "text.primary" }}>
+                {file
+                  ? `Selected file: ${file.name}`
+                  : "(Only .xlsx file is allowed)"}
               </Typography>
               <input
                 ref={fileInputRef}
@@ -217,7 +233,6 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
               />
             </Stack>
 
-            {/* ✅ Fetch button aligned right inside upload box */}
             <Button
               variant="contained"
               size="small"
@@ -252,7 +267,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
             rowData={rows}
             columnDefs={gridColumns}
             loading={loading}
-             bulkMode={true}
+            bulkMode={true}
             defaultSelectAll
             onSelectionChanged={(count, selected) => {
               setSelectedRows(selected || []);

@@ -679,7 +679,7 @@ namespace appcAPI.Controllers
            "Plant*",
            "Region",
            "Supplier Shipping Location",
-           "Short Name for Amendment* ",
+           "Short Name for Amendment*",
             "Docusign*",
             "PACE CWID*",
              "DASH CWID*",
@@ -703,7 +703,7 @@ namespace appcAPI.Controllers
 
                 var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending" };
 
-                var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No,New Adds on Hold", "Yes,Pending Set Up" };
+                var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
 
                  var GolbalPcaeeligibleValidation = new HashSet<string> { "Eligible", "Eligible but not onboarded", "Not Eligible, POR not aligned", "N/A, Non-PACE Supplier" };
 
@@ -820,7 +820,7 @@ namespace appcAPI.Controllers
                 };
 
                 cmd.Parameters.AddWithValue("@ExcelData", dataTable);
-                cmd.Parameters.AddWithValue("@UserID", _unitOfWork.Users.GetUserName());
+                cmd.Parameters.AddWithValue("@UserID", await _unitOfWork.Users.GetUserName());
                 cmd.Parameters.AddWithValue("@flag", '1');
                 cmd.Parameters.AddWithValue("@GUID", GUID);
 
