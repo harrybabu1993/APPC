@@ -14,6 +14,11 @@ import {
   Button,
   IconButton,
   ClickAwayListener,
+  Dialog,
+  DialogTitle,
+  Typography,
+  DialogActions,
+  DialogContent,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
@@ -27,7 +32,7 @@ import FlipHeader from "./Comps/FlipHeader";
 import { useRef } from "react";
 import { columnDefs } from "./AppSupplierData";
 import EditVendorDrawer from "./Comps/EditDialog/EditVendorDrawer";
-import {
+import ConfirmDialog, {
   setLoading,
   setNotification,
   UpdateStatus,
@@ -55,7 +60,14 @@ export default function AppList() {
   const [samOptions, setSamOptions] = useState([]);
   const [focalOptions, setFocalOptions] = useState([]);
   const [plantOptions, setPlantOptions] = useState([]);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const gridApiRef = useRef(null);
+  const [confirmDialog, setConfirmDialog] = useState({
+    open: false,
+    status: null,
+    ids: [],
+  });
+
   // const [agreementOptions, setAgreementOptions] = useState([]);
   const globalPaceOptions = [
     "Eligible",
@@ -111,9 +123,23 @@ export default function AppList() {
       setLoading(false);
     }
   };
+
+  //Handle status
+  // function handleStatus(newStatus) {
+  //   console.log("CALLED UPDATE SUPPLIER STATUS");
+  //   let uniqueIDs = selectedRows.map((item) => item.UniqueID);
+  //   if (selectedCount === 0) {
+  //     setNotification({
+  //       open: true,
+  //       message: "No rows selected",
+  //       type: "warning",
+  //     });
+  //     return;
+  //   }
+  //   UpdateStatus(newStatus, uniqueIDs, GetAPPCSupplierList);
+  // }
+
   function handleStatus(newStatus) {
-    console.log("CALLED UPDATE SUPPLIER STATUS");
-    let uniqueIDs = selectedRows.map((item) => item.UniqueID);
     if (selectedCount === 0) {
       setNotification({
         open: true,
@@ -122,59 +148,117 @@ export default function AppList() {
       });
       return;
     }
-    UpdateStatus(newStatus, uniqueIDs, GetAPPCSupplierList);
+
+    const uniqueIDs = selectedRows.map((item) => item.UniqueID);
+
+    // Open dialog with all info in one object
+    setConfirmDialog({ open: true, status: newStatus, ids: uniqueIDs });
   }
+
+  function handleConfirmStatus() {
+    const { status, ids } = confirmDialog;
+    setConfirmDialog({ ...confirmDialog, open: false }); // close dialog
+
+    UpdateStatus(status, ids, GetAPPCSupplierList, setLoading, setNotification);
+  }
+
+  function handleCancelStatus() {
+    setConfirmDialog({ ...confirmDialog, open: false }); // just close dialog
+  }
+  const handleDeleteClick = () => {
+    if (selectedCount === 0) {
+      setNotification({
+        open: true,
+        message: "No rows selected",
+        type: "warning",
+      });
+      return;
+    }
+    setConfirmOpen(true); // open the custom dialog
+  };
+
+  const deleteSupplierConfirmed = async () => {
+    setLoading(true);
+    const UniqueID = selectedRows.map((item) => item.UniqueID);
+
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.DeleteAPPCSupplier}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(UniqueID),
+        }
+      );
+
+      const text = await response.text();
+
+      if (response.ok) {
+        setNotification({ open: true, message: text, type: "success" });
+        GetAPPCSupplierList(); // refresh table
+      } else {
+        setNotification({ open: true, message: text, type: "error" });
+      }
+    } catch (error) {
+      console.error(error);
+      setNotification({ open: true, message: error.message, type: "error" });
+    } finally {
+      setLoading(false);
+      setConfirmOpen(false); // close the dialog
+    }
+  };
 
   //Delete the row data
-  function deleteSupplier() {
-    setLoading(true);
-    console.log("CALLED DELETE SUPPLIER");
-    if (selectedCount === 0) {
-      setNotification({
-        open: true,
-        message: "No rows selected",
-        type: "warning",
-      });
-      return;
-    }
-    let UniqueID = selectedRows.map((item) => item.UniqueID);
+  // function deleteSupplier() {
+  //   setLoading(true);
+  //   console.log("CALLED DELETE SUPPLIER");
+  //   if (selectedCount === 0) {
+  //     setNotification({
+  //       open: true,
+  //       message: "No rows selected",
+  //       type: "warning",
+  //     });
+  //     return;
+  //   }
+  //   let UniqueID = selectedRows.map((item) => item.UniqueID);
 
-    if (confirm("Are you sure to delete selected record(s)?")) {
-      const fetchData = async () => {
-        const response = await fetch(
-          `${Server.URL}${Urls.APPCSupplierList.DeleteAPPCSupplier}`,
-          {
-            method: "DELETE",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(UniqueID),
-          }
-        );
+  //   if (confirm("Are you sure to delete selected record(s)?")) {
+  //     const fetchData = async () => {
+  //       const response = await fetch(
+  //         `${Server.URL}${Urls.APPCSupplierList.DeleteAPPCSupplier}`,
+  //         {
+  //           method: "DELETE",
+  //           credentials: "include",
+  //           headers: {
+  //             "Content-Type": "application/json",
+  //           },
+  //           body: JSON.stringify(UniqueID),
+  //         }
+  //       );
 
-        if (response.statusText === "OK") {
-          setLoading(false);
-          response.text().then((text) => {
-            setNotification({ open: true, message: text, type: "success" });
-            GetAPPCSupplierList(); // refresh table after deletion
-          });
-        } else {
-          setLoading(false);
-          response.text().then((text) => {
-            console.error(text);
-            setNotification({ open: true, message: text, type: "error" });
-          });
-        }
-      };
+  //       if (response.statusText === "OK") {
+  //         setLoading(false);
+  //         response.text().then((text) => {
+  //           setNotification({ open: true, message: text, type: "success" });
+  //           GetAPPCSupplierList(); // refresh table after deletion
+  //         });
+  //       } else {
+  //         setLoading(false);
+  //         response.text().then((text) => {
+  //           console.error(text);
+  //           setNotification({ open: true, message: text, type: "error" });
+  //         });
+  //       }
+  //     };
 
-      fetchData().catch((error) => {
-        setLoading(false);
-        console.error(error);
-        setNotification({ open: true, message: error.message, type: "error" });
-      });
-    }
-  }
+  //     fetchData().catch((error) => {
+  //       setLoading(false);
+  //       console.error(error);
+  //       setNotification({ open: true, message: error.message, type: "error" });
+  //     });
+  //   }
+  // }
 
   useEffect(() => {
     GetAPPCSupplierList({}, false);
@@ -433,7 +517,7 @@ export default function AppList() {
           back={
             <BulkAction
               selectedCount={selectedCount}
-              onDelete={deleteSupplier}
+              onDelete={handleDeleteClick}
               UpdateStatus={handleStatus}
               onClose={handleExitBulkMode}
             />
@@ -663,38 +747,6 @@ export default function AppList() {
               </Select>
             </FormControl>
 
-            {/* Agreement
-            <FormControl
-              fullWidth
-              size="small"
-              sx={{ bgcolor: "#fff", borderRadius: 1 }}
-            >
-              <InputLabel sx={{ color: "#747779", fontSize: 12 }}>
-                PACE/DASH Agr Signed
-              </InputLabel>
-              <Select
-                value={filterAgreement}
-                onChange={(e) => setFilterAgreement(e.target.value)}
-                sx={{
-                  bgcolor: "#fff",
-                  borderRadius: 1,
-                  fontSize: 12,
-                  "& .MuiSelect-select": { fontSize: 12 },
-                }}
-                MenuProps={{
-                  disablePortal: true,
-                  PaperProps: { sx: { fontSize: 12 } },
-                }}
-              >
-                <MenuItem value="">Select</MenuItem>
-                {agreementOptions.map((a) => (
-                  <MenuItem key={a} value={a}>
-                    {a}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl> */}
-
             {/* Global PACE */}
             <FormControl
               fullWidth
@@ -763,11 +815,7 @@ export default function AppList() {
         GetAPPCSupplierList={GetAPPCSupplierList}
       />
       {/* mass upload dialog */}
-      <MassUploadDialog
-        open={openMassUpload}
-        onClose={handleCloseMassUpload}
-      />
-
+      <MassUploadDialog open={openMassUpload} onClose={handleCloseMassUpload} />
       {/* Edit Drawer placeholder (to be implemented) */}
       <EditVendorDrawer
         open={editOpen}
@@ -776,6 +824,33 @@ export default function AppList() {
         onApply={handleApplyEdit}
         GetAPPCSupplierList={GetAPPCSupplierList}
       />
+      <ConfirmDialog
+        open={confirmDialog.open}
+        title="Confirm Status Update"
+        message={`Are you sure you want to update status to "${confirmDialog.status}" for ${confirmDialog.ids.length} row(s)?`}
+        onConfirm={handleConfirmStatus}
+        onCancel={handleCancelStatus}
+      />
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
+        <DialogTitle sx={{background:'#ab303cff', color:'#fff'}}>Confirm Delete</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Are you sure you want to delete the selected {selectedCount}{" "}
+            record(s)?
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
+          <Button
+            color="error"
+            variant="contained"
+            onClick={deleteSupplierConfirmed}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+      ;
     </Stack>
   );
 }

@@ -1,3 +1,4 @@
+import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@mui/material";
 import { Server } from "../../public/Environment/Server";
 import { Urls } from "../../public/Environment/Urls";
 import * as actions from "../Actions/actions";
@@ -42,7 +43,7 @@ export function getLoginUserDetails() {
 
 export function UpdateStatus(newStatus, uniqueIDs, GetAPPCSupplierList) {
   if (!uniqueIDs) return;
-  if (confirm("Are you sure to update status to " + newStatus + " ?")) {
+  
     setLoading(true);
     const fetchData = async () => {
       const response = await fetch(
@@ -81,5 +82,26 @@ export function UpdateStatus(newStatus, uniqueIDs, GetAPPCSupplierList) {
       console.error(error);
       setNotification({ open: true, message: error.message, type: "error" });
     });
-  }
+  
+}
+
+export default function ConfirmDialog({ open, title, message, onConfirm, onCancel }) {
+  return (
+    <Dialog open={open} onClose={onCancel} maxWidth="xs" fullWidth>
+      {title && <DialogTitle sx={{background:'#0a7ea5ff', color:'#fff'}}>{title}</DialogTitle>}
+
+      <DialogContent dividers>
+        <Typography>{message}</Typography>
+      </DialogContent>
+
+      <DialogActions>
+        <Button onClick={onCancel} color="secondary">
+          Cancel
+        </Button>
+        <Button onClick={onConfirm} color="primary" variant="contained">
+          Confirm
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
 }

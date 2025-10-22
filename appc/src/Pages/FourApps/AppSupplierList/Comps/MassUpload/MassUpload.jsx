@@ -1,5 +1,18 @@
 import Button from "@mui/material/Button";
-import { Box, Stack, Typography, Link as MuiLink, Dialog } from "@mui/material";
+import {
+  Box,
+  Stack,
+  Typography,
+  Link as MuiLink,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TableHead,
+  TableCell,
+  TableRow,
+  TableBody,
+} from "@mui/material";
 import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
@@ -20,6 +33,9 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
   const [selectedRows, setSelectedRows] = useState([]);
   const gridApiRef = useRef(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
+  const [duplicateMessage, setDuplicateMessage] = useState("");
+  const [duplicateRows, setDuplicateRows] = useState([]);
 
   const handleChooseClick = () => {
     // Clear previous selection before opening file dialog
@@ -42,14 +58,69 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
     setFile(selectedFile);
   };
 
+  // const handleFetch = async () => {
+  //   if (!file) {
+  //     alert("Please choose an Excel file before fetching");
+  //     return;
+  //   }
+
+  //   setFetching(true);
+
+  //   try {
+  //     const formData = new FormData();
+  //     formData.append("file", file);
+
+  //     const response = await fetch(
+  //       `${Server.URL}${Urls.APPCSupplierList.UploadExcelFile}`,
+  //       {
+  //         method: "POST",
+  //         body: formData,
+  //         credentials: "include",
+  //       }
+  //     );
+
+  //     if (!response.ok) {
+  //       const err = await response.text();
+  //       alert(`Validation failed: ${err}`);
+  //       setFetching(false);
+  //       return;
+  //     }
+
+  //     const result = await response.json();
+  //     const data = result?.Data || result;
+
+  //     if (!Array.isArray(data) || data.length === 0) {
+  //       alert("No valid data found in uploaded file.");
+  //       setFetching(false);
+  //       return;
+  //     }
+
+  //     // ✅ ONLY update row data
+  //     setRows(data);
+  //     setStats({ total: data.length });
+
+  //     // Clear file after fetch
+  //     setFile(null);
+  //   } catch (err) {
+  //     console.error("Fetch error:", err);
+  //     alert("Something went wrong while fetching data.");
+  //   } finally {
+  //     setFetching(false);
+  //   }
+  // };
+
   const handleFetch = async () => {
     if (!file) {
-      alert("Please choose an Excel file before fetching");
+      setNotification({
+        open: true,
+        message: "Please choose an Excel file before fetching",
+        type: "warning",
+      });
       return;
     }
 
     setFetching(true);
-    
+
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -63,35 +134,77 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
         }
       );
 
-      if (!response.ok) {
-        const err = await response.text();
-        alert(`Validation failed: ${err}`);
-        setFetching(false);
-        return;
+      if (response.statusText === "OK") {
+        const result = await response.json();
+
+        let data = [];
+        if (Array.isArray(result)) data = result;
+        else if (Array.isArray(result?.Data)) data = result.Data;
+        else if (Array.isArray(result?.Table)) data = result.Table;
+
+        if (!Array.isArray(data) || data.length === 0) {
+          setNotification({
+            open: true,
+            message: "No valid data found in uploaded file.",
+            type: "warning",
+          });
+        } else {
+          // ✅ Detect if it's just vendor+plant (duplicate case)
+          const sample = data[0];
+          const keys = sample ? Object.keys(sample) : [];
+
+          if (
+            keys.length === 2 &&
+            keys.includes("VendorCD") && // or VendorCode depending on API
+            keys.includes("Plant")
+          ) {
+            // Build a message showing all duplicate combinations
+            const duplicateList = data
+              .map((row) => `${row.Plant}${row.VendorCD || row.VendorCode} `)
+              .join(", "); // You can use \n for multiline in dialog
+
+            setNotification({
+              open: true,
+              message: `The following Vendor + Plant combinations already exist: ${duplicateList}. Please check and re-upload.`,
+              type: "error",
+            });
+          } else {
+            // ✅ Normal valid data case
+            setRows(data);
+            setStats({ total: data.length });
+
+            setNotification({
+              open: true,
+              message: "File validated successfully!",
+              type: "success",
+            });
+
+            // Optionally reload supplier list
+            // GetAPPCSupplierList();
+          }
+        }
+
+        setFile(null);
+      } else {
+        const errMsg = await response.text();
+        setNotification({
+          open: true,
+          message: `Validation failed: ${errMsg}`,
+          type: "error",
+        });
       }
-
-      const result = await response.json();
-      const data = result?.Data || result;
-
-      if (!Array.isArray(data) || data.length === 0) {
-        alert("No valid data found in uploaded file.");
-        setFetching(false);
-        return;
-      }
-
-      // ✅ ONLY update row data
-      setRows(data);
-      setStats({ total: data.length });
-
-      // Clear file after fetch
-      setFile(null);
     } catch (err) {
       console.error("Fetch error:", err);
-      alert("Something went wrong while fetching data.");
+      setNotification({
+        open: true,
+        message: "Something went wrong while fetching data.",
+        type: "error",
+      });
     } finally {
       setFetching(false);
     }
   };
+
   const handleReset = () => {
     setRows([]);
     setGridColumns(columnDefs()); // call function
@@ -293,7 +406,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
                   borderRadius: 2,
                   height: 28,
                 }}
-                disabled={!file || fetching }
+                disabled={!file || fetching}
               >
                 {fetching ? "Fetching..." : "Fetch"}
               </Button>
@@ -329,26 +442,73 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
         </Box>
       </BigDrawer>
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <Stack spacing={2} sx={{ p: 3 }}>
-          <Typography variant="subtitle1">
+        <DialogTitle sx={{ background: "#0d94aeff", color: "#fff" }}>
+          Confirmation
+        </DialogTitle>
+        <DialogContent>
+          <Typography>
             Are you sure you want to add {selectedRows.length} selected record
             {selectedRows.length > 1 ? "s" : ""}?
           </Typography>
-          <Stack direction="row" spacing={2} justifyContent="flex-end">
-            <Button variant="outlined" onClick={() => setConfirmOpen(false)}>
-              Cancel
-            </Button>
-            <Button
-              variant="contained"
-              onClick={() => {
-                handleAddSelected(); // call your existing API function
-                setConfirmOpen(false); // close dialog
-              }}
-            >
-              Yes, Add
-            </Button>
-          </Stack>
-        </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button variant="outlined" onClick={() => setConfirmOpen(false)}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={() => {
+              handleAddSelected(); // call your existing API function
+              setConfirmOpen(false); // close dialog
+            }}
+          >
+            Yes, Add
+          </Button>
+        </DialogActions>
+      </Dialog>
+      {/* Duplicate dialog box */}
+      <Dialog
+        open={duplicateDialogOpen}
+        onClose={() => setDuplicateDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>
+          <Typography variant="h6" color="error">
+            Duplicate Entries Found
+          </Typography>
+        </DialogTitle>
+
+        <DialogContent>
+          <Typography sx={{ mb: 2 }}>{duplicateMessage}</Typography>
+
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell sx={{ fontWeight: "bold" }}>Vendor Code</TableCell>
+                <TableCell sx={{ fontWeight: "bold" }}>Plant</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {duplicateRows.map((row, index) => (
+                <TableRow key={index}>
+                  <TableCell>{row.VendorCD}</TableCell>
+                  <TableCell>{row.Plant}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            onClick={() => setDuplicateDialogOpen(false)}
+            variant="contained"
+            color="primary"
+          >
+            OK
+          </Button>
+        </DialogActions>
       </Dialog>
     </>
   );

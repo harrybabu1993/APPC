@@ -41,7 +41,7 @@ export default function FilterDropdown({
   minWidth,
   maxMenuHeight = 500,
   disabled = false,
-  maxTagChars = 13,
+  maxTagChars = 15,
 }) {
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
@@ -316,7 +316,7 @@ export default function FilterDropdown({
                       size="small"
                       sx={{ mr: 1 }}
                     />
-                    <Typography sx={{ fontSize: 12 }}>{opt.label}</Typography>
+                    <Typography sx={{ fontSize: 11.5}}>{opt.label}</Typography>
                   </ListItem>
                 );
               })}

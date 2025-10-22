@@ -204,7 +204,7 @@ export default function Toolbar({
         justifyContent={isNarrow ? "flex-start" : "space-between"}
         sx={{
           backgroundColor: "#fbfbfbff",
-          maxWidth: '100%',
+          maxWidth: "100%",
           position: "relative",
           zIndex: 150,
           padding: isNarrow ? "8px 8px 10px" : "0",
@@ -403,7 +403,7 @@ export default function Toolbar({
                   style={{
                     width: "100%",
                     height: 15,
-                    maxHeight:60,
+                    maxHeight: 60,
                     padding: 10,
                     borderRadius: 5,
                     boxSizing: "border-box",
@@ -428,8 +428,8 @@ export default function Toolbar({
                 minWidth={300}
               />
               <FilterDropdown
-                width={150}
-                placeholder="Select SAM"
+                width={200}
+                placeholder="Select SAM Email"
                 options={SAMOptions}
                 value={filterForm.SAMs}
                 onChange={(val) =>
@@ -542,16 +542,16 @@ export default function Toolbar({
           }}
         />
       </Stack>
-      <Stack direction="row" alignItems="center" px={1}>
+      <Stack direction="row" alignItems="flex-start" px={1}>
         <Stack
           direction={isNarrow ? "row" : "column"}
           spacing={1}
-          alignItems="center"
+          alignItems="flex-start"
         >
-          {/* Pace/Dash Supplier boxes here */}
-
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography variant="caption">Include Deactivated Record:</Typography>
+            <Typography variant="caption">
+              Include Deactivated Record:
+            </Typography>
             <Switch
               checked={includeDeactivated}
               onChange={() => handleToggleDeactivated()}
@@ -574,8 +574,8 @@ export default function Toolbar({
           sx={{
             height: "100%",
             textDecoration: "underline",
+            fontSize: "12px !important",
             // fontStyle: "italic",
-            padding: "0.5rem",
           }}
           onClick={handleResetGridFilter}
         >
