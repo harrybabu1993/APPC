@@ -105,7 +105,7 @@ export default function Toolbar({
   const handleSearch = () => {
     if (GetAPPCSupplierList) {
       const payload = {
-        VendorCodes: filterForm.VendorCodes || "" ,
+        VendorCodes: filterForm.VendorCodes || "",
         VendorNames: filterForm.VendorNames
           ? Array.isArray(filterForm.VendorNames)
             ? filterForm.VendorNames
@@ -204,10 +204,11 @@ export default function Toolbar({
         justifyContent={isNarrow ? "flex-start" : "space-between"}
         sx={{
           backgroundColor: "#fbfbfbff",
+          maxWidth: '100%',
           position: "relative",
           zIndex: 150,
           padding: isNarrow ? "8px 8px 10px" : "0",
-          height: isNarrow ? "auto" : 64,
+          // height: isNarrow ? "auto" : 65,
         }}
       >
         {/* Row 1: Left group */}
@@ -336,7 +337,11 @@ export default function Toolbar({
             >
               <Typography
                 variant="caption"
-                sx={{  fontSize: { xs: "10px", lg: "10px", xl: "12px" }, fontWeight: 400, lineHeight: 1 }}
+                sx={{
+                  fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                  fontWeight: 400,
+                  lineHeight: 1,
+                }}
               >
                 DASH Supplier :
               </Typography>
@@ -386,6 +391,7 @@ export default function Toolbar({
                 <TextareaAutosize
                   aria-label="Vendor IDs"
                   minRows={2}
+                  maxRows={2}
                   placeholder="Enter vendor code "
                   value={filterForm.VendorCodes}
                   onChange={(e) =>
@@ -397,6 +403,7 @@ export default function Toolbar({
                   style={{
                     width: "100%",
                     height: 15,
+                    maxHeight:60,
                     padding: 10,
                     borderRadius: 5,
                     boxSizing: "border-box",
@@ -405,7 +412,7 @@ export default function Toolbar({
                     border: "1px solid rgba(52,125,162,0.35)",
                     boxShadow: open ? 3 : 0,
                     resize: "vertical",
-                    overflow: "auto",
+                    overflowY: "auto",
                   }}
                 />
               </Box>
@@ -442,14 +449,14 @@ export default function Toolbar({
                 }
               /> */}
               <FilterDropdown
-              width={150}
-              placeholder="Select Plant"
-              options={plantOptions}
-              value={filterForm.Plants}
-              onChange={(val) =>
-                setFilterForm((prev) => ({ ...prev, Plants: val }))
-              }
-            />
+                width={150}
+                placeholder="Select Plant"
+                options={plantOptions}
+                value={filterForm.Plants}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({ ...prev, Plants: val }))
+                }
+              />
               {/* <FilterDropdown
               width={194}
               placeholder="Select Global Pace Eligibility"
@@ -544,7 +551,7 @@ export default function Toolbar({
           {/* Pace/Dash Supplier boxes here */}
 
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography variant="caption">Include Deactive:</Typography>
+            <Typography variant="caption">Include Deactivated Record:</Typography>
             <Switch
               checked={includeDeactivated}
               onChange={() => handleToggleDeactivated()}
@@ -552,6 +559,15 @@ export default function Toolbar({
             />
           </Box>
         </Stack>
+        <Box
+          sx={{
+            width: "1.5px",
+            height: "20px",
+            backgroundColor: "primary.main",
+            opacity: "0.2",
+            display: isNarrow ? "none" : "block",
+          }}
+        />
         <Button
           variant="text"
           color="secondary"
@@ -563,7 +579,7 @@ export default function Toolbar({
           }}
           onClick={handleResetGridFilter}
         >
-          Clear Filters
+          Clear Table Filters
         </Button>
       </Stack>
     </>

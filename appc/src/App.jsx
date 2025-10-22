@@ -1,5 +1,13 @@
 import "./App.css";
-import { Typography, Stack, Box, Paper, Snackbar, Alert } from "@mui/material";
+import {
+  Typography,
+  Stack,
+  Box,
+  Paper,
+  Snackbar,
+  Alert,
+  Backdrop,
+} from "@mui/material";
 import Copyright from "./components/Shared/copyright/Copyright";
 import TopNavHeader from "./components/Shared/Header/TopNavHeader";
 import { useState, useMemo } from "react";
@@ -9,9 +17,12 @@ import DashContracting from "./Pages/FourApps/DashContracting/DashContracting";
 import AppSupplierList from "./Pages/FourApps/AppSupplierList/AppSupplierList";
 import { useSelector } from "react-redux";
 import { setNotification } from "./Services/service";
+import { BeatLoader } from "react-spinners";
 
 function App() {
   const [selectedTab, setSelectedTab] = useState(3);
+  const loading = useSelector((state) => state.loading);
+
   const tabComponents = useMemo(
     () => [AppContracting, PaceContracting, DashContracting, AppSupplierList],
     []
@@ -63,6 +74,14 @@ function App() {
           {notification.message}
         </Alert>
       </Snackbar>
+      {loading > 0 && (
+        <Backdrop
+          open={loading > 0}
+          sx={{ color: "#fff", zIndex: 1000, direction: "column" }}
+        >
+          <BeatLoader color="#baf2f4" />
+        </Backdrop>
+      )}
     </>
   );
 }

@@ -766,12 +766,6 @@ export default function AppList() {
       <MassUploadDialog
         open={openMassUpload}
         onClose={handleCloseMassUpload}
-        onAdd={() => {
-          /* TODO: implement mass add */
-        }}
-        onReset={() => {
-          /* TODO: implement mass reset */
-        }}
       />
 
       {/* Edit Drawer placeholder (to be implemented) */}

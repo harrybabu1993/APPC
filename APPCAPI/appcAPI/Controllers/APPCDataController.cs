@@ -889,7 +889,7 @@ namespace appcAPI.Controllers
 
                     if (!string.IsNullOrEmpty(outflag))
                     {
-                        if (outflag.Contains("Success", StringComparison.OrdinalIgnoreCase))
+                        if (outflag.Contains("Request Added Sucessfully", StringComparison.OrdinalIgnoreCase))
                             return Ok(outflag);
                         else
                             return BadRequest(outflag);

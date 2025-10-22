@@ -183,8 +183,8 @@ export const columnDefs = (GetAPPCSupplierList) => [
   {
     headerName: "Active Status",
     field: "Status",
-    width: 120,
-    minWidth: 120,
+    width: 128,
+    minWidth: 128,
     pinned: "left",
     lockPinned: true,
     filter: true,

@@ -70,9 +70,9 @@ export default function BulkAction({
           color="success"
           sx={{
             borderRadius: 1,
-            backgroundColor: "#cbf0caff",
+            backgroundColor: "#e5fce3ff",
             "&:hover": {
-              backgroundColor: "#219f41ff",
+              backgroundColor: "#baffccff",
             },
           }}
           onClick={() => UpdateStatus("Active")}
