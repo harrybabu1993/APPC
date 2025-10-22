@@ -657,7 +657,7 @@ namespace appcAPI.Controllers
 
             try
             {
-                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+               
                 var extension = Path.GetExtension(file.FileName);
                 if (extension.ToLower() != ".xlsx")
                 {
@@ -706,7 +706,7 @@ namespace appcAPI.Controllers
                 var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
 
                  var GolbalPcaeeligibleValidation = new HashSet<string> { "Eligible", "Eligible but not onboarded", "Not Eligible, POR not aligned", "N/A, Non-PACE Supplier" };
-
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 var headers = new List<string>();
                 var headerToIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
@@ -833,9 +833,9 @@ namespace appcAPI.Controllers
                 if (result == "Successfully Validated.")
                 {
                     var supplierList = resultTable.AsEnumerable()
-                        .Select(row => resultTable.Columns.Cast<DataColumn>()
-                            .ToDictionary(col => col.ColumnName, col => row[col])
-                        ).ToList();
+                       .Select(row => resultTable.Columns.Cast<DataColumn>()
+                           .ToDictionary(col => col.ColumnName, col => row[col])
+                       ).ToList();
 
                     return Ok(supplierList);
                    
@@ -848,6 +848,65 @@ namespace appcAPI.Controllers
             catch (Exception ex)
             {
                 return BadRequest($"An error occurred: {ex.Message}");
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> InsertMassUpload(MasssuploadInsert formdata)
+        {
+            if (formdata == null || formdata.TempIds.Length <= 0)
+            {
+                return BadRequest("Select Any one record.");
+            }
+
+            string TempIds = string.Empty;
+
+            if (formdata.TempIds.Length > 0)
+            {
+                TempIds = string.Join("|", formdata.TempIds);
+            }
+            string userName = await _unitOfWork.Users.GetUserName();
+
+            using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
+            {
+                try
+                {
+                    SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_MassUpload]", sqlConnection);
+                    sqlCommand.CommandType = CommandType.StoredProcedure;
+
+                    sqlCommand.Parameters.AddWithValue("@TempIds", TempIds);
+                    sqlCommand.Parameters.AddWithValue("@GUID", formdata.GUID);
+                    sqlCommand.Parameters.AddWithValue("@UserID", userName);
+                    sqlCommand.Parameters.AddWithValue("@Flag", 2);
+
+                    SqlParameter outflagParameter = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
+                    outflagParameter.Direction = ParameterDirection.Output;
+
+                    await sqlConnection.OpenAsync();
+                    await _unitOfWork.DB.GetDataTable(sqlCommand);
+
+                    string outflag = outflagParameter.Value?.ToString();
+
+                    if (!string.IsNullOrEmpty(outflag))
+                    {
+                        if (outflag.Contains("Success", StringComparison.OrdinalIgnoreCase))
+                            return Ok(outflag);
+                        else
+                            return BadRequest(outflag);
+                    }
+                    else
+                    {
+                        return BadRequest("Some error occurred while inserting data.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return BadRequest(ex.Message);
+                }
+                finally
+                {
+                    sqlConnection.Close();
+                }
             }
         }
 
