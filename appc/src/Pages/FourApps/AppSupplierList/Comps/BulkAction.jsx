@@ -4,6 +4,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
 import BlockIcon from "@mui/icons-material/Block";
 import { CheckCircle } from "@mui/icons-material";
+import useUser from "../../../../UserProvider/useUser";
 
 export default function BulkAction({
   selectedCount = 0,
@@ -11,6 +12,7 @@ export default function BulkAction({
   UpdateStatus,
   onClose,
 }) {
+  const user = useUser();
   return (
     <MuiStack
       direction="row"
@@ -36,15 +38,18 @@ export default function BulkAction({
 
       {/* Action buttons next */}
       <MuiStack direction="row" spacing={1} alignItems="center">
-        <Button
-          variant="contained"
-          color="error"
-          sx={{ borderRadius: 1 }}
-          onClick={onDelete}
-          startIcon={<DeleteIcon />}
-        >
-          Delete ({selectedCount})
-        </Button>
+        {user.isAdmin && (
+          <Button
+            variant="contained"
+            color="error"
+            sx={{ borderRadius: 1 }}
+            onClick={onDelete}
+            startIcon={<DeleteIcon />}
+          >
+            Delete ({selectedCount})
+          </Button>
+        )}
+
         <Button
           variant="outlined"
           color="error"
@@ -55,7 +60,7 @@ export default function BulkAction({
               backgroundColor: "#f9d6d6",
             },
           }}
-          onClick={()=>UpdateStatus('Deactive')}
+          onClick={() => UpdateStatus("Deactive")}
           startIcon={<BlockIcon />}
         >
           Deactivate ({selectedCount})
@@ -70,7 +75,7 @@ export default function BulkAction({
               backgroundColor: "#219f41ff",
             },
           }}
-          onClick={()=>UpdateStatus('Active')}
+          onClick={() => UpdateStatus("Active")}
           startIcon={<CheckCircle />}
         >
           Activate ({selectedCount})

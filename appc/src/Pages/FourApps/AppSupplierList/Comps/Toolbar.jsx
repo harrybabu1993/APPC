@@ -23,6 +23,7 @@ import IconLabelButton, {
 } from "../../../../components/Shared/Buttons/IconLabelButton";
 import FilterDropdown from "../../../../components/Shared/FilterDropdown";
 import MultiVendorIdInput from "./MultiVendorIdInput";
+import useUser from "../../../../UserProvider/useUser";
 
 export default function Toolbar({
   rowData,
@@ -36,6 +37,7 @@ export default function Toolbar({
   GetAPPCSupplierList,
 }) {
   const theme = useTheme();
+  const user = useUser();
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
   const [includeDeactivated, setIncludeDeactivated] = useState(false);
 
@@ -200,60 +202,67 @@ export default function Toolbar({
         width={isNarrow ? "100%" : "unset"}
         justifyContent={"space-between"}
       >
-        <Stack
-          direction="row"
-          alignItems="center"
-          spacing={1}
-          flexWrap="wrap"
-          sx={{
-            width: isNarrow ? "100%" : "auto",
-            minHeight: 44,
-            marginLeft: { xs: "0", lg: "0.5rem", xl: "1rem" },
-          }}
-        >
-          <IconLabelButtonGroup size="md">
-            <IconLabelButton
-              label="Add"
-              Icon={AddCircleOutlineOutlinedIcon}
-              color="primary"
-              onClick={onAddClick}
-            />
-            <IconLabelButton
-              label="Actions"
-              Icon={CheckBox}
-              color="error"
-              onClick={onEnterBulkMode}
-            />
-          </IconLabelButtonGroup>
-
-          <Box
+        {(user.isAdmin || user.isisContractingFocal) && (
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1}
+            flexWrap="wrap"
             sx={{
-              width: "1.5px",
-              height: "20px",
-              backgroundColor: "primary.main",
-              opacity: "0.2",
-              display: isNarrow ? "none" : "block",
+              width: isNarrow ? "100%" : "auto",
+              minHeight: 44,
+              marginLeft: { xs: "0", lg: "0.5rem", xl: "1rem" },
             }}
-          />
+          >
+            <IconLabelButtonGroup size="md">
+              <IconLabelButton
+                label="Add"
+                Icon={AddCircleOutlineOutlinedIcon}
+                color="primary"
+                onClick={onAddClick}
+              />
+              <IconLabelButton
+                label="Actions"
+                Icon={CheckBox}
+                color="error"
+                onClick={onEnterBulkMode}
+              />
+            </IconLabelButtonGroup>
 
-          <IconLabelButtonGroup size="md">
-            <IconLabelButton
-              label="Mass Upload"
-              Icon={FileUploadTwoTone}
-              color="primary"
-              onClick={onMassUploadClick}
+            <Box
               sx={{
-                marginLeft: "1rem",
-                marginRight: { xs: 0, lg: 0, xl: "1rem" },
+                width: "1.5px",
+                height: "20px",
+                backgroundColor: "primary.main",
+                opacity: "0.2",
+                display: isNarrow ? "none" : "block",
               }}
             />
-            <IconLabelButton
-              label="Export"
-              Icon={FileDownload}
-              color="primary"
-            />
-          </IconLabelButtonGroup>
-        </Stack>
+
+            <IconLabelButtonGroup size="md">
+              <IconLabelButton
+                label="Mass Upload"
+                Icon={FileUploadTwoTone}
+                color="primary"
+                onClick={onMassUploadClick}
+                sx={{
+                  marginLeft: "1rem",
+                  marginRight: { xs: 0, lg: 0, xl: "1rem" },
+                }}
+              />
+              {(user.isAdmin ||
+                user.isisContractingFocal ||
+                user.isFocal ||
+                user.isFocalWrite) && (
+                <IconLabelButton
+                  label="Export"
+                  Icon={FileDownload}
+                  color="primary"
+                />
+              )}
+            </IconLabelButtonGroup>
+          </Stack>
+        )}
 
         {/* summary boxes */}
         <Stack direction={isNarrow ? "row" : "column"}>

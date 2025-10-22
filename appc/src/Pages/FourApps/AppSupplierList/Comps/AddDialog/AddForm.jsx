@@ -10,6 +10,7 @@ import { setLoading, setNotification } from "../../../../../Services/service";
 import { Server } from "../../../../../../public/Environment/Server";
 import { Urls } from "../../../../../../public/Environment/Urls";
 import AddDialog from "./AddDialog";
+import useUser from "../../../../../UserProvider/useUser";
 
 function SectionTitle({ number, children }) {
   const theme = useTheme();
@@ -137,6 +138,7 @@ export default forwardRef(function VendorForm(
   ref
 ) {
   const theme = useTheme();
+  const user = useUser();
   const [dropdowns, setDropdowns] = useState(initialDropdowns);
 
   // Internal state for edit mode (when initialValues provided without form/setForm)
@@ -1455,6 +1457,7 @@ export default forwardRef(function VendorForm(
                   onChange={(e) => setField("App_Focal", e.target.value)}
                   onBlur={() => markTouched("App_Focal")}
                   sx={selectSx(form.App_Focal)}
+                  disabled={user.isContractingFocal}
                 >
                   <option value="" disabled>
                     Select
@@ -1467,6 +1470,7 @@ export default forwardRef(function VendorForm(
                   ))}
                 </Box>
               </FieldRow>
+
               <FieldRow label="Strategy Segment">
                 <Box
                   component="input"

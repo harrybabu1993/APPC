@@ -8,7 +8,7 @@ export default function UserProvider({ children }) {
     ...userDetails,
     isAdmin: userDetails.role === "Admin" && userDetails.isActive,
     isFocal: userDetails.role === "APPFocal" && userDetails.isActive,
-    isUser: userDetails.role === "User" && userDetails.isActive,
+    isFocalWrite: userDetails.role === "APPFocal-Write" && userDetails.isActive,
     isContractingFocal:
       userDetails.role === "APPContractingFocal" && userDetails.isActive,
   };
