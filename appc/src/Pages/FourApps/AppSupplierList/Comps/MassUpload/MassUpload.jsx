@@ -17,6 +17,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
   const [stats, setStats] = useState({ total: 0 });
   const [loading, setLoading] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
+  const gridApiRef = useRef(null);
 
   const handleChooseClick = () => {
     // Clear previous selection before opening file dialog
@@ -268,6 +269,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
             columnDefs={gridColumns}
             loading={loading}
             bulkMode={true}
+            gridApiRef={gridApiRef}
             defaultSelectAll
             onSelectionChanged={(count, selected) => {
               setSelectedRows(selected || []);

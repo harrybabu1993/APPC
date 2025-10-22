@@ -8,6 +8,8 @@ import {
   IconButton,
   Typography,
   Switch,
+  InputLabel,
+  TextareaAutosize,
 } from "@mui/material";
 import {
   CheckBox,
@@ -35,6 +37,7 @@ export default function Toolbar({
   hideFilters = false,
   originalData,
   GetAPPCSupplierList,
+  gridApiRef,
 }) {
   const theme = useTheme();
   const user = useUser();
@@ -102,7 +105,7 @@ export default function Toolbar({
   const handleSearch = () => {
     if (GetAPPCSupplierList) {
       const payload = {
-        VendorCodes: filterForm.VendorCodes || [],
+        VendorCodes: filterForm.VendorCodes || "" ,
         VendorNames: filterForm.VendorNames
           ? Array.isArray(filterForm.VendorNames)
             ? filterForm.VendorNames
@@ -127,6 +130,7 @@ export default function Toolbar({
 
   // Reset filters
   const handleReset = () => {
+    // gridApiRef?.current?.setFilterModel(null);
     setFilterForm(initialFilterForm);
     setIncludeDeactivated(false);
 
@@ -137,6 +141,17 @@ export default function Toolbar({
 
     if (GetAPPCSupplierList) {
       GetAPPCSupplierList(initialFilterForm);
+    }
+  };
+
+  const handleResetGridFilter = () => {
+    gridApiRef?.current?.setFilterModel(null);
+    setFilterForm(initialFilterForm);
+    setIncludeDeactivated(false);
+
+    if (originalData?.length) {
+      const activeRows = originalData.filter((row) => row.Status === "Active");
+      setRowData(activeRows);
     }
   };
 
@@ -179,240 +194,254 @@ export default function Toolbar({
   }, [originalData]);
 
   return (
-    <Stack
-      direction="row"
-      flexWrap="wrap"
-      gap={1}
-      flex={1}
-      alignItems="center"
-      justifyContent={isNarrow ? "flex-start" : "space-between"}
-      sx={{
-        backgroundColor: "#fbfbfbff",
-        position: "relative",
-        zIndex: 150,
-        padding: isNarrow ? "8px 8px 10px" : "0",
-        height: isNarrow ? "auto" : 64,
-      }}
-    >
-      {/* Row 1: Left group */}
+    <>
       <Stack
         direction="row"
+        flexWrap="wrap"
+        gap={1}
+        flex={1}
         alignItems="center"
-        gap={isNarrow ? "unset" : 2}
-        width={isNarrow ? "100%" : "unset"}
-        justifyContent={"space-between"}
+        justifyContent={isNarrow ? "flex-start" : "space-between"}
+        sx={{
+          backgroundColor: "#fbfbfbff",
+          position: "relative",
+          zIndex: 150,
+          padding: isNarrow ? "8px 8px 10px" : "0",
+          height: isNarrow ? "auto" : 64,
+        }}
       >
-        {(user.isAdmin || user.isisContractingFocal) && (
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={1}
-            flexWrap="wrap"
-            sx={{
-              width: isNarrow ? "100%" : "auto",
-              minHeight: 44,
-              marginLeft: { xs: "0", lg: "0.5rem", xl: "1rem" },
-            }}
-          >
-            <IconLabelButtonGroup size="md">
-              <IconLabelButton
-                label="Add"
-                Icon={AddCircleOutlineOutlinedIcon}
-                color="primary"
-                onClick={onAddClick}
-              />
-              <IconLabelButton
-                label="Actions"
-                Icon={CheckBox}
-                color="error"
-                onClick={onEnterBulkMode}
-              />
-            </IconLabelButtonGroup>
-
-            <Box
-              sx={{
-                width: "1.5px",
-                height: "20px",
-                backgroundColor: "primary.main",
-                opacity: "0.2",
-                display: isNarrow ? "none" : "block",
-              }}
-            />
-
-            <IconLabelButtonGroup size="md">
-              <IconLabelButton
-                label="Mass Upload"
-                Icon={FileUploadTwoTone}
-                color="primary"
-                onClick={onMassUploadClick}
-                sx={{
-                  marginLeft: "1rem",
-                  marginRight: { xs: 0, lg: 0, xl: "1rem" },
-                }}
-              />
-              {(user.isAdmin ||
-                user.isisContractingFocal ||
-                user.isFocal ||
-                user.isFocalWrite) && (
-                <IconLabelButton
-                  label="Export"
-                  Icon={FileDownload}
-                  color="primary"
-                />
-              )}
-            </IconLabelButtonGroup>
-          </Stack>
-        )}
-
-        {/* summary boxes */}
-        <Stack direction={isNarrow ? "row" : "column"}>
-          <Box
-            onClick={() => handleQuickFilter("PACE")}
-            sx={{
-              cursor: "pointer",
-              backgroundColor: "rgb(87, 156, 191)",
-              color: "white",
-              padding: "8px 12px",
-              fontSize: "12px",
-              minWidth: isNarrow ? "100px" : "80px",
-              textAlign: "center",
-              height: "100%",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 0.5,
-            }}
-          >
-            <Typography
-              variant="caption"
-              sx={{
-                fontSize: { xs: "10px", lg: "10px", xl: "12px" },
-                fontWeight: 400,
-                lineHeight: 1,
-              }}
-            >
-              PACE Supplier :
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{ fontSize: "16px", fontWeight: 700, lineHeight: 1 }}
-            >
-              {paceSupplierCount}
-            </Typography>
-          </Box>
-
-          <Box
-            onClick={() => handleQuickFilter("DASH")}
-            sx={{
-              cursor: "pointer",
-              backgroundColor: "rgb(243, 208, 117)",
-              color: "black",
-              padding: "8px 12px",
-              fontSize: "12px",
-              minWidth: isNarrow ? "100px" : "80px",
-              textAlign: "center",
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              gap: 0.5,
-              height: "100%",
-            }}
-          >
-            <Typography
-              variant="caption"
-              sx={{ fontSize: "10px", fontWeight: 400, lineHeight: 1 }}
-            >
-              DASH Supplier :
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{ fontSize: "16px", fontWeight: 700, lineHeight: 1 }}
-            >
-              {dashSupplierCount}
-            </Typography>
-          </Box>
-        </Stack>
-      </Stack>
-      <Stack
-        direction={isNarrow ? "row" : "column"}
-        spacing={1}
-        alignItems="center"
-      >
-        {/* Pace/Dash Supplier boxes here */}
-
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Typography variant="caption">Include Deactivated:</Typography>
-          <Switch
-            checked={includeDeactivated}
-            onChange={() => handleToggleDeactivated()}
-            size="small"
-          />
-        </Box>
-      </Stack>
-      {/* Row 2: Filters + buttons  */}
-      {!hideFilters && (
+        {/* Row 1: Left group */}
         <Stack
           direction="row"
           alignItems="center"
-          justifyContent={isNarrow ? "center" : "unset"}
-          gap={1}
-          sx={{
-            ...(isNarrow && { flexBasis: "100%", width: "100%", mt: 1 }),
-            paddingY: isNarrow ? 0 : 1,
-            paddingRight: isNarrow ? 0 : 1,
-          }}
+          gap={isNarrow ? "unset" : 2}
+          width={isNarrow ? "100%" : "unset"}
+          justifyContent={"space-between"}
         >
-          {/* Filters group */}
-          <Box
+          {(user.isAdmin || user.isisContractingFocal) && (
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={1}
+              flexWrap="wrap"
+              sx={{
+                width: isNarrow ? "100%" : "auto",
+                minHeight: 44,
+                marginLeft: { xs: "0", lg: "0.5rem", xl: "1rem" },
+              }}
+            >
+              <IconLabelButtonGroup size="md">
+                <IconLabelButton
+                  label="Add"
+                  Icon={AddCircleOutlineOutlinedIcon}
+                  color="primary"
+                  onClick={onAddClick}
+                />
+                <IconLabelButton
+                  label="Actions"
+                  Icon={CheckBox}
+                  color="error"
+                  onClick={onEnterBulkMode}
+                />
+              </IconLabelButtonGroup>
+
+              <Box
+                sx={{
+                  width: "1.5px",
+                  height: "20px",
+                  backgroundColor: "primary.main",
+                  opacity: "0.2",
+                  display: isNarrow ? "none" : "block",
+                }}
+              />
+
+              <IconLabelButtonGroup size="md">
+                <IconLabelButton
+                  label="Mass Upload"
+                  Icon={FileUploadTwoTone}
+                  color="primary"
+                  onClick={onMassUploadClick}
+                  sx={{
+                    marginLeft: "1rem",
+                    marginRight: { xs: 0, lg: 0, xl: "1rem" },
+                  }}
+                />
+                {(user.isAdmin ||
+                  user.isisContractingFocal ||
+                  user.isFocal ||
+                  user.isFocalWrite) && (
+                  <IconLabelButton
+                    label="Export"
+                    Icon={FileDownload}
+                    color="primary"
+                  />
+                )}
+              </IconLabelButtonGroup>
+            </Stack>
+          )}
+
+          {/* summary boxes */}
+          <Stack direction={isNarrow ? "row" : "column"}>
+            <Box
+              onClick={() => handleQuickFilter("PACE")}
+              sx={{
+                cursor: "pointer",
+                backgroundColor: "rgb(87, 156, 191)",
+                color: "white",
+                padding: "8px 12px",
+                fontSize: "12px",
+                minWidth: isNarrow ? "100px" : "80px",
+                textAlign: "center",
+                height: "100%",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: 0.5,
+              }}
+            >
+              <Typography
+                variant="caption"
+                sx={{
+                  fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                  fontWeight: 400,
+                  lineHeight: 1,
+                }}
+              >
+                PACE Supplier :
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{ fontSize: "16px", fontWeight: 700, lineHeight: 1 }}
+              >
+                {paceSupplierCount}
+              </Typography>
+            </Box>
+
+            <Box
+              onClick={() => handleQuickFilter("DASH")}
+              sx={{
+                cursor: "pointer",
+                backgroundColor: "rgb(243, 208, 117)",
+                color: "black",
+                padding: "8px 12px",
+                fontSize: "12px",
+                minWidth: isNarrow ? "100px" : "80px",
+                textAlign: "center",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: 0.5,
+                height: "100%",
+              }}
+            >
+              <Typography
+                variant="caption"
+                sx={{  fontSize: { xs: "10px", lg: "10px", xl: "12px" }, fontWeight: 400, lineHeight: 1 }}
+              >
+                DASH Supplier :
+              </Typography>
+              <Typography
+                variant="body2"
+                sx={{ fontSize: "16px", fontWeight: 700, lineHeight: 1 }}
+              >
+                {dashSupplierCount}
+              </Typography>
+            </Box>
+          </Stack>
+        </Stack>
+
+        {/* Row 2: Filters + buttons  */}
+        {!hideFilters && (
+          <Stack
+            direction="row"
+            alignItems="flex-Start"
+            justifyContent={isNarrow ? "center" : "unset"}
+            gap={1}
             sx={{
-              display: "flex",
-              flexDirection: "row",
-              flexWrap: "wrap",
-              alignItems: "stretch",
-              gap: 1,
+              ...(isNarrow && { flexBasis: "100%", width: "100%", mt: 1 }),
+              paddingY: isNarrow ? 0 : 1,
+              paddingRight: isNarrow ? 0 : 1,
             }}
           >
-            <Box sx={{ height: 40, flexShrink: 0 }}>
-              <MultiVendorIdInput
-                width={150}
-                onChange={(vals) =>
-                  setFilterForm((prev) => ({ ...prev, VendorCodes: vals }))
+            {/* Filters group */}
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "row",
+                flexWrap: "wrap",
+                alignItems: "stretch",
+                gap: 1,
+              }}
+            >
+              {/* <Box sx={{ height: 40, flexShrink: 0 }}>
+                <MultiVendorIdInput
+                  width={150}
+                  onChange={(vals) =>
+                    setFilterForm((prev) => ({ ...prev, VendorCodes: vals }))
+                  }
+                  value={filterForm.VendorCodes}
+                />
+              </Box> */}
+              <Box>
+                <TextareaAutosize
+                  aria-label="Vendor IDs"
+                  minRows={2}
+                  placeholder="Enter vendor code "
+                  value={filterForm.VendorCodes}
+                  onChange={(e) =>
+                    setFilterForm((prev) => ({
+                      ...prev,
+                      VendorCodes: e.target.value,
+                    }))
+                  }
+                  style={{
+                    width: "100%",
+                    height: 15,
+                    padding: 10,
+                    borderRadius: 5,
+                    boxSizing: "border-box",
+                    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+                    background: "#F4FBFF",
+                    border: "1px solid rgba(52,125,162,0.35)",
+                    boxShadow: open ? 3 : 0,
+                    resize: "vertical",
+                    overflow: "auto",
+                  }}
+                />
+              </Box>
+
+              <FilterDropdown
+                width={175}
+                placeholder="Select Vendor Name"
+                options={vendorOptions}
+                value={filterForm.VendorNames}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({ ...prev, VendorNames: val }))
                 }
-                value={filterForm.VendorCodes}
+                minWidth={300}
               />
-            </Box>
-            <FilterDropdown
-              width={175}
-              placeholder="Select Vendor Name"
-              options={vendorOptions}
-              value={filterForm.VendorNames}
-              onChange={(val) =>
-                setFilterForm((prev) => ({ ...prev, VendorNames: val }))
-              }
-              minWidth={300}
-            />
-            <FilterDropdown
-              width={150}
-              placeholder="Select SAM"
-              options={SAMOptions}
-              value={filterForm.SAMs}
-              onChange={(val) =>
-                setFilterForm((prev) => ({ ...prev, SAMs: val }))
-              }
-            />
-            <FilterDropdown
-              width={194}
-              placeholder="Select APP Contracting Focal"
-              options={focalOptions}
-              value={filterForm.AppContractingFocals}
-              onChange={(val) =>
-                setFilterForm((prev) => ({
-                  ...prev,
-                  AppContractingFocals: val,
-                }))
-              }
-            />
-            {/* <FilterDropdown
+              <FilterDropdown
+                width={150}
+                placeholder="Select SAM"
+                options={SAMOptions}
+                value={filterForm.SAMs}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({ ...prev, SAMs: val }))
+                }
+              />
+              {/* <FilterDropdown
+                width={194}
+                placeholder="Select APP Contracting Focal"
+                options={focalOptions}
+                value={filterForm.AppContractingFocals}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({
+                    ...prev,
+                    AppContractingFocals: val,
+                  }))
+                }
+              /> */}
+              <FilterDropdown
               width={150}
               placeholder="Select Plant"
               options={plantOptions}
@@ -420,8 +449,8 @@ export default function Toolbar({
               onChange={(val) =>
                 setFilterForm((prev) => ({ ...prev, Plants: val }))
               }
-            /> */}
-            {/* <FilterDropdown
+            />
+              {/* <FilterDropdown
               width={194}
               placeholder="Select Global Pace Eligibility"
               options={globalPaceOptions}
@@ -433,82 +462,117 @@ export default function Toolbar({
                 }))
               }
             /> */}
-          </Box>
+            </Box>
 
-          {/* Action buttons */}
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: "row",
-              gap: 1,
-              alignItems: "stretch",
-              height: 36,
-            }}
-          >
-            <IconButton
-              size="small"
-              onClick={handleSearch}
-              aria-label="search"
+            {/* Action buttons */}
+            <Box
               sx={{
-                p: 1,
-                backgroundColor: "primary.main",
-                color: "#fff",
-                borderRadius: "8px",
-                width: 36,
-                height: 36,
                 display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                "&:hover": {
-                  backgroundColor: "primary.dark",
-                },
+                flexDirection: "row",
+                gap: 1,
+                alignItems: "stretch",
+                height: 36,
               }}
             >
-              <SearchRounded fontSize="small" />
-            </IconButton>
-            <Button
-              variant="text"
-              color="secondary"
-              sx={{
-                height: "100%",
-                textDecoration: "underline",
-                // fontStyle: "italic",
-                padding: "0.5rem",
-              }}
-              onClick={handleReset}
-            >
-              Reset
-            </Button>
+              <IconButton
+                size="small"
+                onClick={handleSearch}
+                aria-label="search"
+                sx={{
+                  p: 1,
+                  backgroundColor: "primary.main",
+                  color: "#fff",
+                  borderRadius: "8px",
+                  width: 36,
+                  height: 36,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  "&:hover": {
+                    backgroundColor: "primary.dark",
+                  },
+                }}
+              >
+                <SearchRounded fontSize="small" />
+              </IconButton>
+              <Button
+                variant="text"
+                color="secondary"
+                sx={{
+                  height: "100%",
+                  textDecoration: "underline",
+                  // fontStyle: "italic",
+                  padding: "0.5rem",
+                }}
+                onClick={handleReset}
+              >
+                Reset
+              </Button>
 
-            <Button
-              variant="text"
-              color="primary"
-              sx={{
-                height: "100%",
-                textDecoration: "underline",
-                // fontStyle: "italic",
-                padding: "0.5rem",
-              }}
-              onClick={onMoreFiltersClick}
-              data-morefilters-toggle="true"
-            >
-              More Filters
-            </Button>
+              <Button
+                variant="text"
+                color="primary"
+                sx={{
+                  height: "100%",
+                  textDecoration: "underline",
+                  // fontStyle: "italic",
+                  padding: "0.5rem",
+                }}
+                onClick={onMoreFiltersClick}
+                data-morefilters-toggle="true"
+              >
+                More Filters
+              </Button>
+            </Box>
+          </Stack>
+        )}
+
+        {/* temp box for centering filter in big display */}
+        <Stack
+          sx={{
+            width: "9rem",
+            display: { xs: "none", lg: "none", xl: "block" },
+          }}
+        />
+      </Stack>
+      <Stack direction="row" alignItems="center" px={1}>
+        <Stack
+          direction={isNarrow ? "row" : "column"}
+          spacing={1}
+          alignItems="center"
+        >
+          {/* Pace/Dash Supplier boxes here */}
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography variant="caption">Include Deactive:</Typography>
+            <Switch
+              checked={includeDeactivated}
+              onChange={() => handleToggleDeactivated()}
+              size="small"
+            />
           </Box>
         </Stack>
-      )}
-
-      {/* temp box for centering filter in big display */}
-      <Stack
-        sx={{ width: "9rem", display: { xs: "none", lg: "none", xl: "block" } }}
-      />
-    </Stack>
+        <Button
+          variant="text"
+          color="secondary"
+          sx={{
+            height: "100%",
+            textDecoration: "underline",
+            // fontStyle: "italic",
+            padding: "0.5rem",
+          }}
+          onClick={handleResetGridFilter}
+        >
+          Clear Filters
+        </Button>
+      </Stack>
+    </>
   );
 }
 
 // Initial filter form
 const initialFilterForm = {
-  VendorCodes: [],
+  VendorCodes: "",
   VendorNames: [],
   SAMs: [],
   AppContractingFocals: [],

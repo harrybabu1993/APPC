@@ -677,25 +677,25 @@ namespace appcAPI.Controllers
         {
            "Vendor Code*",
            "Plant*",
-           "Region",
-           "Supplier Shipping Location",
+           //"Region",
+           //"Supplier Shipping Location",
            "Short Name for Amendment*",
             "Docusign*",
             "PACE CWID*",
              "DASH CWID*",
-             "4060 GST Agency Status",
+             //"4060 GST Agency Status",
             "APP Contracting Focal*",
             "PACE Workable Status*",
             "DASH Workable Status*",
-            "Global PACE Eligibility",
+            //"Global PACE Eligibility",
              "Consigned*",
-               "Comments",
-                "PACE Liability Term",
-             "DASH Liability Term",
-              "PACE LT",
-             "DASH LT",
+               //"Comments",
+             //   "PACE Liability Term",
+             //"DASH Liability Term",
+             // "PACE LT",
+             //"DASH LT",
         "Serialization Supplier*",
-                    "APP Focal"
+                    //"APP Focal"
         };
 
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
@@ -832,10 +832,10 @@ namespace appcAPI.Controllers
 
                 if (result == "Successfully Validated.")
                 {
-                    var supplierList = dataTable.AsEnumerable()
-                       .Select(row => dataTable.Columns.Cast<DataColumn>()
-                           .ToDictionary(col => col.ColumnName, col => row[col])
-                       ).ToList();
+                    var supplierList = resultTable.AsEnumerable()
+                        .Select(row => resultTable.Columns.Cast<DataColumn>()
+                            .ToDictionary(col => col.ColumnName, col => row[col])
+                        ).ToList();
 
                     return Ok(supplierList);
                    

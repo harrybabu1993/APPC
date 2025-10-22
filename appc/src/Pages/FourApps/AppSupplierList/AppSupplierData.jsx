@@ -214,7 +214,7 @@ export const columnDefs = (GetAPPCSupplierList) => [
             height: "100%",
           }}
         >
-          <div style={labelStyle}>{isActive ? "Activated" : "Deactivated"}</div>
+          <div style={labelStyle}>{isActive ? "Active" : "Deactive"}</div>
         </div>
       );
     },
@@ -282,7 +282,7 @@ export const columnDefs = (GetAPPCSupplierList) => [
   },
   {
     headerName: "PACE/DASH Agreement",
-    field: "agreement", // this can be dummy — we’ll use rowData directly
+    field: "pace_dash_agreement_signed", 
     cellStyle: () => ({
       ...singleLineStyle(),
       display: "flex",

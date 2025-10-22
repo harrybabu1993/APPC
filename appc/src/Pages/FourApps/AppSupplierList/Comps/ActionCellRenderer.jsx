@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, IconButton } from "@mui/material";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
+import useUser from "../../../../UserProvider/useUser";
 
 export default function ActionCellRenderer(props) {
   const bulkMode = props?.context?.bulkMode;
@@ -13,6 +14,7 @@ export default function ActionCellRenderer(props) {
       props.context.onEdit(props.data, props.node?.rowIndex, props);
     }
   };
+  const user = useUser();
 
   return (
     <Box
@@ -23,10 +25,12 @@ export default function ActionCellRenderer(props) {
         alignItems: "center",
       }}
     >
+     
       <IconButton
         className="row-edit-btn"
         size="small"
         color="primary"
+        disabled={user.isFocal}
         onClick={onEdit}
         sx={{
           padding: 0,

@@ -67,10 +67,10 @@ const Table = forwardRef(function Table(
     onSelectionChanged,
     defaultSelectAll = false,
     context = {},
+    gridApiRef,
   },
   ref
 ) {
-  const gridApiRef = useRef(null);
   const gridColumnApiRef = useRef(null);
   const containerRef = useRef(null);
   const effectiveColumnDefs = useMemo(() => {

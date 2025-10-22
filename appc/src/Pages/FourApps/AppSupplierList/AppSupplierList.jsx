@@ -55,6 +55,7 @@ export default function AppList() {
   const [samOptions, setSamOptions] = useState([]);
   const [focalOptions, setFocalOptions] = useState([]);
   const [plantOptions, setPlantOptions] = useState([]);
+  const gridApiRef = useRef(null);
   // const [agreementOptions, setAgreementOptions] = useState([]);
   const globalPaceOptions = [
     "Eligible",
@@ -69,9 +70,12 @@ export default function AppList() {
   const GetAPPCSupplierList = async (filters = {}, isSearch = false) => {
     setLoading(true);
     try {
+      console.log(filters.VendorCodes);
       // Ensure each filter array exists, or send empty array
       const payload = {
-        VendorCodes: filters.VendorCodes || [],
+        VendorCodes: !!filters.VendorCodes?.trim()
+          ? filters.VendorCodes?.split(/[,/\n]+/)
+          : [],
         VendorNames: filters.VendorNames || [],
         SAMs: filters.SAMs || [],
         AppContractingFocals: filters.AppContractingFocals || [],
@@ -423,6 +427,7 @@ export default function AppList() {
               onMoreFiltersClick={handleOpenMoreFilters}
               GetAPPCSupplierList={GetAPPCSupplierList}
               hideFilters={moreFiltersOpen}
+              gridApiRef={gridApiRef}
             />
           }
           back={
@@ -441,6 +446,7 @@ export default function AppList() {
           rowData={rowData}
           columnDefs={columnDefs(GetAPPCSupplierList)}
           loading={loading}
+          gridApiRef={gridApiRef}
           bulkMode={bulkMode}
           onSelectionChanged={handleSelectionChanged}
           context={{
