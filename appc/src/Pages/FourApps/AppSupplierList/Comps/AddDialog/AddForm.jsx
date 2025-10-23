@@ -140,6 +140,7 @@ export default forwardRef(function VendorForm(
   const theme = useTheme();
   const user = useUser();
   const [dropdowns, setDropdowns] = useState(initialDropdowns);
+  const notEditable = !user.isAdmin && !user.isContractingFocal;
 
   // Internal state for edit mode (when initialValues provided without form/setForm)
   const [internalForm, setInternalForm] = useState({
@@ -550,7 +551,7 @@ export default forwardRef(function VendorForm(
                   sx={inputBaseSx(
                     showError("VendorCode", (f) => !f.VendorCode)
                   )}
-                  disabled={readOnly}
+                  disabled={readOnly || notEditable}
                 />
                 {showError("VendorCode") && (
                   <Typography
@@ -640,7 +641,7 @@ export default forwardRef(function VendorForm(
                               ? t.palette.error.main
                               : t.palette.primary.main,
                         }}
-                        disabled={readOnly}
+                        disabled={readOnly || notEditable}
                       />
                       <Typography
                         sx={{
@@ -671,6 +672,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Region">
                 <Box
                   component="select"
+                  disabled={notEditable}
                   value={form.Region}
                   onChange={(e) => setField("Region", e.target.value)}
                   onBlur={() => markTouched("Region")}
@@ -689,6 +691,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Supplier Shipping Location">
                 <Box
                   component="select"
+                  disabled={notEditable}
                   value={form.Location}
                   onChange={(e) => setField("Location", e.target.value)}
                   onBlur={() => markTouched("Location")}
@@ -711,6 +714,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Short Name for Amendment" required>
                 <Box
                   component="input"
+                  disabled={notEditable}
                   type="text"
                   placeholder="Enter Amendement Name"
                   value={form.Short_name_for_amendement}
@@ -744,6 +748,7 @@ export default forwardRef(function VendorForm(
                       <Box
                         component="input"
                         type="radio"
+                        disabled={notEditable}
                         name="Docusign"
                         value={opt.value}
                         checked={form.Docusign === opt.value}
@@ -792,6 +797,7 @@ export default forwardRef(function VendorForm(
                     component="input"
                     type="text"
                     placeholder="Enter PACE CWID"
+                    disabled={notEditable}
                     value={form.Pace_CWID}
                     onChange={(e) => setField("Pace_CWID", e.target.value)}
                     onBlur={() => markTouched("Pace_CWID")}
@@ -817,6 +823,7 @@ export default forwardRef(function VendorForm(
                     component="input"
                     type="text"
                     placeholder="Enter DASH CWID"
+                    disabled={notEditable}
                     value={form.Dash_CWID}
                     onChange={(e) => setField("Dash_CWID", e.target.value)}
                     onBlur={() => markTouched("Dash_CWID")}
@@ -882,7 +889,7 @@ export default forwardRef(function VendorForm(
                     cursor: form.Plant.has("4060") ? "pointer" : "not-allowed",
                     opacity: form.Plant.has("4060") ? 1 : 0.6,
                   }}
-                  disabled={!form.Plant.has("4060")}
+                  disabled={!form.Plant.has("4060") || notEditable}
                 >
                   <option value="" disabled>
                     Select
@@ -906,6 +913,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="APP Contracting Focal" required>
                 <Box
                   component="select"
+                  disabled={notEditable}
                   value={form.APP_Contracting_Focal}
                   onChange={(e) =>
                     setField("APP_Contracting_Focal", e.target.value)
@@ -934,6 +942,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="PACE Workable Status" required>
                 <Box
                   component="select"
+                  disabled={notEditable}
                   value={form.Pace_Workable_Status}
                   onChange={(e) =>
                     setField("Pace_Workable_Status", e.target.value)
@@ -969,6 +978,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="DASH Workable Status" required>
                 <Box
                   component="select"
+                  disabled={notEditable}
                   value={form.Dash_Workable_Status}
                   onChange={(e) =>
                     setField("Dash_Workable_Status", e.target.value)
@@ -1003,6 +1013,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Global PACE Eligibility">
                 <Box
                   component="select"
+                  disabled={notEditable}
                   value={form.Global_Pace_Eligibility}
                   onChange={(e) =>
                     setField("Global_Pace_Eligibility", e.target.value)
@@ -1038,6 +1049,7 @@ export default forwardRef(function VendorForm(
                   ].map((opt) => (
                     <Box
                       key={opt.value}
+                      disabled={notEditable}
                       component="label"
                       sx={{ display: "inline-flex", alignItems: "center" }}
                     >
@@ -1073,6 +1085,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="Comments">
                 <Box
                   component="textarea"
+                  disabled={notEditable}
                   placeholder="Type your Comments"
                   rows={4}
                   value={form.Comments}
@@ -1133,6 +1146,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="PACE Liability Term">
                 <Box
                   component="input"
+                  disabled={notEditable}
                   type="text"
                   placeholder="Enter  PACE Liability Term"
                   value={form.Pace_liability_Term}
@@ -1146,6 +1160,7 @@ export default forwardRef(function VendorForm(
               <FieldRow label="DASH Liability Term">
                 <Box
                   component="input"
+                  disabled={notEditable}
                   type="text"
                   placeholder="Enter  DASH Liability Term"
                   value={form.Dash_liability_Term}
@@ -1241,7 +1256,7 @@ export default forwardRef(function VendorForm(
                                 ? t.palette.error.main
                                 : t.palette.primary.main,
                           }}
-                          disabled={readOnly}
+                          disabled={readOnly || notEditable}
                         />
                         <Typography
                           sx={{
@@ -1314,7 +1329,7 @@ export default forwardRef(function VendorForm(
                                 },
                               }))
                             }
-                            disabled={!enabled}
+                            disabled={!enabled || notEditable}
                             sx={{
                               ...inputBaseSx(false),
                               ...(enabled
@@ -1379,7 +1394,7 @@ export default forwardRef(function VendorForm(
                                 },
                               }))
                             }
-                            disabled={!enabled}
+                            disabled={!enabled || notEditable}
                             sx={{
                               ...inputBaseSx(false),
                               ...(enabled
@@ -1414,6 +1429,7 @@ export default forwardRef(function VendorForm(
                     ].map((opt) => (
                       <Box
                         key={opt.value}
+                        disabled={notEditable}
                         component="label"
                         sx={{ display: "inline-flex", alignItems: "center" }}
                       >

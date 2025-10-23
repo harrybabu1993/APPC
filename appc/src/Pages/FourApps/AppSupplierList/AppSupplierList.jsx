@@ -832,7 +832,9 @@ export default function AppList() {
         onCancel={handleCancelStatus}
       />
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
-        <DialogTitle sx={{background:'#ab303cff', color:'#fff'}}>Confirm Delete</DialogTitle>
+        <DialogTitle sx={{ background: "#ab303cff", color: "#fff" }}>
+          Confirm Delete
+        </DialogTitle>
         <DialogContent>
           <Typography>
             Are you sure you want to delete the selected {selectedCount}{" "}
@@ -850,7 +852,6 @@ export default function AppList() {
           </Button>
         </DialogActions>
       </Dialog>
-      ;
     </Stack>
   );
 }

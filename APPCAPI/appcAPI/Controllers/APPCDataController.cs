@@ -156,7 +156,7 @@ namespace appcAPI.Controllers
                     {
                         sqlCommand.CommandType = CommandType.StoredProcedure;
                         sqlCommand.Parameters.AddWithValue("@flag", 2);
-                        sqlCommand.Parameters.AddWithValue("@VendorCode", VendorCode);
+                        sqlCommand.Parameters.AddWithValue("@VendorCode", VendorCode.Trim());
 
                         SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                         outflag.Direction = ParameterDirection.Output;
@@ -681,8 +681,8 @@ namespace appcAPI.Controllers
            //"Supplier Shipping Location",
            "Short Name for Amendment*",
             "Docusign*",
-            "PACE CWID*",
-             "DASH CWID*",
+            //"PACE CWID*",
+            // "DASH CWID*",
              //"4060 GST Agency Status",
             "APP Contracting Focal*",
             "PACE Workable Status*",

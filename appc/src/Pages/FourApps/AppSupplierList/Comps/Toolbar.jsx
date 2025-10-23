@@ -43,6 +43,7 @@ export default function Toolbar({
   const user = useUser();
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
   const [includeDeactivated, setIncludeDeactivated] = useState(false);
+  const [selectedFilter, setSelectedFilter] = useState(null);
 
   // State for filter form
   const [filterForm, setFilterForm] = useState(initialFilterForm);
@@ -142,11 +143,12 @@ export default function Toolbar({
     if (GetAPPCSupplierList) {
       GetAPPCSupplierList(initialFilterForm);
     }
+    setSelectedFilter(null);
   };
 
   const handleResetGridFilter = () => {
     gridApiRef?.current?.setFilterModel(null);
-    setFilterForm(initialFilterForm);
+    // setFilterForm(initialFilterForm);
     setIncludeDeactivated(false);
 
     if (originalData?.length) {
@@ -173,17 +175,39 @@ export default function Toolbar({
   };
 
   // PACE & DASH SUPPLIER COUNT BUTTON
+  // const handleQuickFilter = (type) => {
+  //   setSelectedFilter((prev)=> (prev === type? handleReset : type));
+  //   let filtered = [...originalData]; // full list
+
+  //   if (type === "PACE") {
+  //     filtered = filtered.filter((row) => !!row.Pace_CWID);
+  //   } else if (type === "DASH") {
+  //     filtered = filtered.filter((row) => !!row.Dash_CWID);
+  //   }
+
+  //   setRowData(filtered); // update the grid
+  // };
   const handleQuickFilter = (type) => {
-    let filtered = [...originalData]; // full list
+  if (selectedFilter === type) {
+    // Deselect: reset the filter
+    setSelectedFilter(null);
+    handleReset();
+    return; // exit early, no need to filter
+  }
 
-    if (type === "PACE") {
-      filtered = filtered.filter((row) => !!row.Pace_CWID);
-    } else if (type === "DASH") {
-      filtered = filtered.filter((row) => !!row.Dash_CWID);
-    }
+  // Select: apply filter
+  setSelectedFilter(type);
 
-    setRowData(filtered); // update the grid
-  };
+  let filtered = [...originalData]; // full list
+
+  if (type === "PACE") {
+    filtered = filtered.filter((row) => !!row.Pace_CWID);
+  } else if (type === "DASH") {
+    filtered = filtered.filter((row) => !!row.Dash_CWID);
+  }
+
+  setRowData(filtered); // update the grid
+};
 
   useEffect(() => {
     // When page loads or refreshes, always show only Active suppliers
@@ -193,8 +217,25 @@ export default function Toolbar({
     }
   }, [originalData]);
 
+  const buttonStyle = (bgColor, textColor, isSelected) => ({
+    cursor: "pointer",
+    backgroundColor: bgColor,
+    color: textColor,
+    padding: "8px 12px",
+    fontSize: "12px",
+    minWidth: isNarrow ? "100px" : "80px",
+    textAlign: "center",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 0.5,
+    height: "100%",
+    borderRadius: "4px",
+    boxShadow: isSelected ? "0 2px 6px rgba(0,0,0,0.2)" : "none",
+  });
+
   return (
-    <>
+    <Stack flexGrow={1}>
       <Stack
         direction="row"
         flexWrap="wrap"
@@ -215,6 +256,7 @@ export default function Toolbar({
         <Stack
           direction="row"
           alignItems="center"
+          minWidth="29%"
           gap={isNarrow ? "unset" : 2}
           width={isNarrow ? "100%" : "unset"}
           justifyContent={"space-between"}
@@ -285,20 +327,11 @@ export default function Toolbar({
           <Stack direction={isNarrow ? "row" : "column"}>
             <Box
               onClick={() => handleQuickFilter("PACE")}
-              sx={{
-                cursor: "pointer",
-                backgroundColor: "rgb(87, 156, 191)",
-                color: "white",
-                padding: "8px 12px",
-                fontSize: "12px",
-                minWidth: isNarrow ? "100px" : "80px",
-                textAlign: "center",
-                height: "100%",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: 0.5,
-              }}
+              sx={buttonStyle(
+                "rgb(87, 156, 191)",
+                "white",
+                selectedFilter === "PACE"
+              )}
             >
               <Typography
                 variant="caption"
@@ -308,6 +341,7 @@ export default function Toolbar({
                   lineHeight: 1,
                 }}
               >
+                {selectedFilter === "PACE" ? "→ " : ""}
                 PACE Supplier :
               </Typography>
               <Typography
@@ -320,20 +354,11 @@ export default function Toolbar({
 
             <Box
               onClick={() => handleQuickFilter("DASH")}
-              sx={{
-                cursor: "pointer",
-                backgroundColor: "rgb(243, 208, 117)",
-                color: "black",
-                padding: "8px 12px",
-                fontSize: "12px",
-                minWidth: isNarrow ? "100px" : "80px",
-                textAlign: "center",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                gap: 0.5,
-                height: "100%",
-              }}
+              sx={buttonStyle(
+                "rgb(243, 208, 117)",
+                "black",
+                selectedFilter === "DASH"
+              )}
             >
               <Typography
                 variant="caption"
@@ -343,6 +368,7 @@ export default function Toolbar({
                   lineHeight: 1,
                 }}
               >
+                {selectedFilter === "DASH" ? "→ " : ""}
                 DASH Supplier :
               </Typography>
               <Typography
@@ -360,8 +386,10 @@ export default function Toolbar({
           <Stack
             direction="row"
             alignItems="flex-Start"
+            minWidth="70%"
             justifyContent={isNarrow ? "center" : "unset"}
             gap={1}
+            px={1}
             sx={{
               ...(isNarrow && { flexBasis: "100%", width: "100%", mt: 1 }),
               paddingY: isNarrow ? 0 : 1,
@@ -535,54 +563,61 @@ export default function Toolbar({
         )}
 
         {/* temp box for centering filter in big display */}
-        <Stack
+        {/* <Stack
           sx={{
             width: "9rem",
             display: { xs: "none", lg: "none", xl: "block" },
           }}
-        />
-      </Stack>
-      <Stack direction="row" alignItems="flex-start" px={1}>
+        /> */}
         <Stack
-          direction={isNarrow ? "row" : "column"}
-          spacing={1}
-          alignItems="flex-start"
+          direction="row"
+          alignItems="center"
+          px={1}
+          width="100%"
+          mb={1}
+          sx={{ background: "#DDEAEF" }}
         >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <Typography variant="caption">
-              Include Deactivated Record:
-            </Typography>
-            <Switch
-              checked={includeDeactivated}
-              onChange={() => handleToggleDeactivated()}
-              size="small"
-            />
-          </Box>
+          <Stack
+            direction={isNarrow ? "row" : "column"}
+            spacing={1}
+            alignItems="center"
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+              <Typography variant="caption">
+                Include Deactivated Record:
+              </Typography>
+              <Switch
+                checked={includeDeactivated}
+                onChange={() => handleToggleDeactivated()}
+                size="small"
+              />
+            </Box>
+          </Stack>
+          <Box
+            sx={{
+              width: "1.5px",
+              height: "20px",
+              backgroundColor: "primary.main",
+              opacity: "0.2",
+              display: isNarrow ? "none" : "block",
+            }}
+          />
+          <Button
+            variant="text"
+            color="secondary"
+            sx={{
+              height: "100%",
+              textDecoration: "underline",
+              fontSize: "12px !important",
+              // fontStyle: "italic",
+            }}
+            onClick={handleResetGridFilter}
+          >
+            Clear Table Filters
+          </Button>
         </Stack>
-        <Box
-          sx={{
-            width: "1.5px",
-            height: "20px",
-            backgroundColor: "primary.main",
-            opacity: "0.2",
-            display: isNarrow ? "none" : "block",
-          }}
-        />
-        <Button
-          variant="text"
-          color="secondary"
-          sx={{
-            height: "100%",
-            textDecoration: "underline",
-            fontSize: "12px !important",
-            // fontStyle: "italic",
-          }}
-          onClick={handleResetGridFilter}
-        >
-          Clear Table Filters
-        </Button>
       </Stack>
-    </>
+    </Stack>
   );
 }
 
