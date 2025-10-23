@@ -12,12 +12,15 @@ import {
   TextareaAutosize,
 } from "@mui/material";
 import {
+  ArrowRight,
   CheckBox,
   FileDownload,
   FileUploadTwoTone,
   FreeCancellation,
+  KeyboardArrowRightSharp,
   RefreshTwoTone,
   SearchRounded,
+  Send,
 } from "@mui/icons-material";
 import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOutlined";
 import IconLabelButton, {
@@ -188,26 +191,26 @@ export default function Toolbar({
   //   setRowData(filtered); // update the grid
   // };
   const handleQuickFilter = (type) => {
-  if (selectedFilter === type) {
-    // Deselect: reset the filter
-    setSelectedFilter(null);
-    handleReset();
-    return; // exit early, no need to filter
-  }
+    if (selectedFilter === type) {
+      // Deselect: reset the filter
+      setSelectedFilter(null);
+      handleReset();
+      return; // exit early, no need to filter
+    }
 
-  // Select: apply filter
-  setSelectedFilter(type);
+    // Select: apply filter
+    setSelectedFilter(type);
 
-  let filtered = [...originalData]; // full list
+    let filtered = [...originalData]; // full list
 
-  if (type === "PACE") {
-    filtered = filtered.filter((row) => !!row.Pace_CWID);
-  } else if (type === "DASH") {
-    filtered = filtered.filter((row) => !!row.Dash_CWID);
-  }
+    if (type === "PACE") {
+      filtered = filtered.filter((row) => !!row.Pace_CWID);
+    } else if (type === "DASH") {
+      filtered = filtered.filter((row) => !!row.Dash_CWID);
+    }
 
-  setRowData(filtered); // update the grid
-};
+    setRowData(filtered); // update the grid
+  };
 
   useEffect(() => {
     // When page loads or refreshes, always show only Active suppliers
@@ -223,7 +226,7 @@ export default function Toolbar({
     color: textColor,
     padding: "8px 12px",
     fontSize: "12px",
-    minWidth: isNarrow ? "100px" : "80px",
+    minWidth: "160px",
     textAlign: "center",
     display: "flex",
     justifyContent: "center",
@@ -256,7 +259,7 @@ export default function Toolbar({
         <Stack
           direction="row"
           alignItems="center"
-          minWidth="29%"
+          minWidth="30%"
           gap={isNarrow ? "unset" : 2}
           width={isNarrow ? "100%" : "unset"}
           justifyContent={"space-between"}
@@ -341,7 +344,18 @@ export default function Toolbar({
                   lineHeight: 1,
                 }}
               >
-                {selectedFilter === "PACE" ? "→ " : ""}
+                {selectedFilter === "PACE" ? (
+                  <Send
+                    sx={{
+                      fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      mr: 1,
+                    }}
+                  />
+                ) : (
+                  ""
+                )}
                 PACE Supplier :
               </Typography>
               <Typography
@@ -368,7 +382,18 @@ export default function Toolbar({
                   lineHeight: 1,
                 }}
               >
-                {selectedFilter === "DASH" ? "→ " : ""}
+                {selectedFilter === "DASH" ? (
+                  <Send
+                    sx={{
+                      fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      mr: 1,
+                    }}
+                  />
+                ) : (
+                  ""
+                )}
                 DASH Supplier :
               </Typography>
               <Typography
@@ -382,31 +407,31 @@ export default function Toolbar({
         </Stack>
 
         {/* Row 2: Filters + buttons  */}
-        {!hideFilters && (
-          <Stack
-            direction="row"
-            alignItems="flex-Start"
-            minWidth="70%"
-            justifyContent={isNarrow ? "center" : "unset"}
-            gap={1}
-            px={1}
+
+        <Stack
+          direction="row"
+          alignItems="flex-Start"
+          minWidth="65%"
+          justifyContent={isNarrow ? "center" : "unset"}
+          gap={1}
+          px={1}
+          sx={{
+            ...(isNarrow && { flexBasis: "100%", width: "100%", mt: 1 }),
+            paddingY: isNarrow ? 0 : 1,
+            paddingRight: isNarrow ? 0 : 1,
+          }}
+        >
+          {/* Filters group */}
+          <Box
             sx={{
-              ...(isNarrow && { flexBasis: "100%", width: "100%", mt: 1 }),
-              paddingY: isNarrow ? 0 : 1,
-              paddingRight: isNarrow ? 0 : 1,
+              display: "flex",
+              flexDirection: "row",
+              flexWrap: "wrap",
+              alignItems: "stretch",
+              gap: 1,
             }}
           >
-            {/* Filters group */}
-            <Box
-              sx={{
-                display: "flex",
-                flexDirection: "row",
-                flexWrap: "wrap",
-                alignItems: "stretch",
-                gap: 1,
-              }}
-            >
-              {/* <Box sx={{ height: 40, flexShrink: 0 }}>
+            {/* <Box sx={{ height: 40, flexShrink: 0 }}>
                 <MultiVendorIdInput
                   width={150}
                   onChange={(vals) =>
@@ -415,56 +440,56 @@ export default function Toolbar({
                   value={filterForm.VendorCodes}
                 />
               </Box> */}
-              <Box>
-                <TextareaAutosize
-                  aria-label="Vendor IDs"
-                  minRows={2}
-                  maxRows={2}
-                  placeholder="Enter vendor code "
-                  value={filterForm.VendorCodes}
-                  onChange={(e) =>
-                    setFilterForm((prev) => ({
-                      ...prev,
-                      VendorCodes: e.target.value,
-                    }))
-                  }
-                  style={{
-                    width: "100%",
-                    height: 15,
-                    maxHeight: 60,
-                    padding: 10,
-                    borderRadius: 5,
-                    boxSizing: "border-box",
-                    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-                    background: "#F4FBFF",
-                    border: "1px solid rgba(52,125,162,0.35)",
-                    boxShadow: open ? 3 : 0,
-                    resize: "vertical",
-                    overflowY: "auto",
-                  }}
-                />
-              </Box>
+            <Box>
+              <TextareaAutosize
+                aria-label="Vendor IDs"
+                minRows={2}
+                maxRows={2}
+                placeholder="Enter vendor code "
+                value={filterForm.VendorCodes}
+                onChange={(e) =>
+                  setFilterForm((prev) => ({
+                    ...prev,
+                    VendorCodes: e.target.value,
+                  }))
+                }
+                style={{
+                  width: "100%",
+                  height: 15,
+                  maxHeight: 60,
+                  padding: 10,
+                  borderRadius: 5,
+                  boxSizing: "border-box",
+                  fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+                  background: "#F4FBFF",
+                  border: "1px solid rgba(52,125,162,0.35)",
+                  boxShadow: open ? 3 : 0,
+                  resize: "vertical",
+                  overflowY: "auto",
+                }}
+              />
+            </Box>
 
-              <FilterDropdown
-                width={175}
-                placeholder="Select Vendor Name"
-                options={vendorOptions}
-                value={filterForm.VendorNames}
-                onChange={(val) =>
-                  setFilterForm((prev) => ({ ...prev, VendorNames: val }))
-                }
-                minWidth={300}
-              />
-              <FilterDropdown
-                width={200}
-                placeholder="Select SAM Email"
-                options={SAMOptions}
-                value={filterForm.SAMs}
-                onChange={(val) =>
-                  setFilterForm((prev) => ({ ...prev, SAMs: val }))
-                }
-              />
-              {/* <FilterDropdown
+            <FilterDropdown
+              width={175}
+              placeholder="Select Vendor Name"
+              options={vendorOptions}
+              value={filterForm.VendorNames}
+              onChange={(val) =>
+                setFilterForm((prev) => ({ ...prev, VendorNames: val }))
+              }
+              minWidth={300}
+            />
+            <FilterDropdown
+              width={200}
+              placeholder="Select SAM Email"
+              options={SAMOptions}
+              value={filterForm.SAMs}
+              onChange={(val) =>
+                setFilterForm((prev) => ({ ...prev, SAMs: val }))
+              }
+            />
+            {/* <FilterDropdown
                 width={194}
                 placeholder="Select APP Contracting Focal"
                 options={focalOptions}
@@ -476,16 +501,16 @@ export default function Toolbar({
                   }))
                 }
               /> */}
-              <FilterDropdown
-                width={150}
-                placeholder="Select Plant"
-                options={plantOptions}
-                value={filterForm.Plants}
-                onChange={(val) =>
-                  setFilterForm((prev) => ({ ...prev, Plants: val }))
-                }
-              />
-              {/* <FilterDropdown
+            <FilterDropdown
+              width={150}
+              placeholder="Select Plant"
+              options={plantOptions}
+              value={filterForm.Plants}
+              onChange={(val) =>
+                setFilterForm((prev) => ({ ...prev, Plants: val }))
+              }
+            />
+            {/* <FilterDropdown
               width={194}
               placeholder="Select Global Pace Eligibility"
               options={globalPaceOptions}
@@ -497,70 +522,69 @@ export default function Toolbar({
                 }))
               }
             /> */}
-            </Box>
+          </Box>
 
-            {/* Action buttons */}
-            <Box
+          {/* Action buttons */}
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "row",
+              gap: 1,
+              alignItems: "stretch",
+              height: 36,
+            }}
+          >
+            <IconButton
+              size="small"
+              onClick={handleSearch}
+              aria-label="search"
               sx={{
-                display: "flex",
-                flexDirection: "row",
-                gap: 1,
-                alignItems: "stretch",
+                p: 1,
+                backgroundColor: "primary.main",
+                color: "#fff",
+                borderRadius: "8px",
+                width: 36,
                 height: 36,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                "&:hover": {
+                  backgroundColor: "primary.dark",
+                },
               }}
             >
-              <IconButton
-                size="small"
-                onClick={handleSearch}
-                aria-label="search"
-                sx={{
-                  p: 1,
-                  backgroundColor: "primary.main",
-                  color: "#fff",
-                  borderRadius: "8px",
-                  width: 36,
-                  height: 36,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  "&:hover": {
-                    backgroundColor: "primary.dark",
-                  },
-                }}
-              >
-                <SearchRounded fontSize="small" />
-              </IconButton>
-              <Button
-                variant="text"
-                color="secondary"
-                sx={{
-                  height: "100%",
-                  textDecoration: "underline",
-                  // fontStyle: "italic",
-                  padding: "0.5rem",
-                }}
-                onClick={handleReset}
-              >
-                Reset
-              </Button>
+              <SearchRounded fontSize="small" />
+            </IconButton>
+            <Button
+              variant="text"
+              color="secondary"
+              sx={{
+                height: "100%",
+                textDecoration: "underline",
+                // fontStyle: "italic",
+                padding: "0.5rem",
+              }}
+              onClick={handleReset}
+            >
+              Reset
+            </Button>
 
-              <Button
-                variant="text"
-                color="primary"
-                sx={{
-                  height: "100%",
-                  textDecoration: "underline",
-                  // fontStyle: "italic",
-                  padding: "0.5rem",
-                }}
-                onClick={onMoreFiltersClick}
-                data-morefilters-toggle="true"
-              >
-                More Filters
-              </Button>
-            </Box>
-          </Stack>
-        )}
+            <Button
+              variant="text"
+              color="primary"
+              sx={{
+                height: "100%",
+                textDecoration: "underline",
+                // fontStyle: "italic",
+                padding: "0.5rem",
+              }}
+              onClick={onMoreFiltersClick}
+              data-morefilters-toggle="true"
+            >
+              More Filters
+            </Button>
+          </Box>
+        </Stack>
 
         {/* temp box for centering filter in big display */}
         {/* <Stack

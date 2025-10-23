@@ -815,7 +815,11 @@ export default function AppList() {
         GetAPPCSupplierList={GetAPPCSupplierList}
       />
       {/* mass upload dialog */}
-      <MassUploadDialog open={openMassUpload} onClose={handleCloseMassUpload} />
+      <MassUploadDialog
+        open={openMassUpload}
+        onClose={handleCloseMassUpload}
+        GetAPPCSupplierList={GetAPPCSupplierList}
+      />
       {/* Edit Drawer placeholder (to be implemented) */}
       <EditVendorDrawer
         open={editOpen}

@@ -23,7 +23,13 @@ import { Server } from "../../../../../../public/Environment/Server";
 import { Urls } from "../../../../../../public/Environment/Urls";
 import { setLoading, setNotification } from "../../../../../Services/service";
 
-export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
+export default function MassUploadDialog({
+  open,
+  onClose,
+  onAdd,
+  onReset,
+  GetAPPCSupplierList,
+}) {
   const fileInputRef = useRef(null);
   const [file, setFile] = useState(null);
   const [rows, setRows] = useState([]);
@@ -58,64 +64,9 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
     setFile(selectedFile);
   };
 
-  // const handleFetch = async () => {
-  //   if (!file) {
-  //     alert("Please choose an Excel file before fetching");
-  //     return;
-  //   }
-
-  //   setFetching(true);
-
-  //   try {
-  //     const formData = new FormData();
-  //     formData.append("file", file);
-
-  //     const response = await fetch(
-  //       `${Server.URL}${Urls.APPCSupplierList.UploadExcelFile}`,
-  //       {
-  //         method: "POST",
-  //         body: formData,
-  //         credentials: "include",
-  //       }
-  //     );
-
-  //     if (!response.ok) {
-  //       const err = await response.text();
-  //       alert(`Validation failed: ${err}`);
-  //       setFetching(false);
-  //       return;
-  //     }
-
-  //     const result = await response.json();
-  //     const data = result?.Data || result;
-
-  //     if (!Array.isArray(data) || data.length === 0) {
-  //       alert("No valid data found in uploaded file.");
-  //       setFetching(false);
-  //       return;
-  //     }
-
-  //     // ✅ ONLY update row data
-  //     setRows(data);
-  //     setStats({ total: data.length });
-
-  //     // Clear file after fetch
-  //     setFile(null);
-  //   } catch (err) {
-  //     console.error("Fetch error:", err);
-  //     alert("Something went wrong while fetching data.");
-  //   } finally {
-  //     setFetching(false);
-  //   }
-  // };
-
   const handleFetch = async () => {
     if (!file) {
-      setNotification({
-        open: true,
-        message: "Please choose an Excel file before fetching",
-        type: "warning",
-      });
+      alert("Please choose an Excel file before fetching");
       return;
     }
 
@@ -134,76 +85,143 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
         }
       );
 
-      if (response.statusText === "OK") {
-        const result = await response.json();
-
-        let data = [];
-        if (Array.isArray(result)) data = result;
-        else if (Array.isArray(result?.Data)) data = result.Data;
-        else if (Array.isArray(result?.Table)) data = result.Table;
-
-        if (!Array.isArray(data) || data.length === 0) {
-          setNotification({
-            open: true,
-            message: "No valid data found in uploaded file.",
-            type: "warning",
-          });
-        } else {
-          // ✅ Detect if it's just vendor+plant (duplicate case)
-          const sample = data[0];
-          const keys = sample ? Object.keys(sample) : [];
-
-          if (
-            keys.length === 2 &&
-            keys.includes("VendorCD") && // or VendorCode depending on API
-            keys.includes("Plant")
-          ) {
-            // Build a message showing all duplicate combinations
-            const duplicateList = data
-              .map((row) => `${row.Plant}${row.VendorCD || row.VendorCode} `)
-              .join(", "); // You can use \n for multiline in dialog
-
-            setNotification({
-              open: true,
-              message: `The following Vendor + Plant combinations already exist: ${duplicateList}. Please check and re-upload.`,
-              type: "error",
-            });
-          } else {
-            // ✅ Normal valid data case
-            setRows(data);
-            setStats({ total: data.length });
-
-            setNotification({
-              open: true,
-              message: "File validated successfully!",
-              type: "success",
-            });
-
-            // Optionally reload supplier list
-            // GetAPPCSupplierList();
-          }
-        }
-
-        setFile(null);
-      } else {
-        const errMsg = await response.text();
+      if (!response.ok) {
+        const err = await response.text();
         setNotification({
           open: true,
-          message: `Validation failed: ${errMsg}`,
+          message: err,
           type: "error",
         });
+        setFetching(false);
+        return;
       }
+
+      const result = await response.json();
+      const data = result?.Data || result;
+
+      if (!Array.isArray(data) || data.length === 0) {
+        setNotification({
+          open: true,
+          message: "No valid data found in uploaded file.",
+          type: "warning",
+        });
+        setFetching(false);
+        return;
+      }
+
+      // ✅ ONLY update row data
+      setRows(data);
+      setStats({ total: data.length });
+
+      // Clear file after fetch
+      setFile(null);
     } catch (err) {
       console.error("Fetch error:", err);
       setNotification({
         open: true,
-        message: "Something went wrong while fetching data.",
+        message: err.message,
         type: "error",
       });
     } finally {
       setFetching(false);
     }
   };
+
+  // const handleFetch = async () => {
+  //   if (!file) {
+  //     setNotification({
+  //       open: true,
+  //       message: "Please choose an Excel file before fetching",
+  //       type: "warning",
+  //     });
+  //     return;
+  //   }
+
+  //   setFetching(true);
+
+  //   try {
+  //     const formData = new FormData();
+  //     formData.append("file", file);
+
+  //     const response = await fetch(
+  //       `${Server.URL}${Urls.APPCSupplierList.UploadExcelFile}`,
+  //       {
+  //         method: "POST",
+  //         body: formData,
+  //         credentials: "include",
+  //       }
+  //     );
+
+  //     if (response.statusText === "OK") {
+  //       const result = await response.json();
+
+  //       let data = [];
+  //       if (Array.isArray(result)) data = result;
+  //       else if (Array.isArray(result?.Data)) data = result.Data;
+  //       else if (Array.isArray(result?.Table)) data = result.Table;
+
+  //       if (!Array.isArray(data) || data.length === 0) {
+  //         setNotification({
+  //           open: true,
+  //           message: "No valid data found in uploaded file.",
+  //           type: "warning",
+  //         });
+  //       } else {
+  //         // ✅ Detect if it's just vendor+plant (duplicate case)
+  //         const sample = data[0];
+  //         const keys = sample ? Object.keys(sample) : [];
+
+  //         if (
+  //           keys.length === 2 &&
+  //           keys.includes("VendorCD") && // or VendorCode depending on API
+  //           keys.includes("Plant")
+  //         ) {
+  //           // Build a message showing all duplicate combinations
+  //           const duplicateList = data
+  //             .map((row) => `${row.Plant}${row.VendorCD || row.VendorCode} `)
+  //             .join(", "); // You can use \n for multiline in dialog
+
+  //           setNotification({
+  //             open: true,
+  //             message: `The following Vendor + Plant combinations already exist: ${duplicateList}. Please check and re-upload.`,
+  //             type: "error",
+  //           });
+  //         } else {
+  //           // ✅ Normal valid data case
+  //           setRows(data);
+  //           setStats({ total: data.length });
+
+  //           setNotification({
+  //             open: true,
+  //             message: "File validated successfully!",
+  //             type: "success",
+  //           });
+
+  //           // Optionally reload supplier list
+  //           // GetAPPCSupplierList();
+  //         }
+  //       }
+
+  //       setFile(null);
+  //     } else {
+  //       const errMsg = await response.text();
+  //       setNotification({
+  //         open: true,
+  //         message: `Validation failed: ${errMsg}`,
+  //         type: "error",
+  //       });
+  //     }
+  //   } catch (err) {
+  //     console.error("Fetch error:", err);
+  //     setNotification({
+  //       open: true,
+  //       message: "Something went wrong while fetching data.",
+  //       type: "error",
+  //     });
+  //   } finally {
+  //     setFetching(false);
+  //   }
+  // };
 
   const handleReset = () => {
     setRows([]);
@@ -249,6 +267,7 @@ export default function MassUploadDialog({ open, onClose, onAdd, onReset }) {
         });
         handleClose();
         handleReset();
+        GetAPPCSupplierList();
       } else {
         setLoading(false);
         response.text().then((text) => {
