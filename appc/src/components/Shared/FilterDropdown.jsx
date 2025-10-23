@@ -13,38 +13,11 @@ import {
   Typography,
   Tooltip,
 } from "@mui/material";
-import SearchIcon from "@mui/icons-material/Search";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import CheckBoxOutlineBlankIcon from "@mui/icons-material/CheckBoxOutlineBlank";
 import CheckBoxIcon from "@mui/icons-material/CheckBox";
 import { ArrowDropDown } from "@mui/icons-material";
 
-/**
- * Controlled Popover-based FilterDropdown
- * Props:
- * - options: [{ label, value }]
- * - placeholder
- * - value: array of values
- * - onChange: (newValues) => void
- * - width
- * - maxMenuHeight
- * - disabled
- * - maxTagChars
- * - minWidth: string | number (optional) -  minimum width for the Popover
- */
-/**
- * Controlled Popover-based FilterDropdown
- * Props:
- * - options: [{ label, value }]
- * - placeholder
- * - value: array of values
- * - onChange: (newValues) => void
- * - width: field width (default "100%")
- * - popoverWidth: override popover width (number or string, optional)
- * - maxMenuHeight
- * - disabled
- * - maxTagChars
- */
 export default function FilterDropdown({
   options = [],
   placeholder = "Select",
@@ -90,14 +63,17 @@ export default function FilterDropdown({
 
   const openPopover = (anchor) => {
     if (disabled) return;
-    const anchorEl = anchor || inputRef.current;
+    const anchorElLocal = anchor || inputRef.current;
     if (popoverWidthProp !== undefined && popoverWidthProp !== null) {
       setPopoverWidth(popoverWidthProp);
-    } else if (anchorEl && (width === "100%" || typeof width === "string")) {
-      const rect = anchorEl.getBoundingClientRect();
+    } else if (
+      anchorElLocal &&
+      (width === "100%" || typeof width === "string")
+    ) {
+      const rect = anchorElLocal.getBoundingClientRect();
       setPopoverWidth(rect.width);
     }
-    setAnchorEl(anchorEl);
+    setAnchorEl(anchorElLocal);
     requestAnimationFrame(() => {
       const el = document.querySelector("#filter-dropdown-search");
       if (el) el.focus();
@@ -321,18 +297,24 @@ export default function FilterDropdown({
                   <ListItem
                     key={opt.value}
                     button
-                    onMouseDown={(e) => e.preventDefault()}
+                    // NO preventDefault on mousedown here
                     onClick={() => toggleOption(opt.value)}
                     sx={{ px: 1, cursor: "pointer", height: 28 }}
                   >
                     <Checkbox
                       checked={checked}
-                      onChange={() => toggleOption(opt.value)}
-                      onMouseDown={(e) => e.stopPropagation()}
+                      // Stop the checkbox click from bubbling to the ListItem and
+                      // explicitly toggle selection on checkbox click
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleOption(opt.value);
+                      }}
+                      // Remove onMouseDown handlers that might prevent default
                       icon={<CheckBoxOutlineBlankIcon fontSize="small" />}
                       checkedIcon={<CheckBoxIcon fontSize="small" />}
                       size="small"
                       sx={{ mr: 1 }}
+                      inputProps={{ "aria-label": `select ${opt.label}` }}
                     />
                     <Typography sx={{ fontSize: 11.5 }}>{opt.label}</Typography>
                   </ListItem>

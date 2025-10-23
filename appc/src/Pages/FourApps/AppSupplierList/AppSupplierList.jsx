@@ -68,6 +68,7 @@ export default function AppList() {
     status: null,
     ids: [],
   });
+  const [includeDeactivated, setIncludeDeactivated] = useState(false);
 
   // const [agreementOptions, setAgreementOptions] = useState([]);
   const globalPaceOptions = [
@@ -231,6 +232,10 @@ export default function AppList() {
     );
     setPlantOptions(unique(originalData.map((r) => r.Plant || r.plant)));
     // setAgreementOptions(["Yes", "No"]);
+
+    // When page loads or refreshes, always show only Active suppliers
+    const activeRows = originalData.filter((row) => row.Status === "Active");
+    setRowData(activeRows);
   }, [originalData]);
 
   const handleAddClick = () => {
@@ -272,6 +277,32 @@ export default function AppList() {
     if (event?.target?.closest?.("[data-morefilters-toggle]")) return;
     if (panelRef.current && panelRef.current.contains(event?.target)) return;
     if (!moreFiltersPinned) setMoreFiltersOpen(false);
+  };
+
+  const handleToggleDeactivated = () => {
+    const newValue = !includeDeactivated;
+    setIncludeDeactivated(newValue);
+
+    // Filter based on Active/Deactivated
+    let filtered = [...originalData];
+
+    if (!newValue) {
+      // Only active rows
+      filtered = filtered.filter((row) => row.Status === "Active");
+    }
+    // else include all rows (active + deactivated)
+
+    setRowData(filtered);
+  };
+
+  const handleClearTableFilters = () => {
+    gridApiRef?.current?.setFilterModel(null);
+    setIncludeDeactivated(false);
+
+    if (originalData?.length) {
+      const activeRows = originalData.filter((row) => row.Status === "Active");
+      setRowData(activeRows);
+    }
   };
 
   // Filter form state
@@ -367,6 +398,8 @@ export default function AppList() {
               GetAPPCSupplierList={GetAPPCSupplierList}
               hideFilters={moreFiltersOpen}
               gridApiRef={gridApiRef}
+              includeDeactivated={includeDeactivated}
+              setIncludeDeactivated={setIncludeDeactivated}
             />
           }
           back={
@@ -392,6 +425,9 @@ export default function AppList() {
             bulkMode,
             onEdit: (data, rowIndex) => handleEdit(data, rowIndex),
           }}
+          includeDeactivated={includeDeactivated}
+          onToggleDeactivated={handleToggleDeactivated}
+          onClearTableFilters={handleClearTableFilters}
         />
       </Stack>
       {/* morefilters side panel */}
@@ -560,7 +596,7 @@ export default function AppList() {
                 variant="contained"
                 color="primary"
                 onClick={handleSearch}
-                sx={{ flex: 1, padding: "0 1rem" }}
+                sx={{ flex: 1, whiteSpace: "nowrap", padding: 0 }}
               >
                 Show Result
               </Button>
@@ -569,8 +605,8 @@ export default function AppList() {
                 color="primary"
                 onClick={handleResetDefault}
                 sx={{
+                  padding: 0,
                   flex: 1,
-                  padding: "0 0.5rem",
                   backgroundColor: "#fff",
                   "&:hover": { backgroundColor: "#f0f7fa" },
                 }}

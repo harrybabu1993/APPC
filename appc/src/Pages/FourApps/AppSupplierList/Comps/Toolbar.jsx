@@ -41,11 +41,12 @@ export default function Toolbar({
   originalData,
   GetAPPCSupplierList,
   gridApiRef,
+  includeDeactivated,
+  setIncludeDeactivated,
 }) {
   const theme = useTheme();
   const user = useUser();
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
-  const [includeDeactivated, setIncludeDeactivated] = useState(false);
   const [selectedFilter, setSelectedFilter] = useState(null);
 
   // State for filter form
@@ -152,33 +153,17 @@ export default function Toolbar({
     setSelectedFilter(null);
   };
 
-  const handleResetGridFilter = () => {
-    gridApiRef?.current?.setFilterModel(null);
-    // setFilterForm(initialFilterForm);
-    setIncludeDeactivated(false);
-
-    if (originalData?.length) {
-      const activeRows = originalData.filter((row) => row.Status === "Active");
-      setRowData(activeRows);
-    }
-  };
-
-  //Activated&Deaticated Toggle function
-  const handleToggleDeactivated = () => {
-    const newValue = !includeDeactivated;
-    setIncludeDeactivated(newValue);
-
-    // Filter based on Active/Deactivated
-    let filtered = [...originalData];
-
-    if (!newValue) {
-      // Only active rows
-      filtered = filtered.filter((row) => row.Status === "Active");
-    }
-    // else include all rows (active + deactivated)
-
-    setRowData(filtered);
-  };
+  // Show Reset button only when any filter has a value
+  const showReset = Boolean(
+    (filterForm?.VendorCodes && String(filterForm.VendorCodes).trim() !== "") ||
+      (filterForm?.VendorNames && filterForm.VendorNames.length > 0) ||
+      (filterForm?.SAMs && filterForm.SAMs.length > 0) ||
+      (filterForm?.Plants && filterForm.Plants.length > 0) ||
+      (filterForm?.GlobalPaceEligibilitys &&
+        filterForm.GlobalPaceEligibilitys.length > 0) ||
+      (filterForm?.AppContractingFocals &&
+        filterForm.AppContractingFocals.length > 0)
+  );
 
   const handleQuickFilter = (type) => {
     if (selectedFilter === type) {
@@ -218,23 +203,14 @@ export default function Toolbar({
     cursor: "pointer",
     backgroundColor: bgColor,
     color: textColor,
-    padding: "8px 12px",
     fontSize: "12px",
-    minWidth: "160px",
     textAlign: "center",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
     gap: 0.5,
-    height: "100%",
-    borderRadius: "4px",
-    boxShadow: isSelected ? "0 2px 6px rgba(0,0,0,0.2)" : "none",
-
-    transition: "all 0.3s ease",
-    "&:hover": {
-      boxShadow: "0 4px 8px rgba(0,0,0,0.3)",
-      transform: "scale(1.02)",
-    },
+    textTransform: "none",
+    borderRadius: 0,
   });
 
   return (
@@ -259,7 +235,6 @@ export default function Toolbar({
         <Stack
           direction="row"
           alignItems="center"
-          minWidth="24%"
           gap={isNarrow ? "unset" : 2}
           width={isNarrow ? "100%" : "unset"}
           justifyContent={"space-between"}
@@ -328,13 +303,15 @@ export default function Toolbar({
 
           {/* summary boxes */}
           <Stack direction={isNarrow ? "row" : "column"}>
-            <Box
+            <Button
               onClick={() => handleQuickFilter("PACE")}
-              sx={buttonStyle(
-                "rgb(87, 156, 191)",
-                "white",
-                selectedFilter === "PACE"
-              )}
+              sx={{
+                ...buttonStyle(
+                  "rgb(87, 156, 191)",
+                  "white",
+                  selectedFilter === "PACE"
+                ),
+              }}
             >
               <Typography
                 variant="caption"
@@ -342,21 +319,9 @@ export default function Toolbar({
                   fontSize: { xs: "10px", lg: "10px", xl: "12px" },
                   fontWeight: 400,
                   lineHeight: 1,
-                  textShadow: "1px 1px 2px rgba(26, 10, 10, 0.3)",
                 }}
               >
-                {selectedFilter === "PACE" ? (
-                  <Send
-                    sx={{
-                      fontSize: { xs: "10px", lg: "10px", xl: "12px" },
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      mr: 1,
-                    }}
-                  />
-                ) : (
-                  ""
-                )}
+                {selectedFilter === "PACE" ? <Send /> : ""}
                 PACE Supplier :
               </Typography>
               <Typography
@@ -365,42 +330,30 @@ export default function Toolbar({
                   fontSize: "16px",
                   fontWeight: 700,
                   lineHeight: 1,
-                  textDecoration: "underline",
                 }}
               >
                 {paceSupplierCount}
               </Typography>
-            </Box>
+            </Button>
 
-            <Box
+            <Button
               onClick={() => handleQuickFilter("DASH")}
-              sx={buttonStyle(
-                "rgb(243, 208, 117)",
-                "black",
-                selectedFilter === "DASH"
-              )}
+              sx={{
+                ...buttonStyle(
+                  "rgb(243, 208, 117)",
+                  "black",
+                  selectedFilter === "DASH"
+                ),
+              }}
             >
               <Typography
                 variant="caption"
                 sx={{
                   fontSize: { xs: "10px", lg: "10px", xl: "12px" },
                   fontWeight: 400,
-                  lineHeight: 1,
-                  textShadow: "1px 1px 2px rgba(0, 0, 0, 0.3)",
                 }}
               >
-                {selectedFilter === "DASH" ? (
-                  <Send
-                    sx={{
-                      fontSize: { xs: "10px", lg: "10px", xl: "12px" },
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      mr: 1,
-                    }}
-                  />
-                ) : (
-                  ""
-                )}
+                {selectedFilter === "DASH" ? <Send /> : ""}
                 DASH Supplier :
               </Typography>
               <Typography
@@ -408,13 +361,11 @@ export default function Toolbar({
                 sx={{
                   fontSize: "16px",
                   fontWeight: 700,
-                  lineHeight: 1,
-                  textDecoration: "underline",
                 }}
               >
                 {dashSupplierCount}
               </Typography>
-            </Box>
+            </Button>
           </Stack>
         </Stack>
 
@@ -423,13 +374,12 @@ export default function Toolbar({
         <Stack
           direction="row"
           alignItems="flex-Start"
-          minWidth="65%"
           justifyContent={isNarrow ? "center" : "unset"}
           gap={1}
           px={1}
           sx={{
             ...(isNarrow && { flexBasis: "100%", width: "100%", mt: 1 }),
-            paddingY: isNarrow ? 0 : 1,
+            paddingY: isNarrow ? 0 : 0,
             paddingRight: isNarrow ? 0 : 1,
           }}
         >
@@ -452,7 +402,7 @@ export default function Toolbar({
                   value={filterForm.VendorCodes}
                 />
               </Box> */}
-            <Box>
+            <Box sx={{ display: "flex" }}>
               <TextareaAutosize
                 aria-label="Vendor IDs"
                 minRows={2}
@@ -515,15 +465,46 @@ export default function Toolbar({
                   }))
                 }
               /> */}
-            <FilterDropdown
-              width={150}
-              placeholder="Select Plant"
-              options={plantOptions}
-              value={filterForm.Plants}
-              onChange={(val) =>
-                setFilterForm((prev) => ({ ...prev, Plants: val }))
-              }
-            />
+            <Stack
+              direction="column"
+              sx={{ display: "flex", alignItems: "flex-end" }}
+            >
+              <FilterDropdown
+                width={150}
+                placeholder="Select Plant"
+                options={plantOptions}
+                value={filterForm.Plants}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({ ...prev, Plants: val }))
+                }
+              />
+              <Button
+                variant="text"
+                color="primary"
+                onClick={handleReset}
+                sx={{
+                  height: "auto",
+                  fontSize: "13px !important",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                  padding: 0,
+                  margin: 0,
+                  minWidth: "unset",
+                  width: "auto",
+                  gap: 0,
+                  // Keep it in the DOM but visually hide when not needed to avoid layout flicker
+                  opacity: showReset ? 1 : 0,
+                  visibility: showReset ? "visible" : "hidden",
+                  pointerEvents: showReset ? "auto" : "none",
+                  transition: "opacity 180ms ease, visibility 180ms ease",
+                }}
+              >
+                <RefreshTwoTone sx={{ fontSize: 18, mr: 0.5 }} />
+                Reset
+              </Button>
+            </Stack>
+
             {/* <FilterDropdown
               width={194}
               placeholder="Select Global Pace Eligibility"
@@ -543,7 +524,6 @@ export default function Toolbar({
             sx={{
               display: "flex",
               flexDirection: "row",
-              gap: 1,
               alignItems: "stretch",
               height: 36,
             }}
@@ -569,19 +549,6 @@ export default function Toolbar({
             >
               <SearchRounded fontSize="small" />
             </IconButton>
-            <Button
-              variant="text"
-              color="secondary"
-              sx={{
-                height: "100%",
-                textDecoration: "underline",
-                // fontStyle: "italic",
-                padding: "0.5rem",
-              }}
-              onClick={handleReset}
-            >
-              Reset
-            </Button>
 
             <Button
               variant="text"
@@ -589,8 +556,8 @@ export default function Toolbar({
               sx={{
                 height: "100%",
                 textDecoration: "underline",
-                // fontStyle: "italic",
                 padding: "0.5rem",
+                fontSize: "12px !important",
               }}
               onClick={onMoreFiltersClick}
               data-morefilters-toggle="true"
@@ -607,53 +574,6 @@ export default function Toolbar({
             display: { xs: "none", lg: "none", xl: "block" },
           }}
         /> */}
-        <Stack
-          direction="row"
-          alignItems="center"
-          px={1}
-          width="100%"
-          mb={1}
-          sx={{ background: "#DDEAEF" }}
-        >
-          <Stack
-            direction={isNarrow ? "row" : "column"}
-            spacing={1}
-            alignItems="center"
-          >
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-              <Typography variant="caption">
-                Include Deactivated Record:
-              </Typography>
-              <Switch
-                checked={includeDeactivated}
-                onChange={() => handleToggleDeactivated()}
-                size="small"
-              />
-            </Box>
-          </Stack>
-          <Box
-            sx={{
-              width: "1.5px",
-              height: "20px",
-              backgroundColor: "primary.main",
-              opacity: "0.2",
-              display: isNarrow ? "none" : "block",
-            }}
-          />
-          <Button
-            variant="text"
-            color="secondary"
-            sx={{
-              height: "100%",
-              textDecoration: "underline",
-              fontSize: "12px !important",
-              // fontStyle: "italic",
-            }}
-            onClick={handleResetGridFilter}
-          >
-            Clear Table Filters
-          </Button>
-        </Stack>
       </Stack>
     </Stack>
   );

@@ -6,7 +6,14 @@ import React, {
   useEffect,
 } from "react";
 import { AgGridReact } from "ag-grid-react";
-import { Box, Stack, Typography, Checkbox } from "@mui/material";
+import {
+  Box,
+  Stack,
+  Typography,
+  Checkbox,
+  Button,
+  Switch,
+} from "@mui/material";
 import { gridTheme } from "../../../../Styles/GridTheme";
 import ActionCellRenderer from "./ActionCellRenderer";
 
@@ -68,6 +75,9 @@ const Table = forwardRef(function Table(
     defaultSelectAll = false,
     context = {},
     gridApiRef,
+    includeDeactivated,
+    onToggleDeactivated,
+    onClearTableFilters,
   },
   ref
 ) {
@@ -130,56 +140,106 @@ const Table = forwardRef(function Table(
 
   return (
     <Stack
-      ref={containerRef}
-      className={`ag-theme-quartz dark-grid-theme ${
-        bulkMode ? "is-bulk-mode" : ""
-      }`}
-      style={{ height: "100%", width: "100%", position: "relative" }}
+      style={{ flex: 1, width: "100%", position: "relative", minHeight: 0 }}
     >
-      <AgGridReact
-        theme={gridTheme}
-        rowData={rowData}
-        columnDefs={effectiveColumnDefs}
-        rowHoverHighlight={true}
-        rowSelection="multiple"
-        suppressRowClickSelection={true}
-        pagination={true}
-        paginationPageSize={20}
-        loading={loading}
-        paginationPageSizeSelector={[20, 30, 40, 50]}
-        suppressCellFocus={true}
-        enableCellTextSelection
-        context={{ bulkMode, ...context }}
-        onGridReady={(params) => {
-          gridApiRef.current = params.api;
-          gridColumnApiRef.current = params.columnApi;
+      {/* Table controls above ag-Grid */}
+      <Stack
+        direction="row"
+        alignItems="center"
+        px={1}
+        py={0.5}
+        sx={{
+          background: "#DDEAEF",
+          borderBottom: "1px solid rgba(0,0,0,0.08)",
         }}
-        onBodyScroll={(e) => {
-          const root = containerRef.current;
-          if (!root) return;
-          const left = e?.left ?? 0;
-          if (left > 0) root.classList.add("has-h-scroll-left");
-          else root.classList.remove("has-h-scroll-left");
-        }}
-        onSelectionChanged={(params) => {
-          const selected = params.api.getSelectedRows();
-          onSelectionChanged?.(selected, selected.length);
-          gridApiRef.current?.refreshHeader();
-        }}
-        defaultColDef={{
-          flex: 1,
-          resizable: true,
-          sortable: true,
-          wrapText: false,
-          autoHeight: false,
-          wrapHeaderText: true,
-          autoHeaderHeight: true,
-          suppressColumnsToolPanel: true,
-          headerClass: "custom-header",
-          floatingFilterComponentParams: { suppressFilterButton: true },
-        }}
-      />
+      >
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+          <Typography variant="caption" sx={{ fontSize: 12 }}>
+            Include Deactivated Record:
+          </Typography>
+          <Switch
+            checked={includeDeactivated}
+            onChange={onToggleDeactivated}
+            size="small"
+          />
+        </Box>
+        <Box
+          sx={{
+            width: "1.5px",
+            height: "20px",
+            backgroundColor: "primary.main",
+            opacity: 0.2,
+            mx: 1,
+          }}
+        />
+        <Button
+          variant="text"
+          color="secondary"
+          sx={{
+            textDecoration: "underline",
+            fontSize: "12px !important",
+            textTransform: "none",
+            minHeight: 0,
+            py: 0.5,
+          }}
+          onClick={onClearTableFilters}
+        >
+          Clear Table Filters
+        </Button>
+      </Stack>
 
+      {/* ag-Grid Table */}
+      <Stack
+        ref={containerRef}
+        className={`ag-theme-quartz dark-grid-theme ${
+          bulkMode ? "is-bulk-mode" : ""
+        }`}
+        style={{ height: "100%", width: "100%", position: "relative" }}
+      >
+        <AgGridReact
+          theme={gridTheme}
+          rowData={rowData}
+          columnDefs={effectiveColumnDefs}
+          rowHoverHighlight={true}
+          rowSelection="multiple"
+          suppressRowClickSelection={true}
+          pagination={true}
+          paginationPageSize={20}
+          loading={loading}
+          paginationPageSizeSelector={[20, 30, 40, 50]}
+          suppressCellFocus={true}
+          enableCellTextSelection
+          context={{ bulkMode, ...context }}
+          onGridReady={(params) => {
+            gridApiRef.current = params.api;
+            gridColumnApiRef.current = params.columnApi;
+          }}
+          onBodyScroll={(e) => {
+            const root = containerRef.current;
+            if (!root) return;
+            const left = e?.left ?? 0;
+            if (left > 0) root.classList.add("has-h-scroll-left");
+            else root.classList.remove("has-h-scroll-left");
+          }}
+          onSelectionChanged={(params) => {
+            const selected = params.api.getSelectedRows();
+            onSelectionChanged?.(selected, selected.length);
+            gridApiRef.current?.refreshHeader();
+          }}
+          defaultColDef={{
+            flex: 1,
+            resizable: true,
+            sortable: true,
+            wrapText: false,
+            autoHeight: false,
+            wrapHeaderText: true,
+            autoHeaderHeight: true,
+            suppressColumnsToolPanel: true,
+            headerClass: "custom-header",
+            floatingFilterComponentParams: { suppressFilterButton: true },
+          }}
+        />
+      </Stack>
     </Stack>
   );
 });

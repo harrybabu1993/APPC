@@ -14,6 +14,9 @@ export default function FlipHeader({
 }) {
   const frontRef = useRef(null);
   const backRef = useRef(null);
+  // refs for measuring actual content height (inner wrappers)
+  const frontMeasureRef = useRef(null);
+  const backMeasureRef = useRef(null);
   const [dynH, setDynH] = useState(height || 0);
 
   const theme = useTheme();
@@ -26,7 +29,8 @@ export default function FlipHeader({
       setDynH(height);
       return;
     }
-    const activeEl = flipped ? backRef.current : frontRef.current;
+    // prefer measuring the inner content so absolute positioning doesn't interfere
+    const activeEl = flipped ? backMeasureRef.current : frontMeasureRef.current;
     if (!activeEl) return;
     const newH = Math.max(activeEl.scrollHeight, 0);
     setDynH(newH);
@@ -35,11 +39,13 @@ export default function FlipHeader({
   useEffect(() => {
     if (!autoHeight && height) return;
     const ro = new ResizeObserver(() => {
-      const activeEl = flipped ? backRef.current : frontRef.current;
+      const activeEl = flipped
+        ? backMeasureRef.current
+        : frontMeasureRef.current;
       if (activeEl) setDynH(activeEl.scrollHeight);
     });
-    if (frontRef.current) ro.observe(frontRef.current);
-    if (backRef.current) ro.observe(backRef.current);
+    if (frontMeasureRef.current) ro.observe(frontMeasureRef.current);
+    if (backMeasureRef.current) ro.observe(backMeasureRef.current);
     return () => ro.disconnect();
   }, [flipped, autoHeight, height]);
 
@@ -86,7 +92,10 @@ export default function FlipHeader({
             backfaceVisibility: "hidden",
           }}
         >
-          {front}
+          {/* inner wrapper used for measuring natural content height */}
+          <div ref={frontMeasureRef} style={{ position: "relative" }}>
+            {front}
+          </div>
         </div>
         <div
           ref={backRef}
@@ -97,7 +106,10 @@ export default function FlipHeader({
             transform: `rotate${axis}(${signedAngle}deg)`,
           }}
         >
-          {back}
+          {/* inner wrapper used for measuring natural content height */}
+          <div ref={backMeasureRef} style={{ position: "relative" }}>
+            {back}
+          </div>
         </div>
       </div>
     </div>
