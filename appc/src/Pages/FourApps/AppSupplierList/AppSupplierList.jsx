@@ -20,6 +20,7 @@ import {
   DialogActions,
   DialogContent,
 } from "@mui/material";
+import FilterDropdown from "../../../components/Shared/FilterDropdown";
 import CloseIcon from "@mui/icons-material/Close";
 import PushPinOutlinedIcon from "@mui/icons-material/PushPinOutlined";
 import PushPinIcon from "@mui/icons-material/PushPin";
@@ -85,8 +86,8 @@ export default function AppList() {
       console.log(filters.VendorCodes);
       // Ensure each filter array exists, or send empty array
       const payload = {
-        VendorCodes: !!filters.VendorCodes?.trim()
-          ? filters.VendorCodes?.split(/[,/\n]+/)
+        VendorCodes: filters.VendorCodes?.trim()
+          ? filters.VendorCodes.split(/[,/\n]+/)
           : [],
         VendorNames: filters.VendorNames || [],
         SAMs: filters.SAMs || [],
@@ -330,7 +331,6 @@ export default function AppList() {
   const [filterSam, setFilterSam] = useState("");
   const [filterFocal, setFilterFocal] = useState("");
   const [filterPlant, setFilterPlant] = useState("");
-  const [filterAgreement, setFilterAgreement] = useState("");
   const [filterGlobalPace, setFilterGlobalPace] = useState("");
 
   // Helper: safe getter for multiple possible key names
@@ -463,7 +463,6 @@ export default function AppList() {
     setFilterSam("");
     setFilterFocal("");
     setFilterPlant("");
-    setFilterAgreement("");
     setFilterGlobalPace("");
     setRowData(originalData);
   };
@@ -619,165 +618,62 @@ export default function AppList() {
               />
             </Box>
 
-            {/* SAP Vendor Name */}
-            <FormControl
-              fullWidth
-              size="small"
-              sx={{ bgcolor: "#fff", borderRadius: 1 }}
-            >
-              <InputLabel sx={{ color: "#747779", fontSize: 12 }}>
-                SAP Vendor Name
-              </InputLabel>
-              <Select
-                value={filterVendorName}
-                onChange={(e) => setFilterVendorName(e.target.value)}
-                sx={{
-                  bgcolor: "#fff",
-                  borderRadius: 1,
-                  fontSize: 12,
-                  "& .MuiSelect-select": { fontSize: 12 },
-                }}
-                MenuProps={{
-                  disablePortal: true,
-                  PaperProps: { sx: { fontSize: 12 } },
-                }}
-              >
-                <MenuItem value="">Select</MenuItem>
-                {vendorNameOptions.map((name) => (
-                  <MenuItem key={name} value={name}>
-                    {name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            {/* SAP Vendor Name (replaced with FilterDropdown) */}
+            <Stack width="100%" display="flex" flexDirection="column" gap={1}>
+              <FilterDropdown
+                options={vendorNameOptions.map((v) => ({ label: v, value: v }))}
+                placeholder="SAP Vendor Name"
+                value={filterVendorName ? [filterVendorName] : []}
+                onChange={(vals) => setFilterVendorName(vals?.[0] || "")}
+                width="100%"
+                maxMenuHeight={300}
+                maxTagChars={30}
+              />
 
-            {/* SAM */}
-            <FormControl
-              fullWidth
-              size="small"
-              sx={{ bgcolor: "#fff", borderRadius: 1 }}
-            >
-              <InputLabel sx={{ color: "#747779", fontSize: 12 }}>
-                SAM
-              </InputLabel>
-              <Select
-                value={filterSam}
-                onChange={(e) => setFilterSam(e.target.value)}
-                sx={{
-                  bgcolor: "#fff",
-                  borderRadius: 1,
-                  fontSize: 12,
-                  "& .MuiSelect-select": { fontSize: 12 },
-                }}
-                MenuProps={{
-                  disablePortal: true,
-                  PaperProps: { sx: { fontSize: 12 } },
-                }}
-              >
-                <MenuItem value="">Select</MenuItem>
-                {samOptions.map((sam) => (
-                  <MenuItem key={sam} value={sam}>
-                    {sam}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+              {/* SAM */}
+              <FilterDropdown
+                options={samOptions.map((s) => ({ label: s, value: s }))}
+                placeholder="SAM"
+                value={filterSam ? [filterSam] : []}
+                onChange={(vals) => setFilterSam(vals?.[0] || "")}
+                width="100%"
+                maxMenuHeight={240}
+                maxTagChars={30}
+              />
 
-            {/* Contracting Focal */}
-            <FormControl
-              fullWidth
-              size="small"
-              sx={{ bgcolor: "#fff", borderRadius: 1 }}
-            >
-              <InputLabel sx={{ color: "#747779", fontSize: 12 }}>
-                Contracting Focal
-              </InputLabel>
-              <Select
-                value={filterFocal}
-                onChange={(e) => setFilterFocal(e.target.value)}
-                sx={{
-                  bgcolor: "#fff",
-                  borderRadius: 1,
-                  fontSize: 12,
-                  "& .MuiSelect-select": { fontSize: 12 },
-                }}
-                MenuProps={{
-                  disablePortal: true,
-                  PaperProps: { sx: { fontSize: 12 } },
-                }}
-              >
-                <MenuItem value="">Select</MenuItem>
-                {focalOptions.map((f) => (
-                  <MenuItem key={f} value={f}>
-                    {f}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+              {/* Contracting Focal */}
+              <FilterDropdown
+                options={focalOptions.map((f) => ({ label: f, value: f }))}
+                placeholder="Contracting Focal"
+                value={filterFocal ? [filterFocal] : []}
+                onChange={(vals) => setFilterFocal(vals?.[0] || "")}
+                width="100%"
+                maxMenuHeight={240}
+                maxTagChars={30}
+              />
 
-            {/* Plant */}
-            <FormControl
-              fullWidth
-              size="small"
-              sx={{ bgcolor: "#fff", borderRadius: 1 }}
-            >
-              <InputLabel sx={{ color: "#747779", fontSize: 12 }}>
-                Plant
-              </InputLabel>
-              <Select
-                value={filterPlant}
-                onChange={(e) => setFilterPlant(e.target.value)}
-                sx={{
-                  bgcolor: "#fff",
-                  borderRadius: 1,
-                  fontSize: 12,
-                  "& .MuiSelect-select": { fontSize: 12 },
-                }}
-                MenuProps={{
-                  disablePortal: true,
-                  PaperProps: { sx: { fontSize: 12 } },
-                }}
-              >
-                <MenuItem value="">Select</MenuItem>
-                {plantOptions.map((p) => (
-                  <MenuItem key={p} value={p}>
-                    {p}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+              {/* Plant */}
+              <FilterDropdown
+                options={plantOptions.map((p) => ({ label: p, value: p }))}
+                placeholder="Plant"
+                value={filterPlant ? [filterPlant] : []}
+                onChange={(vals) => setFilterPlant(vals?.[0] || "")}
+                width="100%"
+                maxMenuHeight={240}
+                maxTagChars={30}
+              />
 
-            {/* Global PACE */}
-            <FormControl
-              fullWidth
-              size="small"
-              sx={{ bgcolor: "#fff", borderRadius: 1 }}
-            >
-              <InputLabel sx={{ color: "#747779", fontSize: 12 }}>
-                Global PACE Eligibility
-              </InputLabel>
-              <Select
-                value={filterGlobalPace}
-                onChange={(e) => setFilterGlobalPace(e.target.value)}
-                sx={{
-                  bgcolor: "#fff",
-                  borderRadius: 1,
-                  fontSize: 12,
-                  "& .MuiSelect-select": { fontSize: 12 },
-                }}
-                MenuProps={{
-                  disablePortal: true,
-                  PaperProps: { sx: { fontSize: 12 } },
-                }}
-              >
-                <MenuItem value="">Select</MenuItem>
-                {globalPaceOptions.map((g) => (
-                  <MenuItem key={g} value={g}>
-                    {g}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+              {/* Global PACE */}
+              <FilterDropdown
+                options={globalPaceOptions.map((g) => ({ label: g, value: g }))}
+                placeholder="Global PACE Eligibility"
+                value={filterGlobalPace ? [filterGlobalPace] : []}
+                onChange={(vals) => setFilterGlobalPace(vals?.[0] || "")}
+                width="100%"
+                maxMenuHeight={240}
+                maxTagChars={60}
+              />
+            </Stack>
           </Stack>
 
           {/* Action buttons */}

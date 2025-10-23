@@ -259,7 +259,7 @@ export default function Toolbar({
         <Stack
           direction="row"
           alignItems="center"
-          minWidth="30%"
+          minWidth="24%"
           gap={isNarrow ? "unset" : 2}
           width={isNarrow ? "100%" : "unset"}
           justifyContent={"space-between"}
@@ -479,6 +479,7 @@ export default function Toolbar({
                 setFilterForm((prev) => ({ ...prev, VendorNames: val }))
               }
               minWidth={300}
+              popoverWidth={300}
             />
             <FilterDropdown
               width={200}
@@ -488,6 +489,7 @@ export default function Toolbar({
               onChange={(val) =>
                 setFilterForm((prev) => ({ ...prev, SAMs: val }))
               }
+              popoverWidth={300}
             />
             {/* <FilterDropdown
                 width={194}

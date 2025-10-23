@@ -32,13 +32,26 @@ import { ArrowDropDown } from "@mui/icons-material";
  * - maxTagChars
  * - minWidth: string | number (optional) -  minimum width for the Popover
  */
+/**
+ * Controlled Popover-based FilterDropdown
+ * Props:
+ * - options: [{ label, value }]
+ * - placeholder
+ * - value: array of values
+ * - onChange: (newValues) => void
+ * - width: field width (default "100%")
+ * - popoverWidth: override popover width (number or string, optional)
+ * - maxMenuHeight
+ * - disabled
+ * - maxTagChars
+ */
 export default function FilterDropdown({
   options = [],
   placeholder = "Select",
   value = [],
   onChange,
   width = "100%",
-  minWidth,
+  popoverWidth: popoverWidthProp,
   maxMenuHeight = 500,
   disabled = false,
   maxTagChars = 15,
@@ -48,6 +61,7 @@ export default function FilterDropdown({
   const [pendingValue, setPendingValue] = useState(value || []);
   const [search, setSearch] = useState("");
   const inputRef = useRef(null);
+  const [popoverWidth, setPopoverWidth] = useState(width);
 
   useEffect(() => setPendingValue(value || []), [value]);
 
@@ -77,6 +91,12 @@ export default function FilterDropdown({
   const openPopover = (anchor) => {
     if (disabled) return;
     const anchorEl = anchor || inputRef.current;
+    if (popoverWidthProp !== undefined && popoverWidthProp !== null) {
+      setPopoverWidth(popoverWidthProp);
+    } else if (anchorEl && (width === "100%" || typeof width === "string")) {
+      const rect = anchorEl.getBoundingClientRect();
+      setPopoverWidth(rect.width);
+    }
     setAnchorEl(anchorEl);
     requestAnimationFrame(() => {
       const el = document.querySelector("#filter-dropdown-search");
@@ -149,7 +169,6 @@ export default function FilterDropdown({
                   label={`+${selectedOptions.length - 1}`}
                   size="small"
                   onClick={(e) => {
-                    // open the popover to view all selections
                     e.stopPropagation();
                     openPopover(inputRef.current);
                   }}
@@ -207,14 +226,14 @@ export default function FilterDropdown({
         transformOrigin={{ vertical: "top", horizontal: "left" }}
         PaperProps={{
           sx: {
-            width: typeof width === "number" ? width : `calc(${width})`,
-            minWidth: minWidth
-              ? typeof minWidth === "number"
-                ? `${minWidth}px`
-                : minWidth
-              : typeof width === "number"
-              ? `${width}px`
-              : width,
+            width:
+              typeof popoverWidth === "number"
+                ? `${popoverWidth}px`
+                : popoverWidth,
+            minWidth:
+              typeof popoverWidth === "number"
+                ? `${popoverWidth}px`
+                : popoverWidth,
           },
         }}
       >
@@ -263,7 +282,6 @@ export default function FilterDropdown({
                       right: 6,
                       top: 6,
                       p: 0.5,
-                      // hidden by default, visible on parent hover
                       opacity: 0,
                       transition: "opacity 160ms ease",
                       background: (t) => t.palette.background.paper,
@@ -316,7 +334,7 @@ export default function FilterDropdown({
                       size="small"
                       sx={{ mr: 1 }}
                     />
-                    <Typography sx={{ fontSize: 11.5}}>{opt.label}</Typography>
+                    <Typography sx={{ fontSize: 11.5 }}>{opt.label}</Typography>
                   </ListItem>
                 );
               })}
