@@ -4,7 +4,15 @@ import React, {
   useImperativeHandle,
   useEffect,
 } from "react";
-import { Box, IconButton, InputAdornment, MenuItem, Select, Stack, Typography } from "@mui/material";
+import {
+  Box,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  Select,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { setLoading, setNotification } from "../../../../../Services/service";
 import { Server } from "../../../../../../public/Environment/Server";
@@ -722,7 +730,11 @@ export default forwardRef(function VendorForm(
                   onChange={(e) =>
                     setField("Short_name_for_amendement", e.target.value)
                   }
-                  onBlur={() => markTouched("Short_name_for_amendement")}
+                  onBlur={() => {
+                    const trimmed = form.Short_name_for_amendement.trim();
+                    setField("Short_name_for_amendement", trimmed);
+                    markTouched("Short_name_for_amendement");
+                  }}
                   sx={inputBaseSx(showError("Short_name_for_amendement"))}
                 />
                 {showError("Short_name_for_amendement") && (
@@ -1156,19 +1168,6 @@ export default forwardRef(function VendorForm(
                   }
                   onBlur={() => markTouched("Pace_liability_Term")}
                   sx={inputBaseSx(false)}
-                  endAdornment={
-                    form.Pace_liability_Term && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={() => setField("Pace_liability_Term", "")}
-                          edge="end"
-                          size="small"
-                        >
-                          <Clear />
-                        </IconButton>
-                      </InputAdornment>
-                    )
-                  }
                 />
               </FieldRow>
               <FieldRow label="DASH Liability Term">

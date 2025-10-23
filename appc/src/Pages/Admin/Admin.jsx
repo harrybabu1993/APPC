@@ -30,12 +30,13 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   const user = useUser();
   const [rowData, setRowData] = useState(initialUsers);
   const [changedUsers, setChangedUsers] = useState([]);
-  const [confirmDialog, setConfirmDialog] = useState({
+  const initialConfirmdialog = {
     open: false,
     title: "",
     content: "",
     onConfirm: null,
-  });
+  };
+  const [confirmDialog, setConfirmDialog] = useState(initialConfirmdialog);
   const gridRef = useRef();
   //---------------------------API Fetch Methods------------------------------//
 
@@ -162,14 +163,6 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       });
     }
   };
-  const handleConfirm = () => {
-    confirmDialog.onConfirm?.();
-    setConfirmDialog({ ...confirmDialog, open: false });
-  };
-
-  const handleCancel = () => {
-    setConfirmDialog({ ...confirmDialog, open: false });
-  };
 
   // DELETE USER
   const DeleteUser = async (NTID) => {
@@ -273,7 +266,6 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     onClose();
   };
 
-
   // const handleRemove = async (params) => {
   //   console.log("CLICKED CHANGE STATUS");
   //   console.log(params.node.rowIndex);
@@ -296,7 +288,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   //   }
   // };
 
-    // ✅ Function 2: Remove User
+  // ✅ Function 2: Remove User
   const handleRemove = async (params) => {
     console.log("CLICKED REMOVE");
     if (params.data.id === 0) {
@@ -306,9 +298,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       setChangedUsers((prev) =>
         prev.filter((item) => item.id !== params.data.id)
       );
-      setRowData((prev) =>
-        prev.filter((item) => item.id !== params.data.id)
-      );
+      setRowData((prev) => prev.filter((item) => item.id !== params.data.id));
     } else {
       setConfirmDialog({
         open: true,
@@ -321,6 +311,15 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     }
   };
 
+  //------------------------Handle Dialog Actions----------------------------------------------//
+  const handleConfirm = () => {
+    confirmDialog.onConfirm?.();
+    setConfirmDialog(initialConfirmdialog);
+  };
+
+  const handleCancel = () => {
+    setConfirmDialog(initialConfirmdialog);
+  };
 
   //------------------------AG GRID CHANGED VALUES------------
   const onCellValueChanged = useCallback(
@@ -501,7 +500,15 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       </Dialog>
 
       <Dialog open={confirmDialog.open} onClose={handleCancel}>
-        <DialogTitle sx={{ background: "#0a6b7eff", color: "#fff" }}>
+        <DialogTitle
+          sx={{
+            background:
+              confirmDialog.title === "Confirm Deletion"
+                ? "#ce4747ff"
+                : "#0a6b7eff",
+            color: "#fff",
+          }}
+        >
           {confirmDialog.title}
         </DialogTitle>
         <DialogContent>
@@ -511,7 +518,28 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
           <Button onClick={handleCancel} color="inherit">
             Cancel
           </Button>
-          <Button onClick={handleConfirm} color="primary" variant="contained">
+          <Button
+            onClick={handleConfirm}
+            sx={{
+              background: `${
+                confirmDialog.title === "Confirm Deletion"
+                  ? "#ce4747ff"
+                  : "#0a6b7eff"
+              } `,
+              color: "#fff",
+              transition: "all 0.3s ease",
+              "&:hover": {
+                background: `${
+                  confirmDialog.title === "Confirm Deletion"
+                    ? "#a93737ff"
+                    : "#1289a0ff"
+                } `,
+                boxShadow: "0 4px 8px rgba(247, 156, 156, 0.3)",
+                transform: "scale(1.02)",
+              },
+            }}
+            variant="contained"
+          >
             Confirm
           </Button>
         </DialogActions>

@@ -39,6 +39,8 @@ export default function Toolbar({
   onMoreFiltersClick,
   hideFilters = false,
   originalData,
+  quickFilter,
+  setQuickFilter,
   GetAPPCSupplierList,
   gridApiRef,
   includeDeactivated,
@@ -46,8 +48,9 @@ export default function Toolbar({
 }) {
   const theme = useTheme();
   const user = useUser();
+  const hasAccess = user.isAdmin || user.isContractingFocal;
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
-  const [selectedFilter, setSelectedFilter] = useState(null);
+ 
 
   // State for filter form
   const [filterForm, setFilterForm] = useState(initialFilterForm);
@@ -131,26 +134,21 @@ export default function Toolbar({
       };
       GetAPPCSupplierList(payload, true);
     }
-    if (!includeDeactivated) {
-      setIncludeDeactivated(true);
-    }
   };
 
   // Reset filters
   const handleReset = () => {
     // gridApiRef?.current?.setFilterModel(null);
     setFilterForm(initialFilterForm);
-    setIncludeDeactivated(false);
-
-    if (originalData?.length) {
-      const activeRows = originalData.filter((row) => row.Status === "Active");
-      setRowData(activeRows);
-    }
+    setQuickFilter({
+      isDeactive: false,
+      isPACE: false,
+      isDASH: false,
+    });
 
     if (GetAPPCSupplierList) {
       GetAPPCSupplierList(initialFilterForm);
     }
-    setSelectedFilter(null);
   };
 
   // Show Reset button only when any filter has a value
@@ -166,38 +164,26 @@ export default function Toolbar({
   );
 
   const handleQuickFilter = (type) => {
-    if (selectedFilter === type) {
-      // Deselect: reset the filter
-      setSelectedFilter(null);
-      handleReset();
-      return; // exit early, no need to filter
-    }
-
-    // Select: apply filter
-    setSelectedFilter(type);
-
-    let filtered = [...originalData]; // full list
-
-    if (type === "PACE") {
-      filtered = filtered.filter((row) => !!row.Pace_CWID);
-    } else if (type === "DASH") {
-      filtered = filtered.filter((row) => !!row.Dash_CWID);
-    }
-
-    if (!includeDeactivated) {
-      setIncludeDeactivated(true);
-    }
-
-    setRowData(filtered); // update the grid
+    setQuickFilter((prev) => ({
+      ...prev,
+      isPACE: type === "PACE" && !prev.isPACE,
+      isDASH: type === "DASH" && !prev.isDASH,
+    }));
   };
 
   useEffect(() => {
-    // When page loads or refreshes, always show only Active suppliers
     if (originalData?.length) {
-      const activeRows = originalData.filter((row) => row.Status === "Active");
-      setRowData(activeRows);
+      const filterData = originalData.filter(
+        (item) =>
+          (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
+          (quickFilter.isPACE || quickFilter.isDASH
+            ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
+              (quickFilter.isDASH ? !!item.Dash_CWID : false)
+            : true)
+      );
+      setRowData(filterData);
     }
-  }, [originalData]);
+  }, [quickFilter, originalData]);
 
   const buttonStyle = (bgColor, textColor, isSelected) => ({
     cursor: "pointer",
@@ -239,79 +225,70 @@ export default function Toolbar({
           width={isNarrow ? "100%" : "unset"}
           justifyContent={"space-between"}
         >
-          {(user.isAdmin || user.isisContractingFocal) && (
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={1}
-              flexWrap="wrap"
-              sx={{
-                width: isNarrow ? "100%" : "auto",
-                minHeight: 44,
-                marginLeft: { xs: "0", lg: "0.5rem", xl: "1rem" },
-              }}
-            >
-              <IconLabelButtonGroup size="md">
-                <IconLabelButton
-                  label="Add"
-                  Icon={AddCircleOutlineOutlinedIcon}
-                  color="primary"
-                  onClick={onAddClick}
-                />
-                <IconLabelButton
-                  label="Actions"
-                  Icon={CheckBox}
-                  color="error"
-                  onClick={onEnterBulkMode}
-                />
-              </IconLabelButtonGroup>
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={1}
+            flexWrap="wrap"
+            sx={{
+              width: isNarrow ? "100%" : "auto",
+              minHeight: 44,
+              marginLeft: { xs: "0", lg: "0.5rem", xl: "1rem" },
+            }}
+          >
+            <IconLabelButtonGroup size="md">
+              <IconLabelButton
+                label="Add"
+                disabled={!hasAccess}
+                Icon={AddCircleOutlineOutlinedIcon}
+                color="primary"
+                onClick={onAddClick}
+              />
+              <IconLabelButton
+                label="Actions"
+                disabled={!hasAccess}
+                Icon={CheckBox}
+                color="error"
+                onClick={onEnterBulkMode}
+              />
+            </IconLabelButtonGroup>
 
-              <Box
+            <Box
+              sx={{
+                width: "1.5px",
+                height: "20px",
+                backgroundColor: "primary.main",
+                opacity: "0.2",
+                display: isNarrow ? "none" : "block",
+              }}
+            />
+
+            <IconLabelButtonGroup size="md">
+              <IconLabelButton
+                label="Mass Upload"
+                disabled={!hasAccess}
+                Icon={FileUploadTwoTone}
+                color="primary"
+                onClick={onMassUploadClick}
                 sx={{
-                  width: "1.5px",
-                  height: "20px",
-                  backgroundColor: "primary.main",
-                  opacity: "0.2",
-                  display: isNarrow ? "none" : "block",
+                  marginLeft: "1rem",
+                  marginRight: { xs: 0, lg: 0, xl: "1rem" },
                 }}
               />
 
-              <IconLabelButtonGroup size="md">
-                <IconLabelButton
-                  label="Mass Upload"
-                  Icon={FileUploadTwoTone}
-                  color="primary"
-                  onClick={onMassUploadClick}
-                  sx={{
-                    marginLeft: "1rem",
-                    marginRight: { xs: 0, lg: 0, xl: "1rem" },
-                  }}
-                />
-                {(user.isAdmin ||
-                  user.isisContractingFocal ||
-                  user.isFocal ||
-                  user.isFocalWrite) && (
-                  <IconLabelButton
-                    label="Export"
-                    Icon={FileDownload}
-                    color="primary"
-                  />
-                )}
-              </IconLabelButtonGroup>
-            </Stack>
-          )}
+              <IconLabelButton
+                label="Export"
+                Icon={FileDownload}
+                color="primary"
+              />
+            </IconLabelButtonGroup>
+          </Stack>
 
           {/* summary boxes */}
           <Stack direction={isNarrow ? "row" : "column"}>
             <Button
               onClick={() => handleQuickFilter("PACE")}
-              sx={{
-                ...buttonStyle(
-                  "rgb(87, 156, 191)",
-                  "white",
-                  selectedFilter === "PACE"
-                ),
-              }}
+              sx={buttonStyle("rgb(87, 156, 191)", "white", quickFilter.isPACE)}
             >
               <Typography
                 variant="caption"
@@ -321,7 +298,18 @@ export default function Toolbar({
                   lineHeight: 1,
                 }}
               >
-                {selectedFilter === "PACE" ? <Send /> : ""}
+                {quickFilter.isPACE ? (
+                  <Send
+                    sx={{
+                      fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      mr: 1,
+                    }}
+                  />
+                ) : (
+                  ""
+                )}
                 PACE Supplier :
               </Typography>
               <Typography
@@ -338,13 +326,7 @@ export default function Toolbar({
 
             <Button
               onClick={() => handleQuickFilter("DASH")}
-              sx={{
-                ...buttonStyle(
-                  "rgb(243, 208, 117)",
-                  "black",
-                  selectedFilter === "DASH"
-                ),
-              }}
+              sx={buttonStyle("rgb(243, 208, 117)", "black", quickFilter.isDASH)}
             >
               <Typography
                 variant="caption"
@@ -353,7 +335,18 @@ export default function Toolbar({
                   fontWeight: 400,
                 }}
               >
-                {selectedFilter === "DASH" ? <Send /> : ""}
+                {quickFilter.isDASH ? (
+                  <Send
+                    sx={{
+                      fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      mr: 1,
+                    }}
+                  />
+                ) : (
+                  ""
+                )}
                 DASH Supplier :
               </Typography>
               <Typography

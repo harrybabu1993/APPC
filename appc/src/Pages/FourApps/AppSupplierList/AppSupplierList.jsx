@@ -68,6 +68,11 @@ export default function AppList() {
     status: null,
     ids: [],
   });
+  const [quickFilter, setQuickFilter] = useState({
+    isDeactive: false,
+    isPACE: false,
+    isDASH: false,
+  });
   const [includeDeactivated, setIncludeDeactivated] = useState(false);
 
   // const [agreementOptions, setAgreementOptions] = useState([]);
@@ -109,9 +114,9 @@ export default function AppList() {
 
       if (response.ok) {
         const data = await response.json();
-        if (!isSearch) {
-          setOriginalData(data); // store full data
-        }
+        // if (!isSearch) {
+        setOriginalData(data); // store full data
+        // }
         setRowData(data); // bind to ag-Grid
       } else {
         const text = await response.text();
@@ -280,29 +285,19 @@ export default function AppList() {
   };
 
   const handleToggleDeactivated = () => {
-    const newValue = !includeDeactivated;
-    setIncludeDeactivated(newValue);
-
-    // Filter based on Active/Deactivated
-    let filtered = [...originalData];
-
-    if (!newValue) {
-      // Only active rows
-      filtered = filtered.filter((row) => row.Status === "Active");
-    }
-    // else include all rows (active + deactivated)
-
-    setRowData(filtered);
+    setQuickFilter((prev) => ({
+      ...prev,
+      isDeactive: !prev.isDeactive,
+    }));
   };
 
   const handleClearTableFilters = () => {
     gridApiRef?.current?.setFilterModel(null);
-    setIncludeDeactivated(false);
-
-    if (originalData?.length) {
-      const activeRows = originalData.filter((row) => row.Status === "Active");
-      setRowData(activeRows);
-    }
+    setQuickFilter({
+      isDeactive: false,
+      isPACE: false,
+      isDASH: false,
+    });
   };
 
   // Filter form state
@@ -350,6 +345,7 @@ export default function AppList() {
 
   const handleResetDefault = () => {
     setFilterForm(initialFilterForm);
+    GetAPPCSupplierList();
 
     // setRowData(originalData);
   };
@@ -400,6 +396,8 @@ export default function AppList() {
               gridApiRef={gridApiRef}
               includeDeactivated={includeDeactivated}
               setIncludeDeactivated={setIncludeDeactivated}
+              quickFilter={quickFilter}
+              setQuickFilter={setQuickFilter}
             />
           }
           back={
@@ -425,7 +423,7 @@ export default function AppList() {
             bulkMode,
             onEdit: (data, rowIndex) => handleEdit(data, rowIndex),
           }}
-          includeDeactivated={includeDeactivated}
+          includeDeactivated={quickFilter.isDeactive}
           onToggleDeactivated={handleToggleDeactivated}
           onClearTableFilters={handleClearTableFilters}
         />
