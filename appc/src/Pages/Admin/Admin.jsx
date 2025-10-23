@@ -30,6 +30,12 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   const user = useUser();
   const [rowData, setRowData] = useState(initialUsers);
   const [changedUsers, setChangedUsers] = useState([]);
+  const [confirmDialog, setConfirmDialog] = useState({
+    open: false,
+    title: "",
+    content: "",
+    onConfirm: null,
+  });
   const gridRef = useRef();
   //---------------------------API Fetch Methods------------------------------//
 
@@ -103,31 +109,67 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   };
 
   // ACTIVATE AND DETACTIVATE
-  function handleChangeActive(e, params) {
+  // function handleChangeActive(e, params) {
+  //   console.log("CLICKED CHANGE STATUS");
+  //   if (params.data.id === 0) {
+  //     gridRef.current.api.applyTransaction({
+  //       remove: [params.data],
+  //       add: [{ ...params.data, IsActive: e.target.checked }],
+  //       addIndex: 0,
+  //     });
+  //     onCellValueChanged({
+  //       ...params,
+  //       data: { ...params.data, IsActive: e.target.checked },
+  //     });
+  //   } else {
+  //     if (
+  //       confirm(
+  //         "Are you sure to " +
+  //           (e.target.checked ? "activate " : "deactivate ") +
+  //           params.data.User_Name +
+  //           " role ?"
+  //       )
+  //     ) {
+  //       AddUpdateUser([{ ...params.data, IsActive: e.target.checked }]);
+  //     }
+  //   }
+  // }
+  const handleChangeActive = (e, params) => {
     console.log("CLICKED CHANGE STATUS");
+    const isChecked = e.target.checked;
+
     if (params.data.id === 0) {
       gridRef.current.api.applyTransaction({
         remove: [params.data],
-        add: [{ ...params.data, IsActive: e.target.checked }],
+        add: [{ ...params.data, IsActive: isChecked }],
         addIndex: 0,
       });
       onCellValueChanged({
         ...params,
-        data: { ...params.data, IsActive: e.target.checked },
+        data: { ...params.data, IsActive: isChecked },
       });
     } else {
-      if (
-        confirm(
-          "Are you sure to " +
-            (e.target.checked ? "activate " : "deactivate ") +
-            params.data.User_Name +
-            " role ?"
-        )
-      ) {
-        AddUpdateUser([{ ...params.data, IsActive: e.target.checked }]);
-      }
+      // open confirm dialog instead of alert
+      setConfirmDialog({
+        open: true,
+        title: "Confirm Status Change",
+        content: `Are you sure you want to ${
+          isChecked ? "activate" : "deactivate"
+        } "${params.data.User_Name}" role?`,
+        onConfirm: () => {
+          AddUpdateUser([{ ...params.data, IsActive: isChecked }]);
+        },
+      });
     }
-  }
+  };
+  const handleConfirm = () => {
+    confirmDialog.onConfirm?.();
+    setConfirmDialog({ ...confirmDialog, open: false });
+  };
+
+  const handleCancel = () => {
+    setConfirmDialog({ ...confirmDialog, open: false });
+  };
 
   // DELETE USER
   const DeleteUser = async (NTID) => {
@@ -230,27 +272,55 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     handleReset();
     onClose();
   };
+
+
+  // const handleRemove = async (params) => {
+  //   console.log("CLICKED CHANGE STATUS");
+  //   console.log(params.node.rowIndex);
+  //   if (params.data.id === 0) {
+  //     gridRef.current.api.applyTransaction({
+  //       remove: [params.data],
+  //     });
+  //     setChangedUsers((prev) => [
+  //       ...prev.filter((item) => item.id != params.data.id),
+  //     ]);
+  //     setRowData((prev) => [
+  //       ...prev.filter((item) => item.id != params.data.id),
+  //     ]);
+  //   } else {
+  //     if (
+  //       confirm("Are you sure to delete " + params.data.User_Name + " Role ?")
+  //     ) {
+  //       DeleteUser(params.data.NTID);
+  //     }
+  //   }
+  // };
+
+    // ✅ Function 2: Remove User
   const handleRemove = async (params) => {
-    console.log("CLICKED CHANGE STATUS");
-    console.log(params.node.rowIndex);
+    console.log("CLICKED REMOVE");
     if (params.data.id === 0) {
       gridRef.current.api.applyTransaction({
         remove: [params.data],
       });
-      setChangedUsers((prev) => [
-        ...prev.filter((item) => item.id != params.data.id),
-      ]);
-      setRowData((prev) => [
-        ...prev.filter((item) => item.id != params.data.id),
-      ]);
+      setChangedUsers((prev) =>
+        prev.filter((item) => item.id !== params.data.id)
+      );
+      setRowData((prev) =>
+        prev.filter((item) => item.id !== params.data.id)
+      );
     } else {
-      if (
-        confirm("Are you sure to delete " + params.data.User_Name + " Role ?")
-      ) {
-        DeleteUser(params.data.NTID);
-      }
+      setConfirmDialog({
+        open: true,
+        title: "Confirm Deletion",
+        content: `Are you sure you want to delete "${params.data.User_Name}" role?`,
+        onConfirm: () => {
+          DeleteUser(params.data.NTID);
+        },
+      });
     }
   };
+
 
   //------------------------AG GRID CHANGED VALUES------------
   const onCellValueChanged = useCallback(
@@ -366,68 +436,87 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   ];
 
   return (
-    <Dialog open={open} maxWidth="x-lg" fullWidth>
-      <DialogTitle>
-        <Typography fontWeight={600}>Admin User Management</Typography>
-      </DialogTitle>
+    <>
+      <Dialog open={open} maxWidth="x-lg" fullWidth>
+        <DialogTitle>
+          <Typography fontWeight={600}>Admin User Management</Typography>
+        </DialogTitle>
 
-      <DialogContent>
-        <Stack direction="row" spacing={2} mb={2}>
-          <Button
-            variant="contained"
-            size="small"
-            onClick={handleAddUser}
-            disabled={changedUsers.filter((item) => item.id === 0).length > 0}
-          >
-            Add User
-          </Button>
-          <Button
-            disabled={changedUsers.length <= 0}
-            variant="contained"
-            color="success"
-            size="small"
-            onClick={handleSave}
-          >
-            Save
-          </Button>
-          <Button
-            variant="outlined"
-            color="warning"
-            size="small"
-            onClick={handleReset}
-          >
-            Reset
-          </Button>
-        </Stack>
+        <DialogContent>
+          <Stack direction="row" spacing={2} mb={2}>
+            <Button
+              variant="contained"
+              size="small"
+              onClick={handleAddUser}
+              disabled={changedUsers.filter((item) => item.id === 0).length > 0}
+            >
+              Add User
+            </Button>
+            <Button
+              disabled={changedUsers.length <= 0}
+              variant="contained"
+              color="success"
+              size="small"
+              onClick={handleSave}
+            >
+              Save
+            </Button>
+            <Button
+              variant="outlined"
+              color="warning"
+              size="small"
+              onClick={handleReset}
+            >
+              Reset
+            </Button>
+          </Stack>
 
-        <Box sx={{ height: 550, width: "100%" }}>
-          <AgGridReact
-            ref={gridRef}
-            theme={gridTheme}
-            rowData={rowData}
-            columnDefs={columnDefs}
-            suppressClickEdit={false}
-            stopEditingWhenCellsLoseFocus={true}
-            suppressCellFocus={true}
-            pagination={true}
-            paginationPageSize={25}
-            paginationPageSizeSelector={[25, 50, 100]}
-            enableCellTextSelection
-            suppressMovableColumns
-            tooltipInteraction={true}
-            onCellValueChanged={onCellValueChanged}
-            // onGridReady={onGridReady}
-            // editType="fullRow"
-          />
-        </Box>
-      </DialogContent>
+          <Box sx={{ height: 550, width: "100%" }}>
+            <AgGridReact
+              ref={gridRef}
+              theme={gridTheme}
+              rowData={rowData}
+              columnDefs={columnDefs}
+              suppressClickEdit={false}
+              stopEditingWhenCellsLoseFocus={true}
+              suppressCellFocus={true}
+              pagination={true}
+              paginationPageSize={25}
+              paginationPageSizeSelector={[25, 50, 100]}
+              enableCellTextSelection
+              suppressMovableColumns
+              tooltipInteraction={true}
+              onCellValueChanged={onCellValueChanged}
+              // onGridReady={onGridReady}
+              // editType="fullRow"
+            />
+          </Box>
+        </DialogContent>
 
-      <DialogActions>
-        <Button onClick={handleClose} color="error">
-          Close
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <DialogActions>
+          <Button onClick={handleClose} color="error">
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={confirmDialog.open} onClose={handleCancel}>
+        <DialogTitle sx={{ background: "#0a6b7eff", color: "#fff" }}>
+          {confirmDialog.title}
+        </DialogTitle>
+        <DialogContent>
+          <Typography>{confirmDialog.content}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCancel} color="inherit">
+            Cancel
+          </Button>
+          <Button onClick={handleConfirm} color="primary" variant="contained">
+            Confirm
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
   );
 }
 
