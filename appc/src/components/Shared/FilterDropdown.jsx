@@ -177,14 +177,14 @@ export default function FilterDropdown({
               ? "Clear selections"
               : "Open search"
           }
-          onClick={(e) => {
-            e.stopPropagation();
-            if (pendingValue && pendingValue.length > 0) {
-              setPendingValue([]);
-            } else {
-              handleOpen(e);
-            }
-          }}
+          // onClick={(e) => {
+          //   e.stopPropagation();
+          //   if (pendingValue && pendingValue.length > 0) {
+          //     setPendingValue([]);
+          //   } else {
+          //     handleOpen(e);
+          //   }
+          // }}
         >
           {pendingValue && pendingValue.length > 0 ? (
             <CloseRounded fontSize="small" />
