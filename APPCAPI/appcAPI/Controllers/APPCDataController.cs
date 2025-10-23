@@ -838,11 +838,23 @@ namespace appcAPI.Controllers
                        ).ToList();
 
                     return Ok(supplierList);
-                   
+
                 }
                 else
                 {
-                    return BadRequest(result);
+
+                    var supplierListerror = resultTable.AsEnumerable()
+                      .Select(row => resultTable.Columns.Cast<DataColumn>()
+                          .ToDictionary(col => col.ColumnName, col => row[col])
+                      ).ToList();
+
+
+
+                    return BadRequest(new
+                    {
+                        message = result,
+                        errors = supplierListerror
+                    });
                 }
             }
             catch (Exception ex)

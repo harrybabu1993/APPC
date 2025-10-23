@@ -235,6 +235,12 @@ export default function Toolbar({
     height: "100%",
     borderRadius: "4px",
     boxShadow: isSelected ? "0 2px 6px rgba(0,0,0,0.2)" : "none",
+
+    transition: "all 0.3s ease",
+    "&:hover": {
+      boxShadow: "0 4px 8px rgba(0,0,0,0.3)",
+      transform: "scale(1.02)",
+    },
   });
 
   return (
@@ -342,6 +348,7 @@ export default function Toolbar({
                   fontSize: { xs: "10px", lg: "10px", xl: "12px" },
                   fontWeight: 400,
                   lineHeight: 1,
+                  textShadow: "1px 1px 2px rgba(26, 10, 10, 0.3)",
                 }}
               >
                 {selectedFilter === "PACE" ? (
@@ -360,7 +367,12 @@ export default function Toolbar({
               </Typography>
               <Typography
                 variant="body2"
-                sx={{ fontSize: "16px", fontWeight: 700, lineHeight: 1 }}
+                sx={{
+                  fontSize: "16px",
+                  fontWeight: 700,
+                  lineHeight: 1,
+                  textDecoration: "underline",
+                }}
               >
                 {paceSupplierCount}
               </Typography>
@@ -380,6 +392,7 @@ export default function Toolbar({
                   fontSize: { xs: "10px", lg: "10px", xl: "12px" },
                   fontWeight: 400,
                   lineHeight: 1,
+                  textShadow: "1px 1px 2px rgba(0, 0, 0, 0.3)",
                 }}
               >
                 {selectedFilter === "DASH" ? (
@@ -398,7 +411,12 @@ export default function Toolbar({
               </Typography>
               <Typography
                 variant="body2"
-                sx={{ fontSize: "16px", fontWeight: 700, lineHeight: 1 }}
+                sx={{
+                  fontSize: "16px",
+                  fontWeight: 700,
+                  lineHeight: 1,
+                  textDecoration: "underline",
+                }}
               >
                 {dashSupplierCount}
               </Typography>
@@ -455,7 +473,7 @@ export default function Toolbar({
                 }
                 style={{
                   width: "100%",
-                  height: 15,
+                  // height: 15,
                   maxHeight: 60,
                   padding: 10,
                   borderRadius: 5,
