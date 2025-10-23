@@ -4,13 +4,14 @@ import React, {
   useImperativeHandle,
   useEffect,
 } from "react";
-import { Box, MenuItem, Select, Stack, Typography } from "@mui/material";
+import { Box, IconButton, InputAdornment, MenuItem, Select, Stack, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { setLoading, setNotification } from "../../../../../Services/service";
 import { Server } from "../../../../../../public/Environment/Server";
 import { Urls } from "../../../../../../public/Environment/Urls";
 import AddDialog from "./AddDialog";
 import useUser from "../../../../../UserProvider/useUser";
+import { Clear } from "@mui/icons-material";
 
 function SectionTitle({ number, children }) {
   const theme = useTheme();
@@ -1155,6 +1156,19 @@ export default forwardRef(function VendorForm(
                   }
                   onBlur={() => markTouched("Pace_liability_Term")}
                   sx={inputBaseSx(false)}
+                  endAdornment={
+                    form.Pace_liability_Term && (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={() => setField("Pace_liability_Term", "")}
+                          edge="end"
+                          size="small"
+                        >
+                          <Clear />
+                        </IconButton>
+                      </InputAdornment>
+                    )
+                  }
                 />
               </FieldRow>
               <FieldRow label="DASH Liability Term">

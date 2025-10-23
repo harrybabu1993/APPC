@@ -130,6 +130,9 @@ export default function Toolbar({
       };
       GetAPPCSupplierList(payload, true);
     }
+    if (!includeDeactivated) {
+      setIncludeDeactivated(true);
+    }
   };
 
   // Reset filters
@@ -177,19 +180,6 @@ export default function Toolbar({
     setRowData(filtered);
   };
 
-  // PACE & DASH SUPPLIER COUNT BUTTON
-  // const handleQuickFilter = (type) => {
-  //   setSelectedFilter((prev)=> (prev === type? handleReset : type));
-  //   let filtered = [...originalData]; // full list
-
-  //   if (type === "PACE") {
-  //     filtered = filtered.filter((row) => !!row.Pace_CWID);
-  //   } else if (type === "DASH") {
-  //     filtered = filtered.filter((row) => !!row.Dash_CWID);
-  //   }
-
-  //   setRowData(filtered); // update the grid
-  // };
   const handleQuickFilter = (type) => {
     if (selectedFilter === type) {
       // Deselect: reset the filter
@@ -207,6 +197,10 @@ export default function Toolbar({
       filtered = filtered.filter((row) => !!row.Pace_CWID);
     } else if (type === "DASH") {
       filtered = filtered.filter((row) => !!row.Dash_CWID);
+    }
+
+    if (!includeDeactivated) {
+      setIncludeDeactivated(true);
     }
 
     setRowData(filtered); // update the grid

@@ -64,69 +64,7 @@ export default function MassUploadDialog({
     setFile(selectedFile);
   };
 
-  // const handleFetch = async () => {
-  //   if (!file) {
-  //     alert("Please choose an Excel file before fetching");
-  //     return;
-  //   }
-
-  //   setFetching(true);
-
-  //   try {
-  //     const formData = new FormData();
-  //     formData.append("file", file);
-
-  //     const response = await fetch(
-  //       `${Server.URL}${Urls.APPCSupplierList.UploadExcelFile}`,
-  //       {
-  //         method: "POST",
-  //         body: formData,
-  //         credentials: "include",
-  //       }
-  //     );
-
-  //     if (!response.ok) {
-  //       const err = await response.text();
-  //       setNotification({
-  //         open: true,
-  //         message: err,
-  //         type: "error",
-  //       });
-  //       setFetching(false);
-  //       return;
-  //     }
-
-  //     const result = await response.json();
-  //     const data = result?.Data || result;
-
-  //     if (!Array.isArray(data) || data.length === 0) {
-  //       setNotification({
-  //         open: true,
-  //         message: "No valid data found in uploaded file.",
-  //         type: "warning",
-  //       });
-  //       setFetching(false);
-  //       return;
-  //     }
-
-  //     // ✅ ONLY update row data
-  //     setRows(data);
-  //     setStats({ total: data.length });
-
-  //     // Clear file after fetch
-  //     setFile(null);
-  //   } catch (err) {
-  //     console.error("Fetch error:", err);
-  //     setNotification({
-  //       open: true,
-  //       message: err.message,
-  //       type: "error",
-  //     });
-  //   } finally {
-  //     setFetching(false);
-  //   }
-  // };
-
+  //-----------------------------------------------Fetching data fro Excel to GRid
   const handleFetch = async () => {
     if (!file) {
       setNotification({
@@ -210,6 +148,8 @@ export default function MassUploadDialog({
     if (fileInputRef.current) fileInputRef.current.value = "";
     onClose?.();
   };
+
+  //---------------------------MassUpload ADD --------------------------------------//
 
   const handleAddSelected = async () => {
     if (!selectedRows.length) return;

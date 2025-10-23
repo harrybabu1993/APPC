@@ -210,57 +210,6 @@ export default function AppList() {
     }
   };
 
-  //Delete the row data
-  // function deleteSupplier() {
-  //   setLoading(true);
-  //   console.log("CALLED DELETE SUPPLIER");
-  //   if (selectedCount === 0) {
-  //     setNotification({
-  //       open: true,
-  //       message: "No rows selected",
-  //       type: "warning",
-  //     });
-  //     return;
-  //   }
-  //   let UniqueID = selectedRows.map((item) => item.UniqueID);
-
-  //   if (confirm("Are you sure to delete selected record(s)?")) {
-  //     const fetchData = async () => {
-  //       const response = await fetch(
-  //         `${Server.URL}${Urls.APPCSupplierList.DeleteAPPCSupplier}`,
-  //         {
-  //           method: "DELETE",
-  //           credentials: "include",
-  //           headers: {
-  //             "Content-Type": "application/json",
-  //           },
-  //           body: JSON.stringify(UniqueID),
-  //         }
-  //       );
-
-  //       if (response.statusText === "OK") {
-  //         setLoading(false);
-  //         response.text().then((text) => {
-  //           setNotification({ open: true, message: text, type: "success" });
-  //           GetAPPCSupplierList(); // refresh table after deletion
-  //         });
-  //       } else {
-  //         setLoading(false);
-  //         response.text().then((text) => {
-  //           console.error(text);
-  //           setNotification({ open: true, message: text, type: "error" });
-  //         });
-  //       }
-  //     };
-
-  //     fetchData().catch((error) => {
-  //       setLoading(false);
-  //       console.error(error);
-  //       setNotification({ open: true, message: error.message, type: "error" });
-  //     });
-  //   }
-  // }
-
   useEffect(() => {
     GetAPPCSupplierList({}, false);
   }, []);
@@ -326,12 +275,7 @@ export default function AppList() {
   };
 
   // Filter form state
-  const [filterVendorIds, setFilterVendorIds] = useState("");
-  const [filterVendorName, setFilterVendorName] = useState("");
-  const [filterSam, setFilterSam] = useState("");
-  const [filterFocal, setFilterFocal] = useState("");
-  const [filterPlant, setFilterPlant] = useState("");
-  const [filterGlobalPace, setFilterGlobalPace] = useState("");
+  const [filterForm, setFilterForm] = useState(initialFilterForm);
 
   // Helper: safe getter for multiple possible key names
   const getField = (row, candidates) => {
@@ -347,124 +291,36 @@ export default function AppList() {
     return undefined;
   };
 
-  const applyFilters = () => {
-    if (!originalData) return originalData;
-    const vendorIds = (filterVendorIds || "")
-      .split(/[,\n]+/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-
-    return originalData.filter((r) => {
-      if (vendorIds.length) {
-        const code = String(
-          getField(r, [
-            "VendorCode",
-            "vendorCode",
-            "vendor_code",
-            "Vendor_Code",
-          ]) || ""
-        ).trim();
-        if (!vendorIds.includes(code)) return false;
-      }
-
-      // Vendor name
-      if (filterVendorName) {
-        const name = String(
-          getField(r, ["VendorName", "vendorName", "vendor_name"]) || ""
-        ).toLowerCase();
-        if (!name.includes(filterVendorName.toLowerCase())) return false;
-      }
-
-      // SAM
-      if (filterSam) {
-        const sam = String(getField(r, ["SAM", "sam"]) || "");
-        if (!sam.toLowerCase().includes(filterSam.toLowerCase())) return false;
-      }
-
-      // Focal
-      if (filterFocal) {
-        const focal = String(
-          getField(r, [
-            "Pace_Dash_Contracting_Focal",
-            "appFocal",
-            "App_Focal",
-          ]) || ""
-        );
-        if (!focal.toLowerCase().includes(filterFocal.toLowerCase()))
-          return false;
-      }
-
-      // Plant
-      if (filterPlant) {
-        const plant = String(getField(r, ["Plant", "plant"]) || "");
-        if (!plant.toLowerCase().includes(filterPlant.toLowerCase()))
-          return false;
-      }
-
-      // Agreement signed (PACE/DASH aggregated)
-      // if (filterAgreement) {
-      //   const agreementObj = getField(r, [
-      //     "agreementSigned",
-      //     "pace_dash_agreement_signed",
-      //     "paceDashAgreementSigned",
-      //   ]);
-      //   let hasAgreement = false;
-      //   if (agreementObj == null) {
-      //     hasAgreement = false;
-      //   } else if (typeof agreementObj === "string") {
-      //     hasAgreement = agreementObj
-      //       .toLowerCase()
-      //       .includes(filterAgreement.toLowerCase());
-      //   } else if (typeof agreementObj === "object") {
-      //     const pace = String(
-      //       agreementObj.pace ||
-      //         agreementObj.PACE ||
-      //         agreementObj.pace_signed ||
-      //         ""
-      //     );
-      //     const dash = String(
-      //       agreementObj.dash ||
-      //         agreementObj.DASH ||
-      //         agreementObj.dash_signed ||
-      //         ""
-      //     );
-      //     hasAgreement = [pace, dash].some(
-      //       (v) => v && v.toLowerCase().includes(filterAgreement.toLowerCase())
-      //     );
-      //   }
-      //   if (!hasAgreement) return false;
-      // }
-
-      // Global PACE Eligibility
-      if (filterGlobalPace) {
-        const gp = String(
-          getField(r, [
-            "Global_Pace_Eligibility",
-            "globalPaceEligibility",
-            "globalPace",
-          ]) || ""
-        ).trim();
-        if (gp.toLowerCase() !== filterGlobalPace.toLowerCase()) return false;
-      }
-
-      return true;
-    });
-  };
-
-  const handleShowResult = () => {
-    const filtered = applyFilters();
-    setRowData(filtered);
-    setMoreFiltersOpen(false);
+  const handleSearch = () => {
+    if (GetAPPCSupplierList) {
+      const payload = {
+        VendorCodes: filterForm.VendorCodes || "",
+        VendorNames: filterForm.VendorNames
+          ? Array.isArray(filterForm.VendorNames)
+            ? filterForm.VendorNames
+            : [filterForm.VendorNames]
+          : [],
+        SAMs: filterForm.SAMs
+          ? Array.isArray(filterForm.SAMs)
+            ? filterForm.SAMs
+            : [filterForm.SAMs]
+          : [],
+        AppContractingFocals: filterForm.AppContractingFocals
+          ? Array.isArray(filterForm.AppContractingFocals)
+            ? filterForm.AppContractingFocals
+            : [filterForm.AppContractingFocals]
+          : [],
+        Plants: filterForm.Plants || [],
+        GlobalPaceEligibilitys: filterForm.GlobalPaceEligibilitys || [],
+      };
+      GetAPPCSupplierList(payload, true);
+    }
   };
 
   const handleResetDefault = () => {
-    setFilterVendorIds("");
-    setFilterVendorName("");
-    setFilterSam("");
-    setFilterFocal("");
-    setFilterPlant("");
-    setFilterGlobalPace("");
-    setRowData(originalData);
+    setFilterForm(initialFilterForm);
+
+    // setRowData(originalData);
   };
 
   const handleEdit = (rowDataItem, rowIndex) => {
@@ -602,8 +458,13 @@ export default function AppList() {
                 aria-label="Vendor IDs"
                 minRows={3}
                 placeholder="Enter one vendor code per line or comma separated"
-                value={filterVendorIds}
-                onChange={(e) => setFilterVendorIds(e.target.value)}
+                value={filterForm.VendorCodes}
+                onChange={(e) =>
+                  setFilterForm((prev) => ({
+                    ...prev,
+                    VendorCodes: e.target.value,
+                  }))
+                }
                 style={{
                   width: "100%",
                   padding: 10,
@@ -622,9 +483,11 @@ export default function AppList() {
             <Stack width="100%" display="flex" flexDirection="column" gap={1}>
               <FilterDropdown
                 options={vendorNameOptions.map((v) => ({ label: v, value: v }))}
-                placeholder="SAP Vendor Name"
-                value={filterVendorName ? [filterVendorName] : []}
-                onChange={(vals) => setFilterVendorName(vals?.[0] || "")}
+                placeholder="Vendor Name"
+                value={filterForm.VendorNames}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({ ...prev, VendorNames: val }))
+                }
                 width="100%"
                 maxMenuHeight={300}
                 maxTagChars={30}
@@ -634,8 +497,10 @@ export default function AppList() {
               <FilterDropdown
                 options={samOptions.map((s) => ({ label: s, value: s }))}
                 placeholder="SAM"
-                value={filterSam ? [filterSam] : []}
-                onChange={(vals) => setFilterSam(vals?.[0] || "")}
+                value={filterForm.SAMs}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({ ...prev, SAMs: val }))
+                }
                 width="100%"
                 maxMenuHeight={240}
                 maxTagChars={30}
@@ -645,8 +510,13 @@ export default function AppList() {
               <FilterDropdown
                 options={focalOptions.map((f) => ({ label: f, value: f }))}
                 placeholder="Contracting Focal"
-                value={filterFocal ? [filterFocal] : []}
-                onChange={(vals) => setFilterFocal(vals?.[0] || "")}
+                value={filterForm.AppContractingFocals}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({
+                    ...prev,
+                    AppContractingFocals: val,
+                  }))
+                }
                 width="100%"
                 maxMenuHeight={240}
                 maxTagChars={30}
@@ -656,8 +526,10 @@ export default function AppList() {
               <FilterDropdown
                 options={plantOptions.map((p) => ({ label: p, value: p }))}
                 placeholder="Plant"
-                value={filterPlant ? [filterPlant] : []}
-                onChange={(vals) => setFilterPlant(vals?.[0] || "")}
+                value={filterForm.Plants}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({ ...prev, Plants: val }))
+                }
                 width="100%"
                 maxMenuHeight={240}
                 maxTagChars={30}
@@ -667,8 +539,13 @@ export default function AppList() {
               <FilterDropdown
                 options={globalPaceOptions.map((g) => ({ label: g, value: g }))}
                 placeholder="Global PACE Eligibility"
-                value={filterGlobalPace ? [filterGlobalPace] : []}
-                onChange={(vals) => setFilterGlobalPace(vals?.[0] || "")}
+                value={filterForm.GlobalPaceEligibilitys}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({
+                    ...prev,
+                    GlobalPaceEligibilitys: val,
+                  }))
+                }
                 width="100%"
                 maxMenuHeight={240}
                 maxTagChars={60}
@@ -682,7 +559,7 @@ export default function AppList() {
               <Button
                 variant="contained"
                 color="primary"
-                onClick={handleShowResult}
+                onClick={handleSearch}
                 sx={{ flex: 1, padding: "0 1rem" }}
               >
                 Show Result
@@ -755,3 +632,12 @@ export default function AppList() {
     </Stack>
   );
 }
+
+const initialFilterForm = {
+  VendorCodes: "",
+  VendorNames: [],
+  SAMs: [],
+  AppContractingFocals: [],
+  Plants: [],
+  GlobalPaceEligibilitys: [],
+};
