@@ -67,6 +67,7 @@ export default function AppList() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const gridApiRef = useRef(null);
   const user = useUser();
+  const [exportFileName, setExportFileName] = useState(null);
   const [confirmDialog, setConfirmDialog] = useState({
     open: false,
     status: null,
@@ -120,18 +121,23 @@ export default function AppList() {
 
       if (response.ok) {
         const data = await response.json();
-        // if (!isSearch) {
-        setOriginalData(data); // store full data
-        // }
-        setRowData(data); // bind to ag-Grid
+        if (!isSearch) {
+          setOriginalData(data.supplierList); // store full data
+        }
+        setRowData(data.supplierList); // bind to ag-Grid
+        setExportFileName(data.exportFileName);
       } else {
         const text = await response.text();
+        setRowData([]);
         console.error(text);
         setNotification({ open: true, message: text, type: "error" });
+        setExportFileName(null);
       }
     } catch (err) {
       console.error(err);
       setNotification({ open: true, message: err.message, type: "error" });
+      setRowData([]);
+      setExportFileName(null);
     } finally {
       setLoading(false);
     }
@@ -249,11 +255,32 @@ export default function AppList() {
     );
     setPlantOptions(unique(originalData.map((r) => r.Plant || r.plant)));
     // setAgreementOptions(["Yes", "No"]);
-
-    // When page loads or refreshes, always show only Active suppliers
-    const activeRows = originalData.filter((row) => row.Status === "Active");
-    setRowData(activeRows);
   }, [originalData]);
+
+  // useEffect(() => {
+  //   if (rowData?.length) {
+  //     const filterData = rowData.filter(
+  //       (item) =>
+  //         (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
+  //         (quickFilter.isPACE || quickFilter.isDASH
+  //           ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
+  //             (quickFilter.isDASH ? !!item.Dash_CWID : false)
+  //           : true)
+  //     );
+  //     setRowData(filterData);
+  //   }
+  // }, [quickFilter, rowData]);
+
+  const filterData = !!rowData
+    ? rowData.filter(
+        (item) =>
+          (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
+          (quickFilter.isPACE || quickFilter.isDASH
+            ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
+              (quickFilter.isDASH ? !!item.Dash_CWID : false)
+            : true)
+      )
+    : [];
 
   const handleAddClick = () => {
     setOpenForm(true);
@@ -350,6 +377,8 @@ export default function AppList() {
           : [],
         Plants: filterForm.Plants || [],
         GlobalPaceEligibilitys: filterForm.GlobalPaceEligibilitys || [],
+        AppFocals: filterForm.AppFocals || [],
+        VendorStatuses: filterForm.VendorStatuses || [],
       };
       GetAPPCSupplierList(payload, true);
     }
@@ -358,7 +387,11 @@ export default function AppList() {
   const handleResetDefault = () => {
     setFilterForm(initialFilterForm);
     GetAPPCSupplierList();
-
+    setQuickFilter({
+      isDeactive: false,
+      isDASH: false,
+      isPACE: false,
+    });
     // setRowData(originalData);
   };
 
@@ -396,7 +429,7 @@ export default function AppList() {
           autoHeight={true}
           front={
             <Toolbar
-              rowData={rowData}
+              rowData={filterData}
               setRowData={setRowData}
               originalData={originalData}
               onAddClick={handleAddClick}
@@ -410,6 +443,7 @@ export default function AppList() {
               setIncludeDeactivated={setIncludeDeactivated}
               quickFilter={quickFilter}
               setQuickFilter={setQuickFilter}
+              exportFileName={exportFileName}
             />
           }
           back={
@@ -425,7 +459,8 @@ export default function AppList() {
         {/* ag-Grid Table */}
         <Table
           ref={tableRef}
-          rowData={rowData}
+          rowData={filterData}
+          filterData={filterData}
           columnDefs={columnDefs(GetAPPCSupplierList, user)}
           loading={loading}
           gridApiRef={gridApiRef}

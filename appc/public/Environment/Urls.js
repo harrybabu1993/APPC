@@ -13,6 +13,7 @@ export const Urls = {
     DeleteAPPCSupplier: "APPCData/DeleteAPPCSupplier",
     UploadExcelFile: "APPCData/UploadExcelFile",
     InsertMassUpload:"APPCData/InsertMassUpload",
+    DownloadExport:"APPCData/DownloadExport",
   },
   Admin: {
     GetEmployeeDetails: "Admin/GetEmployeeDetails",

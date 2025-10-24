@@ -20,7 +20,11 @@ import { AgGridReact } from "ag-grid-react";
 
 import { gridTheme } from "../../Styles/GridTheme";
 import { Clear, Delete } from "@mui/icons-material";
-import { getLoginUserDetails, setLoading, setNotification } from "../../Services/service";
+import {
+  getLoginUserDetails,
+  setLoading,
+  setNotification,
+} from "../../Services/service";
 import { Server } from "../../../public/Environment/Server";
 import { Urls } from "../../../public/Environment/Urls";
 import UserEditorGrid from "../../components/Shared/UserEditorGrid";
@@ -93,7 +97,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         return false;
       } else {
         const text = await response.text();
-        if(users.map(item =>item.NTID).includes(user.ntid)){
+        if (users.map((item) => item.NTID).includes(user.ntid)) {
           getLoginUserDetails();
         }
         setNotification({
@@ -347,6 +351,20 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   //   gridRef.current = params.api;
   // };
 
+  // GRID DEFAULT COLUMN DEFS
+  const defaultColDef = {
+    filter: true,
+    floatingFilter: true,
+    sortable: true,
+    wrapText: false,
+    autoHeight: false,
+    wrapHeaderText: true,
+    autoHeaderHeight: true,
+    suppressColumnsToolPanel: true,
+    headerClass: "custom-header",
+    floatingFilterComponentParams: { suppressFilterButton: true },
+  };
+
   // ✅ Grid column definitions
   const columnDefs = [
     { field: "NTID", headerName: "NTID", editable: false, flex: 1 },
@@ -385,6 +403,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     {
       field: "IsActive",
       headerName: "Active",
+      filter: false,
       cellRenderer: (params) => {
         return (
           <>
@@ -416,6 +435,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       field: "Actions",
       headerName: "Actions",
       width: 120,
+      filter: false,
       cellRenderer: (params) => {
         return (
           <Button
@@ -444,55 +464,64 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
           <Typography fontWeight={600}>Admin User Management</Typography>
         </DialogTitle>
 
-        <DialogContent>
-          <Stack direction="row" spacing={2} mb={2}>
-            <Button
-              variant="contained"
-              size="small"
-              onClick={handleAddUser}
-              disabled={changedUsers.filter((item) => item.id === 0).length > 0}
-            >
-              Add User
-            </Button>
-            <Button
-              disabled={changedUsers.length <= 0}
-              variant="contained"
-              color="success"
-              size="small"
-              onClick={handleSave}
-            >
-              Save
-            </Button>
-            <Button
-              variant="outlined"
-              color="warning"
-              size="small"
-              onClick={handleReset}
-            >
-              Reset
-            </Button>
-          </Stack>
+        <DialogContent sx={{ height: "90vh" }}>
+          <Stack height="100%">
+            <Stack direction="row" spacing={2} mb={2}>
+              <Button
+                variant="contained"
+                size="small"
+                onClick={handleAddUser}
+                disabled={
+                  changedUsers.filter((item) => item.id === 0).length > 0
+                }
+              >
+                Add User
+              </Button>
+              <Button
+                disabled={changedUsers.length <= 0}
+                variant="contained"
+                color="success"
+                size="small"
+                onClick={handleSave}
+              >
+                Save
+              </Button>
+              <Button
+                variant="outlined"
+                color="warning"
+                size="small"
+                onClick={handleReset}
+              >
+                Reset
+              </Button>
+            </Stack>
 
-          <Box sx={{ height: 550, width: "100%" }}>
-            <AgGridReact
-              ref={gridRef}
-              theme={gridTheme}
-              rowData={rowData}
-              columnDefs={columnDefs}
-              suppressClickEdit={false}
-              stopEditingWhenCellsLoseFocus={true}
-              suppressCellFocus={true}
-              pagination={true}
-              paginationPageSize={25}
-              paginationPageSizeSelector={[25, 50, 100]}
-              enableCellTextSelection
-              suppressMovableColumns
-              tooltipInteraction={true}
-              onCellValueChanged={onCellValueChanged}
-              // onGridReady={onGridReady}
-              // editType="fullRow"
-            />
-          </Box>
+            <Stack
+              className={`ag-theme-quartz dark-grid-theme`}
+              sx={{ width: "100%", height: "100%", minHeight: 300 }}
+              flexGrow={1}
+            >
+              <AgGridReact
+                ref={gridRef}
+                theme={gridTheme}
+                rowData={rowData}
+                columnDefs={columnDefs}
+                defaultColDef={defaultColDef}
+                suppressClickEdit={false}
+                stopEditingWhenCellsLoseFocus={true}
+                suppressCellFocus={true}
+                pagination={true}
+                paginationPageSize={25}
+                paginationPageSizeSelector={[25, 50, 100]}
+                enableCellTextSelection
+                suppressMovableColumns
+                tooltipInteraction={true}
+                onCellValueChanged={onCellValueChanged}
+                // onGridReady={onGridReady}
+                // editType="fullRow"
+              />
+            </Stack>
+          </Stack>
         </DialogContent>
 
         <DialogActions>

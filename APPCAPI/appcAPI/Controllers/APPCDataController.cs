@@ -10,6 +10,7 @@ using Microsoft.SqlServer.Server;
 using System.Net.Mail;
 using System;
 using OfficeOpenXml;
+using appcAPI.Services;
 
 namespace appcAPI.Controllers
 {
@@ -126,13 +127,19 @@ namespace appcAPI.Controllers
 
                 if (dataTable != null && dataTable.Rows.Count > 0)
                 {
+                    ExportService exportService = new ExportService(_unitOfWork);
+                    string fileName = await exportService.CreateExport(dataTable, "APP Supplier List");
                     // Convert DataTable to clean JSON array
-                    var supplierList = dataTable.AsEnumerable()
+                    var data = new
+                    {
+                        supplierList = dataTable.AsEnumerable()
                         .Select(row => dataTable.Columns.Cast<DataColumn>()
                             .ToDictionary(col => col.ColumnName, col => row[col])
-                        ).ToList();
+                        ).ToList(),
+                        exportFileName = fileName
+                    };
 
-                    return Ok(supplierList);
+                    return Ok(data);
                 }
                 else if (!string.IsNullOrWhiteSpace(result))
                 {
@@ -537,16 +544,16 @@ namespace appcAPI.Controllers
         [HttpPost]
         public async Task<IActionResult> UpdateStatus([FromBody] StatusUpdate formdata)
         {
-            if (formdata == null || formdata.UniqueIDs.Length<=0)
+            if (formdata == null || formdata.UniqueIDs.Length <= 0)
             {
                 return BadRequest("UniqueID cannot be null or empty.");
             }
-            
-            string uniqueIDs=string.Empty;
+
+            string uniqueIDs = string.Empty;
 
             if (formdata.UniqueIDs.Length > 0)
             {
-                uniqueIDs=string.Join("|",formdata.UniqueIDs);
+                uniqueIDs = string.Join("|", formdata.UniqueIDs);
             }
             string userName = await _unitOfWork.Users.GetUserName();
 
@@ -606,7 +613,7 @@ namespace appcAPI.Controllers
 
             if (UniqueIDs.Length > 0)
             {
-                uniqueIDs = string.Join("|",UniqueIDs);
+                uniqueIDs = string.Join("|", UniqueIDs);
             }
 
             using (SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString))
@@ -663,7 +670,7 @@ namespace appcAPI.Controllers
 
             try
             {
-               
+
                 var extension = Path.GetExtension(file.FileName);
                 if (extension.ToLower() != ".xlsx")
                 {
@@ -711,7 +718,7 @@ namespace appcAPI.Controllers
 
                 var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
 
-                 var GolbalPcaeeligibleValidation = new HashSet<string> { "Eligible", "Eligible but not onboarded", "Not Eligible, POR not aligned", "N/A, Non-PACE Supplier" };
+                var GolbalPcaeeligibleValidation = new HashSet<string> { "Eligible", "Eligible but not onboarded", "Not Eligible, POR not aligned", "N/A, Non-PACE Supplier" };
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 var headers = new List<string>();
                 var headerToIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -818,7 +825,7 @@ namespace appcAPI.Controllers
 
                 using var sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
                 await sqlConnection.OpenAsync();
-                String  GUID = Guid.NewGuid().ToString();
+                String GUID = Guid.NewGuid().ToString();
                 using var cmd = new SqlCommand("dbo.USP_APPC_MassUpload", sqlConnection)
                 {
                     CommandType = CommandType.StoredProcedure,
@@ -925,6 +932,20 @@ namespace appcAPI.Controllers
                 {
                     sqlConnection.Close();
                 }
+            }
+        }
+
+        [HttpGet("{fileName}")]
+        public async Task<IActionResult> DownloadExport(string fileName)
+        {
+            try
+            {
+                string filePath = Path.Combine(_unitOfWork.ExportPath, fileName);
+                return File(System.IO.File.ReadAllBytes(filePath), "application/octet-stream", fileName);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
             }
         }
 

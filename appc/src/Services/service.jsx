@@ -1,4 +1,11 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography } from "@mui/material";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from "@mui/material";
 import { Server } from "../../public/Environment/Server";
 import { Urls } from "../../public/Environment/Urls";
 import * as actions from "../Actions/actions";
@@ -43,52 +50,102 @@ export function getLoginUserDetails() {
 
 export function UpdateStatus(newStatus, uniqueIDs, GetAPPCSupplierList) {
   if (!uniqueIDs) return;
-  
-    setLoading(true);
-    const fetchData = async () => {
-      const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.UpdateStatus}`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            UniqueIDs: uniqueIDs,
-            Status: newStatus,
-          }),
-        }
-      );
 
-      if (response.statusText === "OK") {
-        setLoading(false);
-        response.text().then((text) => {
-          setNotification({ open: true, message: text, type: "success" });
-          // 🔄 Optionally reload data table
-          GetAPPCSupplierList();
-        });
-      } else {
-        setLoading(false);
-        response.text().then((text) => {
-          console.error(text);
-          setNotification({ open: true, message: text, type: "error" });
-        });
+  setLoading(true);
+  const fetchData = async () => {
+    const response = await fetch(
+      `${Server.URL}${Urls.APPCSupplierList.UpdateStatus}`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          UniqueIDs: uniqueIDs,
+          Status: newStatus,
+        }),
       }
-    };
+    );
 
-    fetchData().catch((error) => {
+    if (response.statusText === "OK") {
       setLoading(false);
-      console.error(error);
-      setNotification({ open: true, message: error.message, type: "error" });
-    });
-  
+      response.text().then((text) => {
+        setNotification({ open: true, message: text, type: "success" });
+        // 🔄 Optionally reload data table
+        GetAPPCSupplierList();
+      });
+    } else {
+      setLoading(false);
+      response.text().then((text) => {
+        console.error(text);
+        setNotification({ open: true, message: text, type: "error" });
+      });
+    }
+  };
+
+  fetchData().catch((error) => {
+    setLoading(false);
+    console.error(error);
+    setNotification({ open: true, message: error.message, type: "error" });
+  });
 }
 
-export default function ConfirmDialog({ open, title, message, onConfirm, onCancel }) {
+export function downloadExcel(filename, fileType) {
+  setLoading(true);
+  console.log("EXPORT CLICKED");
+  fetch(`${Server.URL}${Urls.APPCSupplierList.DownloadExport}/${filename}`, {
+    method: "GET",
+    credentials: "include",
+  })
+    .then((response) => {
+      setLoading(false);
+      let filename = "APPC " + fileType + ".xlsx";
+      if (response.status == 200) {
+        response.blob().then((blob) => {
+          console.log(blob);
+          if (blob.type === "application/octet-stream") {
+            let url = window.URL.createObjectURL(blob);
+            let a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            a.click();
+          } else {
+            setNotification({
+              open: true,
+              message: "Some error occured.",
+              type: "error",
+            });
+          }
+        });
+      } else {
+        response.text().then((text) => {
+          console.error(text);
+          setNotification({ open: true, type: "error", message: text });
+        });
+      }
+    })
+    .catch((error) => {
+      setLoading(false);
+      console.error(error);
+      setNotification({ open: true, type: "error", message: error.message });
+    });
+}
+
+export default function ConfirmDialog({
+  open,
+  title,
+  message,
+  onConfirm,
+  onCancel,
+}) {
   return (
     <Dialog open={open} onClose={onCancel} maxWidth="xs" fullWidth>
-      {title && <DialogTitle sx={{background:'#0a7ea5ff', color:'#fff'}}>{title}</DialogTitle>}
+      {title && (
+        <DialogTitle sx={{ background: "#0a7ea5ff", color: "#fff" }}>
+          {title}
+        </DialogTitle>
+      )}
 
       <DialogContent dividers>
         <Typography>{message}</Typography>

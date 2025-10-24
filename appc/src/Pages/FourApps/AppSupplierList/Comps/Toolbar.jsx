@@ -29,10 +29,12 @@ import IconLabelButton, {
 import FilterDropdown from "../../../../components/Shared/FilterDropdown";
 import MultiVendorIdInput from "./MultiVendorIdInput";
 import useUser from "../../../../UserProvider/useUser";
+import { downloadExcel } from "../../../../Services/service";
 
 export default function Toolbar({
   rowData,
   setRowData,
+  exportFileName,
   onAddClick,
   onEnterBulkMode,
   onMassUploadClick,
@@ -42,9 +44,6 @@ export default function Toolbar({
   quickFilter,
   setQuickFilter,
   GetAPPCSupplierList,
-  gridApiRef,
-  includeDeactivated,
-  setIncludeDeactivated,
 }) {
   const theme = useTheme();
   const user = useUser();
@@ -170,20 +169,6 @@ export default function Toolbar({
     }));
   };
 
-  useEffect(() => {
-    if (originalData?.length) {
-      const filterData = originalData.filter(
-        (item) =>
-          (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
-          (quickFilter.isPACE || quickFilter.isDASH
-            ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
-              (quickFilter.isDASH ? !!item.Dash_CWID : false)
-            : true)
-      );
-      setRowData(filterData);
-    }
-  }, [quickFilter, originalData]);
-
   const buttonStyle = (bgColor, textColor, isSelected) => ({
     cursor: "pointer",
     backgroundColor: bgColor,
@@ -282,7 +267,9 @@ export default function Toolbar({
               <IconLabelButton
                 label="Export"
                 Icon={FileDownload}
+                disabled={!exportFileName}
                 color="primary"
+                onClick={()=>downloadExcel(exportFileName, "APP Supplier List")}
               />
             </IconLabelButtonGroup>
           </Stack>

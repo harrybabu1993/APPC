@@ -255,6 +255,7 @@ export default function FilterDropdown({
                     className="filter-chips-clear"
                     onClick={(e) => {
                       e.stopPropagation();
+                      onChange([]);
                       setPendingValue([]);
                     }}
                     sx={{
