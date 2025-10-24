@@ -50,7 +50,6 @@ export default function Toolbar({
   const user = useUser();
   const hasAccess = user.isAdmin || user.isContractingFocal;
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
- 
 
   // State for filter form
   const [filterForm, setFilterForm] = useState(initialFilterForm);
@@ -236,22 +235,24 @@ export default function Toolbar({
               marginLeft: { xs: "0", lg: "0.5rem", xl: "1rem" },
             }}
           >
-            <IconLabelButtonGroup size="md">
-              <IconLabelButton
-                label="Add"
-                disabled={!hasAccess}
-                Icon={AddCircleOutlineOutlinedIcon}
-                color="primary"
-                onClick={onAddClick}
-              />
-              <IconLabelButton
-                label="Actions"
-                disabled={!hasAccess}
-                Icon={CheckBox}
-                color="error"
-                onClick={onEnterBulkMode}
-              />
-            </IconLabelButtonGroup>
+            {hasAccess && (
+              <IconLabelButtonGroup size="md">
+                <IconLabelButton
+                  label="Actions"
+                  disabled={!hasAccess}
+                  Icon={CheckBox}
+                  color="error"
+                  onClick={onEnterBulkMode}
+                />
+                <IconLabelButton
+                  label="Add"
+                  disabled={!hasAccess}
+                  Icon={AddCircleOutlineOutlinedIcon}
+                  color="primary"
+                  onClick={onAddClick}
+                />
+              </IconLabelButtonGroup>
+            )}
 
             <Box
               sx={{
@@ -264,17 +265,19 @@ export default function Toolbar({
             />
 
             <IconLabelButtonGroup size="md">
-              <IconLabelButton
-                label="Mass Upload"
-                disabled={!hasAccess}
-                Icon={FileUploadTwoTone}
-                color="primary"
-                onClick={onMassUploadClick}
-                sx={{
-                  marginLeft: "1rem",
-                  marginRight: { xs: 0, lg: 0, xl: "1rem" },
-                }}
-              />
+              {hasAccess && (
+                <IconLabelButton
+                  label="Mass Upload"
+                  disabled={!hasAccess}
+                  Icon={FileUploadTwoTone}
+                  color="primary"
+                  onClick={onMassUploadClick}
+                  sx={{
+                    marginLeft: "1rem",
+                    marginRight: { xs: 0, lg: 0, xl: "1rem" },
+                  }}
+                />
+              )}
 
               <IconLabelButton
                 label="Export"
@@ -326,7 +329,11 @@ export default function Toolbar({
 
             <Button
               onClick={() => handleQuickFilter("DASH")}
-              sx={buttonStyle("rgb(243, 208, 117)", "black", quickFilter.isDASH)}
+              sx={buttonStyle(
+                "rgb(243, 208, 117)",
+                "black",
+                quickFilter.isDASH
+              )}
             >
               <Typography
                 variant="caption"

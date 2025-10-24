@@ -45,7 +45,7 @@ const UserProfile = ({ name, role, onClick, size = 36 }) => {
         </Typography>
         {role ? (
           <Typography sx={{ fontWeight: 300, fontSize: 12, color: "#ffee58" }}>
-            {role}
+            {role} {!user.isActive && <>- Deactive</>}
           </Typography>
         ) : null}
       </Stack>

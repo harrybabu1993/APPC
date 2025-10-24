@@ -302,7 +302,7 @@ export default function EditVendorDrawer({
       Save
     </Button>,
     <Button key="close" variant="outlined" onClick={onClose}>
-      Close
+      Cancel
     </Button>,
   ];
 

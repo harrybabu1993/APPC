@@ -30,7 +30,7 @@ export default function ActionCellRenderer(props) {
         className="row-edit-btn"
         size="small"
         color="primary"
-        disabled={user.isFocal}
+        disabled={!user.isAdmin && !user.isContractingFocal && !user.isFocalWrite}
         onClick={onEdit}
         sx={{
           padding: 0,

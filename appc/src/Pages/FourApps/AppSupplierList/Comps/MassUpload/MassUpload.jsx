@@ -258,13 +258,13 @@ export default function MassUploadDialog({
                 >
                   <DownloadOutlinedIcon fontSize="small" color="primary" />
                   <MuiLink
-                    href="./Files/Vendors_MassUpload_Template.xlsx"
-                    download="Vendors_MassUpload_Template.xlsx"
+                    href="./Files/Contracting Focal Template.xlsx"
+                    download="Contracting Focal Template.xlsx"
                     underline="always"
                     color="primary.main"
                     sx={{ fontWeight: 600 }}
                   >
-                    Template
+                    Contracting Focal Template
                   </MuiLink>
                 </Stack>
               </Stack>

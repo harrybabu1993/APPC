@@ -40,6 +40,7 @@ import ConfirmDialog, {
 } from "../../../Services/service";
 import { Server } from "../../../../public/Environment/Server";
 import { Urls } from "../../../../public/Environment/Urls";
+import useUser from "../../../UserProvider/useUser";
 
 ModuleRegistry.registerModules([AllCommunityModule, ValidationModule]);
 
@@ -63,6 +64,7 @@ export default function AppList() {
   const [plantOptions, setPlantOptions] = useState([]);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const gridApiRef = useRef(null);
+  const user = useUser();
   const [confirmDialog, setConfirmDialog] = useState({
     open: false,
     status: null,
@@ -414,7 +416,7 @@ export default function AppList() {
         <Table
           ref={tableRef}
           rowData={rowData}
-          columnDefs={columnDefs(GetAPPCSupplierList)}
+          columnDefs={columnDefs(GetAPPCSupplierList,user)}
           loading={loading}
           gridApiRef={gridApiRef}
           bulkMode={bulkMode}

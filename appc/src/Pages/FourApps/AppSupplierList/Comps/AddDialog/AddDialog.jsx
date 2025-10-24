@@ -271,7 +271,7 @@ export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
             onClick={handleClose}
             sx={{ borderRadius: 1, backgroundColor: "#f8f8f8" }}
           >
-            Close
+            Cancel
           </Button>,
         ]}
       >

@@ -1062,12 +1062,12 @@ export default forwardRef(function VendorForm(
                   ].map((opt) => (
                     <Box
                       key={opt.value}
-                      disabled={notEditable}
                       component="label"
                       sx={{ display: "inline-flex", alignItems: "center" }}
                     >
                       <Box
                         component="input"
+                        disabled={notEditable}
                         type="radio"
                         name="Consigned"
                         value={opt.value}
@@ -1331,6 +1331,7 @@ export default forwardRef(function VendorForm(
                           <Box
                             component="input"
                             type="number"
+                            min={0}
                             placeholder=""
                             value={ltValue}
                             onChange={(e) =>
@@ -1397,6 +1398,7 @@ export default forwardRef(function VendorForm(
                             component="input"
                             type="number"
                             placeholder=""
+                            min={0}
                             value={ltValue}
                             onChange={(e) =>
                               setForm((prev) => ({
@@ -1442,12 +1444,12 @@ export default forwardRef(function VendorForm(
                     ].map((opt) => (
                       <Box
                         key={opt.value}
-                        disabled={notEditable}
                         component="label"
                         sx={{ display: "inline-flex", alignItems: "center" }}
                       >
                         <Box
                           component="input"
+                          disabled={notEditable}
                           type="radio"
                           name="Serialization_Supplier"
                           value={opt.value}
