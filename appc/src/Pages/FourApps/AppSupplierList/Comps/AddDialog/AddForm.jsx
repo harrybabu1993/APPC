@@ -9,9 +9,13 @@ import {
   IconButton,
   InputAdornment,
   MenuItem,
-  Select,
   Stack,
   Typography,
+  TextField,
+  Checkbox,
+  Radio,
+  RadioGroup,
+  FormControlLabel,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { setLoading, setNotification } from "../../../../../Services/service";
@@ -20,6 +24,7 @@ import { Urls } from "../../../../../../public/Environment/Urls";
 import AddDialog from "./AddDialog";
 import useUser from "../../../../../UserProvider/useUser";
 import { Clear } from "@mui/icons-material";
+import FilterDropdown from "../../../../../components/Shared/FilterDropdown";
 
 function SectionTitle({ number, children }) {
   const theme = useTheme();
@@ -87,7 +92,7 @@ function FieldRow({
       sx={{
         display: "grid",
         gridTemplateColumns: "var(--label-col-width, 240px) 1fr",
-        alignItems: "center",
+        alignItems: "start",
         columnGap: 2,
         py: 0,
         mb: "5px",
@@ -120,7 +125,14 @@ function FieldRow({
           <Typography component="span"> : </Typography>
         </Typography>
       </Box>
-      <Box sx={{ display: "flex", alignItems: "center" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          width: "100%",
+        }}
+      >
         {children ? (
           children
         ) : (
@@ -351,9 +363,6 @@ export default forwardRef(function VendorForm(
         ? theme.palette.custom.tablediffBlue
         : "#F4FBFF",
     "&::placeholder": { color: "#6F8B9B", opacity: 1, fontSize: 12 },
-    "&:hover": {
-      borderColor: error ? theme.palette.error.main : "rgba(52,125,162,0.6)",
-    },
     "&:focus": {
       outline: "none",
       borderColor: error
@@ -372,11 +381,6 @@ export default forwardRef(function VendorForm(
     appearance: "none",
     WebkitAppearance: "none",
     MozAppearance: "none",
-    backgroundImage:
-      "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236F8B9B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>\")",
-    backgroundRepeat: "no-repeat",
-    backgroundPosition: "right 8px center",
-    backgroundSize: "16px 16px",
   });
   const checkboxGroupBorder = (error = false) => ({
     border: error ? `1px solid ${theme.palette.error.main}` : "none",
@@ -541,9 +545,8 @@ export default forwardRef(function VendorForm(
           <SectionGroup start={1}>
             <Section title="Vendor Information (Identity & Status)">
               <FieldRow label="Vendor Code" required>
-                <Box
-                  component="input"
-                  type="text"
+                <TextField
+                  variant="filled"
                   placeholder="Enter Vendor Code"
                   value={form.VendorCode}
                   onChange={(e) => setField("VendorCode", e.target.value)}
@@ -557,14 +560,41 @@ export default forwardRef(function VendorForm(
                       getVendorData(form.VendorCode);
                     }
                   }}
-                  sx={inputBaseSx(
-                    showError("VendorCode", (f) => !f.VendorCode)
-                  )}
                   disabled={readOnly || notEditable}
+                  InputProps={{
+                    disableUnderline: true,
+                    endAdornment: form.VendorCode ? (
+                      <InputAdornment position="end">
+                        <IconButton
+                          size="small"
+                          onClick={() => {
+                            setField("VendorCode", "");
+                            markTouched("VendorCode");
+                            clearVendorAutoFields();
+                          }}
+                          edge="end"
+                          aria-label="clear vendor code"
+                        >
+                          <Clear fontSize="small" />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : null,
+                  }}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": inputBaseSx(
+                      showError("VendorCode", (f) => !f.VendorCode)
+                    ),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 25,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 />
                 {showError("VendorCode") && (
                   <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    sx={{ fontSize: 11, color: "error.main", mt: 0.5 }}
                   >
                     {errorText.VendorCode}
                   </Typography>
@@ -601,76 +631,57 @@ export default forwardRef(function VendorForm(
             <Section title="Plant & Region Details">
               {/* Row: Plant (required) with native checkboxes */}
               <FieldRow label="Plant" required>
-                <Stack direction="row" spacing={2} sx={{ flexWrap: "wrap" }}>
+                <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap" }}>
                   {["4060", "4070", "4030", "4020"].map((code) => (
-                    <Box
+                    <FormControlLabel
                       key={code}
-                      component="label"
+                      control={
+                        <Checkbox
+                          size="small"
+                          checked={form.Plant.has(code)}
+                          onChange={(e) => {
+                            setTouched((t) => ({ ...t, Plant: true }));
+                            setForm((prev) => {
+                              const next = new Set(prev.Plant);
+                              if (e.target.checked) {
+                                next.add(code);
+                              } else {
+                                next.delete(code);
+                                let GST_Agency_Status = prev.GST_Agency_Status;
+                                if (code === "4060") GST_Agency_Status = "";
+                                return {
+                                  ...prev,
+                                  Plant: next,
+                                  GST_Agency_Status,
+                                };
+                              }
+                              return { ...prev, Plant: next };
+                            });
+                          }}
+                          disabled={readOnly || notEditable}
+                          color="primary"
+                          sx={{ mr: 0.5 }}
+                          inputProps={{ "aria-label": `plant-${code}` }}
+                        />
+                      }
+                      label={code}
                       sx={{
-                        display: "inline-flex",
-                        alignItems: "center",
                         mr: 1.5,
-                      }}
-                    >
-                      <Box
-                        component="input"
-                        type="checkbox"
-                        checked={form.Plant.has(code)}
-                        onChange={(e) => {
-                          setTouched((t) => ({ ...t, Plant: true }));
-                          setForm((prev) => {
-                            const next = new Set(prev.Plant);
-
-                            if (e.target.checked) {
-                              next.add(code); // add Plant if checked
-                            } else {
-                              next.delete(code); // remove Plant if unchecked
-
-                              // Auto-clear GST field if 4060
-                              let GST_Agency_Status = prev.GST_Agency_Status;
-                              if (code === "4060") GST_Agency_Status = "";
-
-                              return {
-                                ...prev,
-                                Plant: next,
-                                GST_Agency_Status,
-                                // paceLT and dashLT are untouched
-                              };
-                            }
-
-                            return { ...prev, Plant: next };
-                          });
-                        }}
-                        sx={{
-                          width: 14,
-                          height: 15,
-                          mr: 1,
-                          accentColor: (t) =>
-                            showError("Plant")
-                              ? t.palette.error.main
-                              : t.palette.primary.main,
-                        }}
-                        disabled={readOnly || notEditable}
-                      />
-                      <Typography
-                        sx={{
+                        "& .MuiFormControlLabel-label": {
                           fontSize: 12,
-                          color: (t) =>
-                            showError("Plant")
-                              ? t.palette.error.main
-                              : t.palette.text.primary,
+                          color: showError("Plant")
+                            ? (t) => t.palette.error.main
+                            : (t) => t.palette.text.primary,
                           fontWeight: showError("Plant") ? 700 : 400,
-                        }}
-                      >
-                        {code}
-                      </Typography>
-                    </Box>
+                        },
+                      }}
+                    />
                   ))}
                 </Stack>
 
                 {showError("Plant") && (
                   <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    sx={{ fontSize: 11, color: "error.main", mt: 0.5 }}
                   >
                     {errorText.Plant}
                   </Typography>
@@ -679,67 +690,112 @@ export default forwardRef(function VendorForm(
 
               {/* Row: Region (native select) */}
               <FieldRow label="Region">
-                <Box
-                  component="select"
+                <TextField
+                  select
+                  variant="filled"
                   disabled={notEditable}
                   value={form.Region}
                   onChange={(e) => setField("Region", e.target.value)}
                   onBlur={() => markTouched("Region")}
-                  sx={selectSx(form.Region)}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ disableUnderline: true }}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": selectSx(form.Region),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 28,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 >
-                  <option value="" disabled>
+                  <MenuItem value="" disabled>
                     Select
-                  </option>
-                  <option value="APAC">Asia</option>
-                  <option value="EMEA">Europe</option>
-                  <option value="AMER">North America</option>
-                </Box>
+                  </MenuItem>
+                  <MenuItem value="APAC">Asia</MenuItem>
+                  <MenuItem value="EMEA">Europe</MenuItem>
+                  <MenuItem value="AMER">North America</MenuItem>
+                </TextField>
               </FieldRow>
 
               {/* Row: Supplier Shipping Location (native select) */}
               <FieldRow label="Supplier Shipping Location">
-                <Box
-                  component="select"
+                <TextField
+                  select
+                  variant="filled"
                   disabled={notEditable}
                   value={form.Location}
                   onChange={(e) => setField("Location", e.target.value)}
                   onBlur={() => markTouched("Location")}
-                  sx={selectSx(form.Location)}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ disableUnderline: true }}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": selectSx(form.Location),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 28,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 >
-                  <option value="" disabled>
+                  <MenuItem value="" disabled>
                     Select
-                  </option>
-
+                  </MenuItem>
                   {dropdowns.location?.map((loc, index) => (
-                    <option key={index} value={loc}>
+                    <MenuItem key={index} value={loc}>
                       {loc}
-                    </option>
+                    </MenuItem>
                   ))}
-                </Box>
+                </TextField>
               </FieldRow>
             </Section>
             <Section title="Agreement / Contracts (PACE / DASH / OA )">
               {/* Short Name for Amendment (required) */}
               <FieldRow label="Short Name for Amendment" required>
-                <Box
-                  component="input"
-                  disabled={notEditable}
-                  type="text"
+                <TextField
+                  variant="filled"
                   placeholder="Enter Amendement Name"
                   value={form.Short_name_for_amendement}
                   onChange={(e) =>
                     setField("Short_name_for_amendement", e.target.value)
                   }
-                  onBlur={() => {
-                    const trimmed = form.Short_name_for_amendement.trim();
-                    setField("Short_name_for_amendement", trimmed);
-                    markTouched("Short_name_for_amendement");
+                  onBlur={() => markTouched("Short_name_for_amendement")}
+                  disabled={notEditable}
+                  InputProps={{
+                    disableUnderline: true,
+                    endAdornment: form.Short_name_for_amendement ? (
+                      <InputAdornment position="end">
+                        <IconButton
+                          size="small"
+                          onClick={() => {
+                            setField("Short_name_for_amendement", "");
+                            markTouched("Short_name_for_amendement");
+                            clearVendorAutoFields();
+                          }}
+                          edge="end"
+                          aria-label="clear vendor code"
+                        >
+                          <Clear fontSize="small" />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : null,
                   }}
-                  sx={inputBaseSx(showError("Short_name_for_amendement"))}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": inputBaseSx(
+                      showError("Short_name_for_amendement")
+                    ),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 25,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 />
                 {showError("Short_name_for_amendement") && (
                   <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    sx={{ fontSize: 11, color: "error.main", mt: 0.5 }}
                   >
                     {errorText.Short_name_for_amendement}
                   </Typography>
@@ -748,36 +804,25 @@ export default forwardRef(function VendorForm(
 
               {/* Docusign (required) Yes/No */}
               <FieldRow label="Docusign" required>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  {[
-                    { label: "Yes", value: "Yes" },
-                    { label: "No", value: "No" },
-                  ].map((opt) => (
-                    <Box
-                      key={opt.value}
-                      component="label"
-                      sx={{ display: "inline-flex", alignItems: "center" }}
-                    >
-                      <Box
-                        component="input"
-                        type="radio"
-                        disabled={notEditable}
-                        name="Docusign"
-                        value={opt.value}
-                        checked={form.Docusign === opt.value}
-                        onChange={(e) => {
-                          setField("Docusign", e.target.value);
-                          markTouched("Docusign");
-                        }}
-                        sx={{
-                          mr: 1,
-                          accentColor: (t) => t.palette.primary.main,
-                        }}
-                      />
-                      <Typography sx={{ fontSize: 12 }}>{opt.label}</Typography>
-                    </Box>
-                  ))}
-                </Stack>
+                <RadioGroup
+                  row
+                  value={form.Docusign}
+                  onChange={(e) => {
+                    setField("Docusign", e.target.value);
+                    markTouched("Docusign");
+                  }}
+                >
+                  <FormControlLabel
+                    value="Yes"
+                    control={<Radio size="small" disabled={notEditable} />}
+                    label={<Typography sx={{ fontSize: 12 }}>Yes</Typography>}
+                  />
+                  <FormControlLabel
+                    value="No"
+                    control={<Radio size="small" disabled={notEditable} />}
+                    label={<Typography sx={{ fontSize: 12 }}>No</Typography>}
+                  />
+                </RadioGroup>
               </FieldRow>
 
               {/* Helper note under Docusign */}
@@ -806,24 +851,46 @@ export default forwardRef(function VendorForm(
 
                 {/* PACE CWID */}
                 <FieldRow label="PACE CWID" required asteriskSameColor>
-                  <Box
-                    component="input"
-                    type="text"
+                  <TextField
+                    variant="filled"
                     placeholder="Enter PACE CWID"
                     disabled={notEditable}
                     value={form.Pace_CWID}
                     onChange={(e) => setField("Pace_CWID", e.target.value)}
                     onBlur={() => markTouched("Pace_CWID")}
-                    sx={inputBaseSx(showError("Pace_CWID"))}
+                    InputProps={{
+                      disableUnderline: true,
+                      endAdornment: form.Pace_CWID ? (
+                        <InputAdornment position="end">
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              setField("Pace_CWID", "");
+                              markTouched("Pace_CWID");
+                            }}
+                            edge="end"
+                            aria-label="clear pace cwid"
+                          >
+                            <Clear fontSize="small" />
+                          </IconButton>
+                        </InputAdornment>
+                      ) : null,
+                    }}
+                    sx={{
+                      width: "100%",
+                      "& .MuiFilledInput-root": inputBaseSx(
+                        showError("Pace_CWID")
+                      ),
+                      "& .MuiFilledInput-input": {
+                        padding: 0,
+                        height: 25,
+                        boxSizing: "border-box",
+                      },
+                    }}
                   />
                   {showError("Pace_CWID") && (
                     <Typography
-                      sx={{
-                        fontSize: 11,
-                        color: "error.main",
-                        ml: 1,
-                        mt: 0.25,
-                      }}
+                      sx={{ fontSize: 11, color: "error.main", mt: 0.25 }}
                     >
                       {errorText.Pace_CWID}
                     </Typography>
@@ -832,24 +899,46 @@ export default forwardRef(function VendorForm(
 
                 {/* DASH CWID */}
                 <FieldRow label="DASH CWID" required asteriskSameColor>
-                  <Box
-                    component="input"
-                    type="text"
+                  <TextField
+                    variant="filled"
                     placeholder="Enter DASH CWID"
                     disabled={notEditable}
                     value={form.Dash_CWID}
                     onChange={(e) => setField("Dash_CWID", e.target.value)}
                     onBlur={() => markTouched("Dash_CWID")}
-                    sx={inputBaseSx(showError("Dash_CWID"))}
+                    InputProps={{
+                      disableUnderline: true,
+                      endAdornment: form.Dash_CWID ? (
+                        <InputAdornment position="end">
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              setField("Dash_CWID", "");
+                              markTouched("Dash_CWID");
+                            }}
+                            edge="end"
+                            aria-label="clear dash cwid"
+                          >
+                            <Clear fontSize="small" />
+                          </IconButton>
+                        </InputAdornment>
+                      ) : null,
+                    }}
+                    sx={{
+                      width: "100%",
+                      "& .MuiFilledInput-root": inputBaseSx(
+                        showError("Dash_CWID")
+                      ),
+                      "& .MuiFilledInput-input": {
+                        padding: 0,
+                        height: 25,
+                        boxSizing: "border-box",
+                      },
+                    }}
                   />
                   {showError("Dash_CWID") && (
                     <Typography
-                      sx={{
-                        fontSize: 11,
-                        color: "error.main",
-                        ml: 1,
-                        mt: 0.25,
-                      }}
+                      sx={{ fontSize: 11, color: "error.main", mt: 0.25 }}
                     >
                       {errorText.Dash_CWID}
                     </Typography>
@@ -859,19 +948,29 @@ export default forwardRef(function VendorForm(
 
               {/* PACE/DASH Agreement Signed (display-only) */}
               <FieldRow label="PACE/DASH Agreement Signed">
-                <Box
-                  component="input"
-                  type="text"
+                <TextField
+                  variant="filled"
                   placeholder="PACE: No, DASH: No"
                   value={form.pace_dash_agreement_signed}
                   onChange={(e) =>
                     setField("pace_dash_agreement_signed", e.target.value)
                   }
                   disabled
+                  InputProps={{ disableUnderline: true }}
                   sx={{
-                    ...inputBaseSx(false),
-                    backgroundColor: "#F2F5F7",
-                    color: form.pace_dash_agreement_signed ? "#333" : "#9BA7AE",
+                    width: "100%",
+                    "& .MuiFilledInput-root": {
+                      ...inputBaseSx(false),
+                      backgroundColor: "#F2F5F7",
+                    },
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 25,
+                      boxSizing: "border-box",
+                      color: form.pace_dash_agreement_signed
+                        ? "#333"
+                        : "#9BA7AE",
+                    },
                   }}
                 />
               </FieldRow>
@@ -886,37 +985,50 @@ export default forwardRef(function VendorForm(
                 asteriskSameColor
                 showAsterisk={form.Plant.has("4060")}
               >
-                <Box
-                  component="select"
+                <TextField
+                  select
+                  variant="filled"
                   value={form.GST_Agency_Status}
                   onChange={(e) =>
                     setField("GST_Agency_Status", e.target.value)
                   }
                   onBlur={() => markTouched("GST_Agency_Status")}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ disableUnderline: true }}
                   sx={{
-                    ...selectSx(
-                      form.GST_Agency_Status,
-                      form.Plant.has("4060") && !form.GST_Agency_Status // show error only if 4060 selected and empty
-                    ),
-                    bgcolor: form.Plant.has("4060") ? "white" : "#f5f5f5",
-                    cursor: form.Plant.has("4060") ? "pointer" : "not-allowed",
-                    opacity: form.Plant.has("4060") ? 1 : 0.6,
+                    width: "100%",
+                    "& .MuiFilledInput-root": {
+                      ...selectSx(
+                        form.GST_Agency_Status,
+                        form.Plant.has("4060") && !form.GST_Agency_Status
+                      ),
+                      bgcolor: form.Plant.has("4060") ? "white" : "#f5f5f5",
+                      cursor: form.Plant.has("4060")
+                        ? "pointer"
+                        : "not-allowed",
+                      opacity: form.Plant.has("4060") ? 1 : 0.6,
+                    },
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 28,
+                      boxSizing: "border-box",
+                    },
                   }}
                   disabled={!form.Plant.has("4060") || notEditable}
                 >
-                  <option value="" disabled>
+                  <MenuItem value="" disabled>
                     Select
-                  </option>
-                  <option value="completed">Completed</option>
-                  <option value="not-required">Not Required</option>
-                  <option value="pending">Pending</option>
-                </Box>
+                  </MenuItem>
+                  <MenuItem value="completed">Completed</MenuItem>
+                  <MenuItem value="not-required">Not Required</MenuItem>
+                  <MenuItem value="pending">Pending</MenuItem>
+                </TextField>
 
                 {form.Plant.has("4060") &&
                   !form.GST_Agency_Status &&
                   showError("GST_Agency_Status") && (
                     <Typography
-                      sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                      sx={{ fontSize: 11, color: "error.main", mt: 0.5 }}
                     >
                       {errorText.GST_Agency_Status || "This field is required"}
                     </Typography>
@@ -924,27 +1036,28 @@ export default forwardRef(function VendorForm(
               </FieldRow>
               {/* APP Contracting Focal (required select) */}
               <FieldRow label="APP Contracting Focal" required>
-                <Box
-                  component="select"
-                  disabled={notEditable}
-                  value={form.APP_Contracting_Focal}
-                  onChange={(e) =>
-                    setField("APP_Contracting_Focal", e.target.value)
+                <FilterDropdown
+                  options={(dropdowns.user_Name || []).map((name) => ({
+                    label: name,
+                    value: name,
+                  }))}
+                  placeholder="Select"
+                  value={
+                    form.APP_Contracting_Focal
+                      ? [form.APP_Contracting_Focal]
+                      : []
                   }
-                  onBlur={() => markTouched("APP_Contracting_Focal")}
-                  sx={selectSx(form.APP_Contracting_Focal)}
-                >
-                  <option value="">Select</option>
-
-                  {dropdowns.user_Name?.map((name, index) => (
-                    <option key={index} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </Box>
+                  onChange={(vals) => {
+                    const val = vals && vals.length > 0 ? vals[0] : "";
+                    setField("APP_Contracting_Focal", val);
+                    markTouched("APP_Contracting_Focal");
+                  }}
+                  width="100%"
+                  disabled={notEditable}
+                />
                 {showError("APP_Contracting_Focal") && (
                   <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    sx={{ fontSize: 11, color: "error.main", mt: 0.5 }}
                   >
                     {errorText.APP_Contracting_Focal}
                   </Typography>
@@ -953,34 +1066,45 @@ export default forwardRef(function VendorForm(
 
               {/* PACE Workable Status (required) */}
               <FieldRow label="PACE Workable Status" required>
-                <Box
-                  component="select"
+                <TextField
+                  select
+                  variant="filled"
                   disabled={notEditable}
                   value={form.Pace_Workable_Status}
                   onChange={(e) =>
                     setField("Pace_Workable_Status", e.target.value)
                   }
                   onBlur={() => markTouched("Pace_Workable_Status")}
-                  sx={selectSx(
-                    form.Pace_Workable_Status,
-                    showError("Pace_Workable_Status")
-                  )}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ disableUnderline: true }}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": selectSx(
+                      form.Pace_Workable_Status,
+                      showError("Pace_Workable_Status")
+                    ),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 28,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 >
-                  <option value="" disabled>
+                  <MenuItem value="" disabled>
                     Select
-                  </option>
-                  <option value="Yes">Yes</option>
-                  <option value="No, New Adds on Hold">
+                  </MenuItem>
+                  <MenuItem value="Yes">Yes</MenuItem>
+                  <MenuItem value="No, New Adds on Hold">
                     No, New Adds on Hold
-                  </option>
-                  <option value="No">No</option>
-                  <option value="Yes, Pending Set Up">
+                  </MenuItem>
+                  <MenuItem value="No">No</MenuItem>
+                  <MenuItem value="Yes, Pending Set Up">
                     Yes, Pending Set Up
-                  </option>
-                </Box>
+                  </MenuItem>
+                </TextField>
                 {showError("Pace_Workable_Status") && (
                   <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    sx={{ fontSize: 11, color: "error.main", mt: 0.5 }}
                   >
                     {errorText.Pace_Workable_Status}
                   </Typography>
@@ -989,68 +1113,91 @@ export default forwardRef(function VendorForm(
 
               {/* DASH Workable Status (required) */}
               <FieldRow label="DASH Workable Status" required>
-                <Box
-                  component="select"
+                <TextField
+                  select
+                  variant="filled"
                   disabled={notEditable}
                   value={form.Dash_Workable_Status}
                   onChange={(e) =>
                     setField("Dash_Workable_Status", e.target.value)
                   }
                   onBlur={() => markTouched("Dash_Workable_Status")}
-                  sx={selectSx(
-                    form.Dash_Workable_Status,
-                    showError("Dash_Workable_Status")
-                  )}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ disableUnderline: true }}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": selectSx(
+                      form.Dash_Workable_Status,
+                      showError("Dash_Workable_Status")
+                    ),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 28,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 >
-                  <option value="" disabled>
+                  <MenuItem value="" disabled>
                     Select
-                  </option>
-                  <option value="Yes">Yes</option>
-                  <option value="No, New Adds on Hold">
+                  </MenuItem>
+                  <MenuItem value="Yes">Yes</MenuItem>
+                  <MenuItem value="No, New Adds on Hold">
                     No, New Adds on Hold
-                  </option>
-                  <option value="No">No</option>
-                  <option value="Yes, Pending Set Up">
+                  </MenuItem>
+                  <MenuItem value="No">No</MenuItem>
+                  <MenuItem value="Yes, Pending Set Up">
                     Yes, Pending Set Up
-                  </option>
-                </Box>
+                  </MenuItem>
+                </TextField>
                 {showError("Dash_Workable_Status") && (
                   <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    sx={{ fontSize: 11, color: "error.main", mt: 0.5 }}
                   >
                     {errorText.Dash_Workable_Status}
                   </Typography>
                 )}
               </FieldRow>
+
               {/* Global PACE Workable*/}
               <FieldRow label="Global PACE Eligibility">
-                <Box
-                  component="select"
+                <TextField
+                  select
+                  variant="filled"
                   disabled={notEditable}
                   value={form.Global_Pace_Eligibility}
                   onChange={(e) =>
                     setField("Global_Pace_Eligibility", e.target.value)
                   }
                   onBlur={() => markTouched("Global_Pace_Eligibility")}
-                  sx={selectSx(
-                    form.Global_Pace_Eligibility,
-                    showError("Global_Pace_Eligibility")
-                  )}
+                  SelectProps={{ displayEmpty: true }}
+                  InputProps={{ disableUnderline: true }}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": selectSx(
+                      form.Global_Pace_Eligibility,
+                      showError("Global_Pace_Eligibility")
+                    ),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 28,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 >
-                  <option value="" disabled>
+                  <MenuItem value="" disabled>
                     Select
-                  </option>
-                  <option value="Eligible">Eligible</option>
-                  <option value="Eligible but not onboarded">
+                  </MenuItem>
+                  <MenuItem value="Eligible">Eligible</MenuItem>
+                  <MenuItem value="Eligible but not onboarded">
                     Eligible but not onboarded
-                  </option>
-                  <option value="Not Eligible,POR not aligned">
+                  </MenuItem>
+                  <MenuItem value="Not Eligible,POR not aligned">
                     Not Eligible,POR not aligned
-                  </option>
-                  <option value="N/A, Non-PACE Supplier">
+                  </MenuItem>
+                  <MenuItem value="N/A, Non-PACE Supplier">
                     N/A, Non-PACE Supplier
-                  </option>
-                </Box>
+                  </MenuItem>
+                </TextField>
               </FieldRow>
 
               {/* Consigned (required) Yes/No */}
@@ -1087,7 +1234,7 @@ export default forwardRef(function VendorForm(
                 </Stack>
                 {showError("Consigned") && (
                   <Typography
-                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                    sx={{ fontSize: 11, color: "error.main", mt: 0.5 }}
                   >
                     {errorText.Consigned}
                   </Typography>
@@ -1096,21 +1243,24 @@ export default forwardRef(function VendorForm(
 
               {/* Comments (textarea) */}
               <FieldRow label="Comments">
-                <Box
-                  component="textarea"
-                  disabled={notEditable}
-                  placeholder="Type your Comments"
+                <TextField
+                  variant="filled"
+                  multiline
                   rows={4}
+                  placeholder="Type your Comments"
                   value={form.Comments}
                   onChange={(e) => setField("Comments", e.target.value)}
                   onBlur={() => markTouched("Comments")}
+                  disabled={notEditable}
+                  InputProps={{ disableUnderline: true }}
                   sx={{
-                    ...inputBaseSx(false),
-                    height: "auto",
-                    minHeight: 96,
-                    p: 1.5,
-                    lineHeight: 1.4,
-                    resize: "vertical",
+                    width: "100%",
+                    "& .MuiFilledInput-root": {
+                      ...inputBaseSx(false),
+                      minHeight: 96,
+                      p: 1.5,
+                    },
+                    "& .MuiFilledInput-input": { boxSizing: "border-box" },
                   }}
                 />
               </FieldRow>
@@ -1124,32 +1274,48 @@ export default forwardRef(function VendorForm(
             <Section title="Commodity Ownership">
               {/* SAM / SBM disabled inputs (display style) */}
               <FieldRow label="SAM">
-                <Box
-                  component="input"
-                  type="text"
+                <TextField
+                  variant="filled"
                   placeholder={form.SAMEmail ? "" : "..."}
                   value={form.SAMEmail}
                   onChange={(e) => setField("SAMEmail", e.target.value)}
                   disabled
+                  InputProps={{ disableUnderline: true }}
                   sx={{
-                    ...inputBaseSx(false),
-                    backgroundColor: "#F2F5F7",
-                    color: form.SAMEmail ? "#333" : "#9BA7AE",
+                    width: "100%",
+                    "& .MuiFilledInput-root": {
+                      ...inputBaseSx(false),
+                      backgroundColor: "#F2F5F7",
+                    },
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 25,
+                      boxSizing: "border-box",
+                      color: form.SAMEmail ? "#333" : "#9BA7AE",
+                    },
                   }}
                 />
               </FieldRow>
               <FieldRow label="SBM">
-                <Box
-                  component="input"
-                  type="text"
+                <TextField
+                  variant="filled"
                   placeholder={form.SBMEmail ? "" : "..."}
                   value={form.SBMEmail}
                   onChange={(e) => setField("SBMEmail", e.target.value)}
                   disabled
+                  InputProps={{ disableUnderline: true }}
                   sx={{
-                    ...inputBaseSx(false),
-                    backgroundColor: "#F2F5F7",
-                    color: form.SBMEmail ? "#333" : "#9BA7AE",
+                    width: "100%",
+                    "& .MuiFilledInput-root": {
+                      ...inputBaseSx(false),
+                      backgroundColor: "#F2F5F7",
+                    },
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 25,
+                      boxSizing: "border-box",
+                      color: form.SBMEmail ? "#333" : "#9BA7AE",
+                    },
                   }}
                 />
               </FieldRow>
@@ -1157,37 +1323,85 @@ export default forwardRef(function VendorForm(
 
             <Section title="Liability Terms">
               <FieldRow label="PACE Liability Term">
-                <Box
-                  component="input"
-                  disabled={notEditable}
-                  type="text"
+                <TextField
+                  variant="filled"
                   placeholder="Enter  PACE Liability Term"
                   value={form.Pace_liability_Term}
                   onChange={(e) =>
                     setField("Pace_liability_Term", e.target.value)
                   }
                   onBlur={() => markTouched("Pace_liability_Term")}
-                  sx={inputBaseSx(false)}
+                  disabled={notEditable}
+                  InputProps={{
+                    disableUnderline: true,
+                    endAdornment: form.Pace_liability_Term ? (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={() => {
+                            setField("Pace_liability_Term", "");
+                            markTouched("Pace_liability_Term");
+                          }}
+                          edge="end"
+                          size="small"
+                        >
+                          <Clear />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : null,
+                  }}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": inputBaseSx(false),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 25,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 />
               </FieldRow>
               <FieldRow label="DASH Liability Term">
-                <Box
-                  component="input"
-                  disabled={notEditable}
-                  type="text"
+                <TextField
+                  variant="filled"
                   placeholder="Enter  DASH Liability Term"
                   value={form.Dash_liability_Term}
                   onChange={(e) =>
                     setField("Dash_liability_Term", e.target.value)
                   }
                   onBlur={() => markTouched("Dash_liability_Term")}
-                  sx={inputBaseSx(false)}
+                  disabled={notEditable}
+                  InputProps={{
+                    disableUnderline: true,
+                    endAdornment: form.Dash_liability_Term ? (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={() => {
+                            setField("Dash_liability_Term", "");
+                            markTouched("Dash_liability_Term");
+                          }}
+                          edge="end"
+                          size="small"
+                        >
+                          <Clear />
+                        </IconButton>
+                      </InputAdornment>
+                    ) : null,
+                  }}
+                  sx={{
+                    width: "100%",
+                    "& .MuiFilledInput-root": inputBaseSx(false),
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 25,
+                      boxSizing: "border-box",
+                    },
+                  }}
                 />
               </FieldRow>
             </Section>
 
             <Section title="Logistics & Supply Chain">
-              {/* Table-like structure for Plant and lead times */}
+              {/* Table structure for Plant and lead times */}
               <Box
                 sx={{
                   width: "100%",
@@ -1234,9 +1448,8 @@ export default forwardRef(function VendorForm(
                         key={code}
                         sx={{ display: "flex", alignItems: "center" }}
                       >
-                        <Box
-                          component="input"
-                          type="checkbox"
+                        <Checkbox
+                          size="small"
                           checked={form.Plant.has(code)}
                           onChange={(e) => {
                             setTouched((t) => ({ ...t, Plant: true }));
@@ -1246,30 +1459,23 @@ export default forwardRef(function VendorForm(
                                 next.add(code);
                               } else {
                                 next.delete(code);
-                                // ✅ Only clear GST if 4060 unchecked, keep paceLT/dashLT intact
                                 let GST_Agency_Status = prev.GST_Agency_Status;
                                 if (code === "4060") GST_Agency_Status = "";
-
                                 return {
                                   ...prev,
                                   Plant: next,
                                   GST_Agency_Status,
-                                  // paceLT and dashLT are untouched
                                 };
                               }
                               return { ...prev, Plant: next };
                             });
                           }}
-                          sx={{
-                            width: 14,
-                            height: 15,
-                            mr: 1,
-                            accentColor: (t) =>
-                              hasError("Plant", (f) => f.Plant.size === 0)
-                                ? t.palette.error.main
-                                : t.palette.primary.main,
-                          }}
                           disabled={readOnly || notEditable}
+                          color="primary"
+                          sx={{ p: 0, mr: 0.5 }}
+                          inputProps={{
+                            "aria-label": `plant-${code}-logistics`,
+                          }}
                         />
                         <Typography
                           sx={{
@@ -1328,8 +1534,8 @@ export default forwardRef(function VendorForm(
                         "";
                       return (
                         <Box key={code}>
-                          <Box
-                            component="input"
+                          <TextField
+                            variant="filled"
                             type="number"
                             min={0}
                             placeholder=""
@@ -1344,14 +1550,32 @@ export default forwardRef(function VendorForm(
                               }))
                             }
                             disabled={!enabled || notEditable}
+                            InputProps={{ disableUnderline: true }}
                             sx={{
-                              ...inputBaseSx(false),
-                              ...(enabled
-                                ? {}
-                                : {
-                                    backgroundColor: "#F2F5F7",
-                                    color: "#9BA7AE",
-                                  }),
+                              width: "100%",
+                              "& .MuiFilledInput-root": {
+                                ...inputBaseSx(false),
+                                ...(enabled
+                                  ? {}
+                                  : {
+                                      backgroundColor: "#F2F5F7",
+                                      color: "#9BA7AE",
+                                    }),
+                              },
+                              "& .MuiFilledInput-input": {
+                                padding: 0,
+                                height: 25,
+                              },
+                              // Remove native number arrows
+                              "& input[type=number]::-webkit-outer-spin-button, & input[type=number]::-webkit-inner-spin-button":
+                                {
+                                  WebkitAppearance: "none",
+                                  margin: 0,
+                                },
+                              // Remove spinner in Firefox
+                              "& input[type=number]": {
+                                MozAppearance: "textfield",
+                              },
                             }}
                           />
                         </Box>
@@ -1394,8 +1618,8 @@ export default forwardRef(function VendorForm(
                         "";
                       return (
                         <Box key={code}>
-                          <Box
-                            component="input"
+                          <TextField
+                            variant="filled"
                             type="number"
                             placeholder=""
                             min={0}
@@ -1410,14 +1634,32 @@ export default forwardRef(function VendorForm(
                               }))
                             }
                             disabled={!enabled || notEditable}
+                            InputProps={{ disableUnderline: true }}
                             sx={{
-                              ...inputBaseSx(false),
-                              ...(enabled
-                                ? {}
-                                : {
-                                    backgroundColor: "#F2F5F7",
-                                    color: "#9BA7AE",
-                                  }),
+                              width: "100%",
+                              "& .MuiFilledInput-root": {
+                                ...inputBaseSx(false),
+                                ...(enabled
+                                  ? {}
+                                  : {
+                                      backgroundColor: "#F2F5F7",
+                                      color: "#9BA7AE",
+                                    }),
+                              },
+                              "& .MuiFilledInput-input": {
+                                padding: 0,
+                                height: 25,
+                              },
+                              // Remove native number input arrows
+                              "& input[type=number]::-webkit-outer-spin-button, & input[type=number]::-webkit-inner-spin-button":
+                                {
+                                  WebkitAppearance: "none",
+                                  margin: 0,
+                                },
+                              // Remove spinner in Firefox
+                              "& input[type=number]": {
+                                MozAppearance: "textfield",
+                              },
                             }}
                           />
                         </Box>
@@ -1482,38 +1724,42 @@ export default forwardRef(function VendorForm(
 
             <Section title="Strategy & APP focal">
               <FieldRow label="APP Focal">
-                <Box
-                  component="select"
-                  value={form.App_Focal}
-                  onChange={(e) => setField("App_Focal", e.target.value)}
-                  onBlur={() => markTouched("App_Focal")}
-                  sx={selectSx(form.App_Focal)}
+                <FilterDropdown
+                  options={(dropdowns.appFocalUser_ID || []).map((name) => ({
+                    label: name,
+                    value: name,
+                  }))}
+                  placeholder="Select"
+                  value={form.App_Focal ? [form.App_Focal] : []}
+                  onChange={(vals) => {
+                    const val = vals && vals.length > 0 ? vals[0] : "";
+                    setField("App_Focal", val);
+                    markTouched("App_Focal");
+                  }}
+                  width="100%"
                   disabled={user.isContractingFocal}
-                >
-                  <option value="" disabled>
-                    Select
-                  </option>
-
-                  {dropdowns.appFocalUser_ID?.map((name, index) => (
-                    <option key={index} value={name}>
-                      {name}
-                    </option>
-                  ))}
-                </Box>
+                />
               </FieldRow>
 
               <FieldRow label="Strategy Segment">
-                <Box
-                  component="input"
-                  type="text"
+                <TextField
+                  variant="filled"
                   placeholder="Strategy Segment value"
                   value={form.Strategy_Segment}
                   onChange={(e) => setField("Strategy_Segment", e.target.value)}
                   disabled
+                  InputProps={{ disableUnderline: true }}
                   sx={{
-                    ...inputBaseSx(false),
-                    backgroundColor: "#F2F5F7",
-                    color: "#9BA7AE",
+                    width: "100%",
+                    "& .MuiFilledInput-root": {
+                      ...inputBaseSx(false),
+                      backgroundColor: "#F2F5F7",
+                    },
+                    "& .MuiFilledInput-input": {
+                      padding: 0,
+                      height: 25,
+                      color: "#9BA7AE",
+                    },
                   }}
                 />
               </FieldRow>

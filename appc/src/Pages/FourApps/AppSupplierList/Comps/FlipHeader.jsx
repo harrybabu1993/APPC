@@ -53,12 +53,12 @@ export default function FlipHeader({
   const inflationFactor =
     typeof h === "number"
       ? isSmall
-        ? 2.2
+        ? 1.0
         : isTablet
-        ? 1.8
+        ? 1.0
         : isMediumLaptop
-        ? 1.4
-        : 1.1
+        ? 1.0
+        : 1.0
       : 1;
   const inflatedH = typeof h === "number" ? Math.ceil(h * inflationFactor) : h;
 

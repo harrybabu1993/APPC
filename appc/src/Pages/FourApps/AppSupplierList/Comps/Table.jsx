@@ -14,6 +14,7 @@ import {
   Button,
   Switch,
 } from "@mui/material";
+import ClearIcon from "@mui/icons-material/Clear";
 import { gridTheme } from "../../../../Styles/GridTheme";
 import ActionCellRenderer from "./ActionCellRenderer";
 
@@ -144,10 +145,7 @@ const Table = forwardRef(function Table(
   }, [defaultSelectAll, bulkMode, rowData]);
 
   return (
-    <Stack
-      flexGrow={1}
-      style={{ flex: 1, width: "100%", position: "relative", height: "100%" }}
-    >
+    <Stack sx={{ flex: 1, width: "100%", position: "relative", minHeight: 0 }}>
       {/* Table controls above ag-Grid */}
       {isFilters && (
         <Stack
@@ -183,14 +181,16 @@ const Table = forwardRef(function Table(
             variant="text"
             color="secondary"
             sx={{
-              textDecoration: "underline",
               fontSize: "12px !important",
               textTransform: "none",
               minHeight: 0,
               py: 0.5,
+              display: "flex",
+              alignItems: "center",
             }}
             onClick={onClearTableFilters}
           >
+            <ClearIcon sx={{ fontSize: 16, mr: 0.5 }} />
             Clear Table Filters
           </Button>
         </Stack>
