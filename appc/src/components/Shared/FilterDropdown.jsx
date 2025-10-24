@@ -83,9 +83,13 @@ export default function FilterDropdown({
   const handleClose = () => setAnchorEl(null);
 
   const toggleOption = (val) => {
-    setPendingValue((pv) =>
-      pv.includes(val) ? pv.filter((v) => v !== val) : [...pv, val]
-    );
+    setPendingValue((pv) => {
+      const updatedValue = pv.includes(val)
+        ? pv.filter((v) => v !== val)
+        : [...pv, val];
+      onChange?.(updatedValue); // Call onChange immediately after updating the value
+      return updatedValue;
+    });
   };
 
   return (
@@ -297,19 +301,15 @@ export default function FilterDropdown({
                   <ListItem
                     key={opt.value}
                     button
-                    // NO preventDefault on mousedown here
                     onClick={() => toggleOption(opt.value)}
                     sx={{ px: 1, cursor: "pointer", height: 28 }}
                   >
                     <Checkbox
                       checked={checked}
-                      // Stop the checkbox click from bubbling to the ListItem and
-                      // explicitly toggle selection on checkbox click
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleOption(opt.value);
                       }}
-                      // Remove onMouseDown handlers that might prevent default
                       icon={<CheckBoxOutlineBlankIcon fontSize="small" />}
                       checkedIcon={<CheckBoxIcon fontSize="small" />}
                       size="small"
@@ -322,43 +322,6 @@ export default function FilterDropdown({
               })}
             </List>
           </Box>
-
-          {pendingValue && pendingValue.length > 0 && (
-            <Box
-              sx={{
-                position: "sticky",
-                bottom: 0,
-                display: "flex",
-                justifyContent: "flex-end",
-                gap: 1,
-                p: 1,
-                borderTop: (t) => `1px solid ${t.palette.divider}`,
-                background: (t) => t.palette.background.paper,
-                zIndex: 2,
-              }}
-            >
-              <Button
-                size="small"
-                color="inherit"
-                onClick={() => {
-                  setPendingValue([]);
-                }}
-              >
-                Clear
-              </Button>
-              <Button
-                size="small"
-                color="primary"
-                variant="contained"
-                onClick={() => {
-                  onChange?.(pendingValue);
-                  handleClose();
-                }}
-              >
-                Apply
-              </Button>
-            </Box>
-          )}
         </Box>
       </Popover>
     </Box>

@@ -480,7 +480,7 @@ export default function Toolbar({
               />
               <Button
                 variant="text"
-                color="primary"
+                color="secondary"
                 onClick={handleReset}
                 sx={{
                   height: "auto",
@@ -493,15 +493,10 @@ export default function Toolbar({
                   minWidth: "unset",
                   width: "auto",
                   gap: 0,
-                  // Keep it in the DOM but visually hide when not needed to avoid layout flicker
-                  opacity: showReset ? 1 : 0,
-                  visibility: showReset ? "visible" : "hidden",
-                  pointerEvents: showReset ? "auto" : "none",
-                  transition: "opacity 180ms ease, visibility 180ms ease",
                 }}
               >
                 <RefreshTwoTone sx={{ fontSize: 18, mr: 0.5 }} />
-                Reset
+                Reset All
               </Button>
             </Stack>
 
@@ -552,6 +547,25 @@ export default function Toolbar({
 
             <Button
               variant="text"
+              color="secondary"
+              onClick={handleReset}
+              sx={{
+                height: "auto",
+                fontSize: "13px !important",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "flex-end",
+                margin: 0,
+                minWidth: "unset",
+                width: "auto",
+                gap: 0,
+              }}
+            >
+              Reset
+            </Button>
+
+            <Button
+              variant="text"
               color="primary"
               sx={{
                 height: "100%",
@@ -568,12 +582,12 @@ export default function Toolbar({
         </Stack>
 
         {/* temp box for centering filter in big display */}
-        {/* <Stack
+        <Stack
           sx={{
-            width: "9rem",
+            width: "11.5rem",
             display: { xs: "none", lg: "none", xl: "block" },
           }}
-        /> */}
+        />
       </Stack>
     </Stack>
   );
