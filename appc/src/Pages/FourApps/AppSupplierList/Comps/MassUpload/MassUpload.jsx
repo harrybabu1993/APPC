@@ -39,9 +39,6 @@ export default function MassUploadDialog({
   const [selectedRows, setSelectedRows] = useState([]);
   const gridApiRef = useRef(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
-  const [duplicateMessage, setDuplicateMessage] = useState("");
-  const [duplicateRows, setDuplicateRows] = useState([]);
 
   const handleChooseClick = () => {
     // Clear previous selection before opening file dialog
@@ -353,7 +350,7 @@ export default function MassUploadDialog({
           </Stack>
 
           {/* Table */}
-          <Box sx={{ flex: 1, minHeight: 0, mt: 1 }}>
+          <Box sx={{ flex: 1, minHeight: 100, mt: 1 }}>
             <Table
               rowData={rows}
               columnDefs={gridColumns}
@@ -366,6 +363,7 @@ export default function MassUploadDialog({
                 const selectedData = selectedNodes.map((node) => node.data);
                 setSelectedRows(selectedData);
               }}
+              isFilters={false}
             />
           </Box>
         </Box>
@@ -392,50 +390,6 @@ export default function MassUploadDialog({
             }}
           >
             Yes, Add
-          </Button>
-        </DialogActions>
-      </Dialog>
-      {/* Duplicate dialog box */}
-      <Dialog
-        open={duplicateDialogOpen}
-        onClose={() => setDuplicateDialogOpen(false)}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>
-          <Typography variant="h6" color="error">
-            Duplicate Entries Found
-          </Typography>
-        </DialogTitle>
-
-        <DialogContent>
-          <Typography sx={{ mb: 2 }}>{duplicateMessage}</Typography>
-
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell sx={{ fontWeight: "bold" }}>Vendor Code</TableCell>
-                <TableCell sx={{ fontWeight: "bold" }}>Plant</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {duplicateRows.map((row, index) => (
-                <TableRow key={index}>
-                  <TableCell>{row.VendorCD}</TableCell>
-                  <TableCell>{row.Plant}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </DialogContent>
-
-        <DialogActions>
-          <Button
-            onClick={() => setDuplicateDialogOpen(false)}
-            variant="contained"
-            color="primary"
-          >
-            OK
           </Button>
         </DialogActions>
       </Dialog>

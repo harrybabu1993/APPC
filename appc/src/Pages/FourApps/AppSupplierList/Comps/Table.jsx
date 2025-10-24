@@ -78,6 +78,7 @@ const Table = forwardRef(function Table(
     includeDeactivated,
     onToggleDeactivated,
     onClearTableFilters,
+    isFilters = false,
   },
   ref
 ) {
@@ -112,6 +113,10 @@ const Table = forwardRef(function Table(
   }));
 
   useEffect(() => {
+    console.log(effectiveColumnDefs);
+  }, []);
+
+  useEffect(() => {
     gridApiRef.current?.refreshHeader();
   }, [bulkMode]);
 
@@ -140,56 +145,60 @@ const Table = forwardRef(function Table(
 
   return (
     <Stack
-      style={{ flex: 1, width: "100%", position: "relative", minHeight: 0 }}
+      flexGrow={1}
+      style={{ flex: 1, width: "100%", position: "relative", height: "100%" }}
     >
       {/* Table controls above ag-Grid */}
-      <Stack
-        direction="row"
-        alignItems="center"
-        px={1}
-        py={0.5}
-        sx={{
-          background: "#DDEAEF",
-          borderBottom: "1px solid rgba(0,0,0,0.08)",
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Typography variant="caption" sx={{ fontSize: 12 }}>
-            Include Deactivated Record:
-          </Typography>
-          <Switch
-            checked={includeDeactivated}
-            onChange={onToggleDeactivated}
-            size="small"
-          />
-        </Box>
-        <Box
+      {isFilters && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          px={1}
+          py={0.5}
           sx={{
-            width: "1.5px",
-            height: "20px",
-            backgroundColor: "primary.main",
-            opacity: 0.2,
-            mx: 1,
+            background: "#DDEAEF",
+            borderBottom: "1px solid rgba(0,0,0,0.08)",
           }}
-        />
-        <Button
-          variant="text"
-          color="secondary"
-          sx={{
-            textDecoration: "underline",
-            fontSize: "12px !important",
-            textTransform: "none",
-            minHeight: 0,
-            py: 0.5,
-          }}
-          onClick={onClearTableFilters}
         >
-          Clear Table Filters
-        </Button>
-      </Stack>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography variant="caption" sx={{ fontSize: 12 }}>
+              Include Deactivated Record:
+            </Typography>
+            <Switch
+              checked={includeDeactivated}
+              onChange={onToggleDeactivated}
+              size="small"
+            />
+          </Box>
+          <Box
+            sx={{
+              width: "1.5px",
+              height: "20px",
+              backgroundColor: "primary.main",
+              opacity: 0.2,
+              mx: 1,
+            }}
+          />
+          <Button
+            variant="text"
+            color="secondary"
+            sx={{
+              textDecoration: "underline",
+              fontSize: "12px !important",
+              textTransform: "none",
+              minHeight: 0,
+              py: 0.5,
+            }}
+            onClick={onClearTableFilters}
+          >
+            Clear Table Filters
+          </Button>
+        </Stack>
+      )}
 
       {/* ag-Grid Table */}
       <Stack
+        flexGrow={1}
         ref={containerRef}
         className={`ag-theme-quartz dark-grid-theme ${
           bulkMode ? "is-bulk-mode" : ""

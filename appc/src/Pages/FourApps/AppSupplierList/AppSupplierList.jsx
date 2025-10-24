@@ -426,6 +426,7 @@ export default function AppList() {
           includeDeactivated={quickFilter.isDeactive}
           onToggleDeactivated={handleToggleDeactivated}
           onClearTableFilters={handleClearTableFilters}
+          isFilters={true}
         />
       </Stack>
       {/* morefilters side panel */}
