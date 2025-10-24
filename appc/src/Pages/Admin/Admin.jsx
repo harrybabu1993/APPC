@@ -20,7 +20,7 @@ import { AgGridReact } from "ag-grid-react";
 
 import { gridTheme } from "../../Styles/GridTheme";
 import { Clear, Delete } from "@mui/icons-material";
-import { setLoading, setNotification } from "../../Services/service";
+import { getLoginUserDetails, setLoading, setNotification } from "../../Services/service";
 import { Server } from "../../../public/Environment/Server";
 import { Urls } from "../../../public/Environment/Urls";
 import UserEditorGrid from "../../components/Shared/UserEditorGrid";
@@ -78,12 +78,12 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     GetAllUsers();
   }, []);
 
-  const AddUpdateUser = async (user) => {
+  const AddUpdateUser = async (users) => {
     try {
       const response = await fetch(`${Server.URL}${Urls.Admin.AddUpdateUser}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(user),
+        body: JSON.stringify(users),
         credentials: "include",
       });
 
@@ -93,6 +93,9 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         return false;
       } else {
         const text = await response.text();
+        if(users.map(item =>item.NTID).includes(user.ntid)){
+          getLoginUserDetails();
+        }
         setNotification({
           open: true,
           message: text,

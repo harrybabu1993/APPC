@@ -587,4 +587,6 @@ const initialFilterForm = {
   AppContractingFocals: [],
   Plants: [],
   GlobalPaceEligibilitys: [],
+  AppFocals: [],
+  VendorStatuses: [],
 };

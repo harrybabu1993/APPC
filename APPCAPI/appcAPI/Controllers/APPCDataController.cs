@@ -111,6 +111,12 @@ namespace appcAPI.Controllers
                 sqlCommand.Parameters.AddWithValue("@GlobalPaceEligibilitys", filters.GlobalPaceEligibilitys != null && filters.GlobalPaceEligibilitys.Any()
                     ? string.Join("|", filters.GlobalPaceEligibilitys)
                     : (object)DBNull.Value);
+                sqlCommand.Parameters.AddWithValue("@AppFocals", filters.AppFocals != null && filters.AppFocals.Any()
+                   ? string.Join("|", filters.AppFocals)
+                   : (object)DBNull.Value);
+                sqlCommand.Parameters.AddWithValue("@VendorStatuses", filters.VendorStatuses != null && filters.VendorStatuses.Any()
+                   ? string.Join("|", filters.VendorStatuses)
+                   : (object)DBNull.Value);
 
                 SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                 outflag.Direction = ParameterDirection.Output;

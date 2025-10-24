@@ -12,6 +12,8 @@ import {
   TableCell,
   TableRow,
   TableBody,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
@@ -39,6 +41,7 @@ export default function MassUploadDialog({
   const [selectedRows, setSelectedRows] = useState([]);
   const gridApiRef = useRef(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [openSnackbar, setOpenSnackbar] = useState(false);
 
   const handleChooseClick = () => {
     // Clear previous selection before opening file dialog
@@ -267,6 +270,40 @@ export default function MassUploadDialog({
                     Contracting Focal Template
                   </MuiLink>
                 </Stack>
+                <span>|</span>
+
+                <Stack
+                  direction="row"
+                  spacing={0.5}
+                  alignItems="center"
+                  sx={{ cursor: "pointer", fontSize: 12 }}
+                >
+                  <DownloadOutlinedIcon fontSize="small" color="primary" />
+
+                  <MuiLink
+                    underline="always"
+                    color="primary.main"
+                    sx={{ fontWeight: 600, cursor: "pointer" }}
+                    onClick={() => {
+                      setOpenSnackbar(true);
+                      setTimeout(() => {
+                        setOpenSnackbar(false);
+                      }, 3000);
+                    }}
+                  >
+                    APP Focal Template
+                  </MuiLink>
+                </Stack>
+
+                <Snackbar
+                  open={openSnackbar}
+                  autoHideDuration={5000}
+                  anchorOrigin={{ vertical: "top", horizontal: "center" }}
+                >
+                  <Alert severity="info" sx={{ width: "100%" }}>
+                    Development In Progress...
+                  </Alert>
+                </Snackbar>
               </Stack>
             </Box>
 

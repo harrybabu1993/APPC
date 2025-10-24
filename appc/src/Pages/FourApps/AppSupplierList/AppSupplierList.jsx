@@ -62,6 +62,8 @@ export default function AppList() {
   const [samOptions, setSamOptions] = useState([]);
   const [focalOptions, setFocalOptions] = useState([]);
   const [plantOptions, setPlantOptions] = useState([]);
+  const [appFocalOptions, setAppFocalOptions] = useState([]);
+  const [vendorStatusOptions, setVendorStatusOptions] = useState([]);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const gridApiRef = useRef(null);
   const user = useUser();
@@ -102,6 +104,8 @@ export default function AppList() {
         AppContractingFocals: filters.AppContractingFocals || [],
         Plants: filters.Plants || [],
         GlobalPaceEligibilitys: filters.GlobalPaceEligibilitys || [],
+        AppFocals: filters.AppFocals || [],
+        VendorStatuses: filters.VendorStatuses || [],
       };
 
       const response = await fetch(
@@ -236,6 +240,12 @@ export default function AppList() {
       unique(
         originalData.map((r) => r.Pace_Dash_Contracting_Focal || r.appFocal)
       )
+    );
+    setAppFocalOptions(
+      unique(originalData.map((r) => r.App_Focal || r.appFocal))
+    );
+    setVendorStatusOptions(
+      unique(originalData.map((r) => r.VendorStatus || r.vendorStatus))
     );
     setPlantOptions(unique(originalData.map((r) => r.Plant || r.plant)));
     // setAgreementOptions(["Yes", "No"]);
@@ -416,7 +426,7 @@ export default function AppList() {
         <Table
           ref={tableRef}
           rowData={rowData}
-          columnDefs={columnDefs(GetAPPCSupplierList,user)}
+          columnDefs={columnDefs(GetAPPCSupplierList, user)}
           loading={loading}
           gridApiRef={gridApiRef}
           bulkMode={bulkMode}
@@ -587,6 +597,37 @@ export default function AppList() {
                 maxMenuHeight={240}
                 maxTagChars={60}
               />
+              <FilterDropdown
+                options={appFocalOptions.map((g) => ({ label: g, value: g }))}
+                placeholder="APP Focal"
+                value={filterForm.AppFocals}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({
+                    ...prev,
+                    AppFocals: val,
+                  }))
+                }
+                width="100%"
+                maxMenuHeight={240}
+                maxTagChars={60}
+              />
+              <FilterDropdown
+                options={vendorStatusOptions.map((g) => ({
+                  label: g,
+                  value: g,
+                }))}
+                placeholder="Vendor Status"
+                value={filterForm.VendorStatuses}
+                onChange={(val) =>
+                  setFilterForm((prev) => ({
+                    ...prev,
+                    VendorStatuses: val,
+                  }))
+                }
+                width="100%"
+                maxMenuHeight={240}
+                maxTagChars={60}
+              />
             </Stack>
           </Stack>
 
@@ -677,4 +718,6 @@ const initialFilterForm = {
   AppContractingFocals: [],
   Plants: [],
   GlobalPaceEligibilitys: [],
+  AppFocals: [],
+  VendorStatuses: [],
 };

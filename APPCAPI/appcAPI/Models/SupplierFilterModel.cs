@@ -8,5 +8,7 @@
         public List<string> AppContractingFocals { get; set; }
         public List<string> Plants { get; set; }
         public List<string> GlobalPaceEligibilitys { get; set; }
+        public List<string> AppFocals { get; set; }
+        public List<string> VendorStatuses { get; set; }
     }
 }

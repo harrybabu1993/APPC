@@ -1334,15 +1334,20 @@ export default forwardRef(function VendorForm(
                             min={0}
                             placeholder=""
                             value={ltValue}
-                            onChange={(e) =>
-                              setForm((prev) => ({
-                                ...prev,
-                                paceLT: {
-                                  ...prev.paceLT,
-                                  ["_" + code]: e.target.value,
-                                },
-                              }))
-                            }
+                            onChange={(e) => {
+                              const value = e.target.value;
+
+                              // Prevent negative numbers or minus sign
+                              if (Number(value) >= 0) {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  paceLT: {
+                                    ...prev.paceLT,
+                                    ["_" + code]: value,
+                                  },
+                                }));
+                              }
+                            }}
                             disabled={!enabled || notEditable}
                             sx={{
                               ...inputBaseSx(false),
@@ -1400,15 +1405,20 @@ export default forwardRef(function VendorForm(
                             placeholder=""
                             min={0}
                             value={ltValue}
-                            onChange={(e) =>
-                              setForm((prev) => ({
-                                ...prev,
-                                dashLT: {
-                                  ...prev.dashLT,
-                                  ["_" + code]: e.target.value,
-                                },
-                              }))
-                            }
+                            onChange={(e) => {
+                              const value = e.target.value;
+
+                              // Prevent negative numbers or minus sign
+                              if (Number(value) >= 0) {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  dashLT: {
+                                    ...prev.dashLT,
+                                    ["_" + code]: value,
+                                  },
+                                }));
+                              }
+                            }}
                             disabled={!enabled || notEditable}
                             sx={{
                               ...inputBaseSx(false),
