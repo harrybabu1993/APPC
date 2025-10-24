@@ -472,7 +472,7 @@ export default function Toolbar({
                 sx={{
                   height: "auto",
                   fontSize: "13px !important",
-                  display: "flex",
+                  display: { xs: "flex", xl: "none" },
                   alignItems: "center",
                   justifyContent: "flex-end",
                   padding: 0,
@@ -539,7 +539,7 @@ export default function Toolbar({
               sx={{
                 height: "auto",
                 fontSize: "13px !important",
-                display: "flex",
+                display: { xs: "none", xl: "flex" },
                 alignItems: "center",
                 justifyContent: "flex-end",
                 margin: 0,

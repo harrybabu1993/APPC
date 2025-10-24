@@ -238,7 +238,6 @@ export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
     fetchData();
   }
 
-
   return (
     <>
       <BigDrawer

@@ -95,7 +95,6 @@ export default function FilterDropdown({
   return (
     <Box sx={{ width }}>
       <Paper
-        onClick={handleOpen}
         ref={inputRef}
         sx={{
           display: "flex",
@@ -109,11 +108,14 @@ export default function FilterDropdown({
         }}
       >
         <Box
+          onClick={handleOpen}
           sx={{
             display: "flex",
+            justifyContent: "space-between",
             gap: 0.5,
             alignItems: "center",
             minWidth: 0,
+            width: "100%",
             maxWidth: "100%",
           }}
         >
@@ -121,6 +123,7 @@ export default function FilterDropdown({
             <Box
               sx={{
                 display: "flex",
+
                 gap: 0.5,
                 alignItems: "center",
                 minWidth: 0,
@@ -171,6 +174,9 @@ export default function FilterDropdown({
               {placeholder}
             </Typography>
           )}
+          {(!selectedOptions || selectedOptions.length == 0) && (
+            <ArrowDropDown fontSize="small" />
+          )}
         </Box>
         <Box sx={{ flex: 1 }} />
         <IconButton
@@ -181,19 +187,16 @@ export default function FilterDropdown({
               ? "Clear selections"
               : "Open search"
           }
-          // onClick={(e) => {
-          //   e.stopPropagation();
-          //   if (pendingValue && pendingValue.length > 0) {
-          //     setPendingValue([]);
-          //   } else {
-          //     handleOpen(e);
-          //   }
-          // }}
         >
-          {pendingValue && pendingValue.length > 0 ? (
-            <CloseRounded fontSize="small" />
-          ) : (
-            <ArrowDropDown fontSize="small" />
+          {pendingValue && pendingValue.length > 0 && (
+            <CloseRounded
+              fontSize="small"
+              onClick={(e) => {
+                onChange([]);
+                e.stopPropagation();
+                setPendingValue([]);
+              }}
+            />
           )}
         </IconButton>
       </Paper>
