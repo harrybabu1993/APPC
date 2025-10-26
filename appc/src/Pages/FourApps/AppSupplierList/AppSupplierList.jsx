@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ModuleRegistry, ValidationModule } from "ag-grid-community";
 import { AllCommunityModule } from "ag-grid-community";
 import "ag-grid-community/styles/ag-theme-alpine.css";
@@ -271,16 +271,28 @@ export default function AppList() {
   //   }
   // }, [quickFilter, rowData]);
 
-  const filterData = !!rowData
-    ? rowData.filter(
-        (item) =>
-          (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
-          (quickFilter.isPACE || quickFilter.isDASH
-            ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
-              (quickFilter.isDASH ? !!item.Dash_CWID : false)
-            : true)
-      )
-    : [];
+  // const filterData = !!rowData
+  //   ? rowData.filter(
+  //       (item) =>
+  //         (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
+  //         (quickFilter.isPACE || quickFilter.isDASH
+  //           ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
+  //             (quickFilter.isDASH ? !!item.Dash_CWID : false)
+  //           : true)
+  //     )
+  //   : [];
+
+  const filterData = useMemo(() => {
+    if (!rowData) return [];
+    return rowData.filter(
+      (item) =>
+        (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
+        (quickFilter.isPACE || quickFilter.isDASH
+          ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
+            (quickFilter.isDASH ? !!item.Dash_CWID : false)
+          : true)
+    );
+  }, [rowData, quickFilter]);
 
   const handleAddClick = () => {
     setOpenForm(true);
@@ -332,11 +344,11 @@ export default function AppList() {
 
   const handleClearTableFilters = () => {
     gridApiRef?.current?.setFilterModel(null);
-    setQuickFilter({
-      isDeactive: false,
-      isPACE: false,
-      isDASH: false,
-    });
+    // setQuickFilter({
+    //   isDeactive: false,
+    //   isPACE: false,
+    //   isDASH: false,
+    // });
   };
 
   // Filter form state

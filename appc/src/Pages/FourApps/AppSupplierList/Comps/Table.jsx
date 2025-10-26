@@ -112,9 +112,6 @@ const Table = forwardRef(function Table(
     getSelectedCount: () => gridApiRef.current?.getSelectedRows()?.length || 0,
   }));
 
-  useEffect(() => {
-    console.log(effectiveColumnDefs);
-  }, []);
 
   useEffect(() => {
     gridApiRef.current?.refreshHeader();
