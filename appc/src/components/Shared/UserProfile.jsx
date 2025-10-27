@@ -1,18 +1,5 @@
-import {
-  AdminPanelSettings,
-  ManageAccounts,
-  Settings,
-} from "@mui/icons-material";
-import {
-  Stack,
-  Avatar,
-  Typography,
-  Badge,
-  Tooltip,
-  Button,
-} from "@mui/material";
-import AdminPage from "../../Pages/Admin/Admin";
-import { useState } from "react";
+import { Stack, Avatar, Typography, useMediaQuery } from "@mui/material";
+import { useTheme } from "@mui/material/styles";
 import useUser from "../../UserProvider/useUser";
 
 function getInitials(name = "") {
@@ -23,11 +10,20 @@ function getInitials(name = "") {
   return (first + last).toUpperCase();
 }
 
-// const UserProfile = ({ name = "User", role, size = 36 }) => {
-const UserProfile = ({ name, role, onClick, size = 36 }) => {
+const UserProfile = ({ name, role, size = 36 }) => {
   const initials = getInitials(name);
-  const [open, setOpen] = useState(false);
   const user = useUser();
+  const theme = useTheme();
+
+  const isWideScreen = useMediaQuery("(min-width:1600px)");
+
+  const displayName = (() => {
+    if (!name) return "";
+    // Show full name only if width ≥ 1600px
+    if (isWideScreen) return name;
+    // truncate for smaller displays
+    return name.length > 17 ? name.slice(0, 17) + "..." : name;
+  })();
 
   return (
     <Stack direction="row" mt={3} mr={1} spacing={1} alignItems="center">
@@ -40,8 +36,11 @@ const UserProfile = ({ name, role, onClick, size = 36 }) => {
           alignItems: "flex-end",
         }}
       >
-        <Typography sx={{ fontWeight: 300, fontSize: 14, color: "#fff" }}>
-          {name}
+        <Typography
+          sx={{ fontWeight: 300, fontSize: 14, color: "#fff" }}
+          title={name}
+        >
+          {displayName}
         </Typography>
         {role ? (
           <Typography sx={{ fontWeight: 300, fontSize: 12, color: "#ffee58" }}>
@@ -49,50 +48,19 @@ const UserProfile = ({ name, role, onClick, size = 36 }) => {
           </Typography>
         ) : null}
       </Stack>
-      {user.isAdmin && (
-        <Button
-          size="small"
-          color="light"
-          startIcon={<AdminPanelSettings />}
-          onClick={() => setOpen(true)}
-        >
-          Admin
-        </Button>
-      )}
-      {/* <Badge
-        onClick={() => (user.isAdmin ? setOpen(true) : {})}
-        sx={{ cursor: user.isAdmin ? "pointer" : "default" }}
-        badgeContent={
-          user.isAdmin ? (
-            <Tooltip title="Admin">
-              <ManageAccounts sx={{ fontSize: 15 }} />
-            </Tooltip>
-          ) : (
-            0
-          )
-        }
-        color="primary"
+      <Avatar
+        sx={{
+          width: size,
+          height: size,
+          bgcolor: "transparent",
+          color: "#fff",
+          fontWeight: 700,
+          fontSize: 14,
+          border: "1px solid rgba(255,255,255,0.85)",
+        }}
       >
-        <Avatar
-          sx={{
-            width: size,
-            height: size,
-            bgcolor: "transparent",
-            color: "#fff",
-            fontWeight: 700,
-            fontSize: 14,
-            border: "1px solid rgba(255,255,255,0.85)",
-          }}
-        >
-          {initials}
-        </Avatar>
-      </Badge> */}
-      {/* Admin Popup */}
-      <AdminPage
-        open={open}
-        onClose={() => setOpen(false)}
-        currentUserRole={role}
-      />
+        {initials}
+      </Avatar>
     </Stack>
   );
 };

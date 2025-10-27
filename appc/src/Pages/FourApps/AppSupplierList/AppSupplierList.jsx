@@ -433,6 +433,7 @@ export default function AppList() {
       borderRadius={2}
       overflow="hidden"
       boxShadow={3}
+      sx={{ position: "relative" }}
     >
       {/* table */}
       <Stack direction="column" height={"100%"} sx={{ flex: 1, minWidth: 0 }}>
@@ -494,15 +495,22 @@ export default function AppList() {
           ref={panelRef}
           direction="column"
           height={"100%"}
-          sx={{
+          sx={(theme) => ({
+            position: "absolute",
+            top: 0,
+            right: 0,
             width: moreFiltersOpen ? "20%" : 0,
             maxWidth: 335,
             minWidth: 0,
-            transition: "width 260ms ease-in-out",
+            transition: "width 260ms ease-in-out, box-shadow 200ms",
             borderLeft: moreFiltersOpen ? "1px solid rgba(0,0,0,0.12)" : "none",
             overflow: "hidden",
-            backgroundColor: (theme) => theme.palette.paleBlue,
-          }}
+
+            zIndex: theme.zIndex.drawer + 2,
+            boxShadow: moreFiltersOpen
+              ? "-6px 0 18px rgba(0,0,0,0.12)"
+              : "none",
+          })}
         >
           {/* Header */}
           <Stack
@@ -541,7 +549,13 @@ export default function AppList() {
           {/* Filter content area */}
           <Stack
             direction="column"
-            sx={{ p: 2, gap: 1, overflow: "auto", flex: 1 }}
+            sx={{
+              p: 2,
+              gap: 1,
+              overflow: "auto",
+              flex: 1,
+              backgroundColor: "#fbfbfbff",
+            }}
           >
             {/* Vendor IDs */}
             <Box>
@@ -566,7 +580,7 @@ export default function AppList() {
                   border: "1px solid rgba(0,0,0,0.12)",
                   boxSizing: "border-box",
                   fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-                  backgroundColor: "#ffffff",
+                  background: "#F4FBFF",
                   resize: "vertical",
                   overflow: "auto",
                 }}
@@ -679,7 +693,13 @@ export default function AppList() {
           </Stack>
 
           {/* Action buttons */}
-          <Box sx={{ p: 2, borderTop: "1px solid rgba(0,0,0,0.08)" }}>
+          <Box
+            sx={{
+              p: 2,
+              borderTop: "1px solid rgba(0,0,0,0.08)",
+              backgroundColor: "#fafafa",
+            }}
+          >
             <Box sx={{ display: "flex", gap: 1 }}>
               <Button
                 variant="contained"

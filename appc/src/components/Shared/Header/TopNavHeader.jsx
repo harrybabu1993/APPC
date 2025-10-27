@@ -3,15 +3,17 @@ import {
   Toolbar,
   Typography,
   Stack,
-  Avatar,
   Box,
   Tabs,
   Tab,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { memo, useEffect, useState } from "react";
+import { memo, useState } from "react";
+import { Button } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import UserProfile from "../UserProfile";
+import IconLabelButton from "../Buttons/IconLabelButton";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import SpeedOutlinedIcon from "@mui/icons-material/SpeedOutlined";
 import FlashOnOutlinedIcon from "@mui/icons-material/FlashOnOutlined";
@@ -20,6 +22,7 @@ import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
 import { PersonPinCircleOutlined } from "@mui/icons-material";
 import useUser from "../../../UserProvider/useUser";
 import AdminPage from "../../../Pages/Admin/Admin";
+import { AdminPanelSettings } from "@mui/icons-material";
 
 const tabNames = [
   "APP Contracting",
@@ -34,6 +37,7 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
   const theme = useTheme();
   // const [user, setUser] = useState(null);
   const user = useUser();
+  const [adminOpen, setAdminOpen] = useState(false);
 
   return (
     <>
@@ -96,15 +100,90 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                 </Typography>
               </Box>
 
-              {/* Right - User Info */}
-              {user ? (
-                <UserProfile
-                  name={user.user_Name}
-                  role={user.role} // 👈 Open popup when clicked
+              <Stack
+                direction="row"
+                spacing={2}
+                alignItems="center"
+                marginTop={"1.25rem"}
+              >
+                {/* Top global links */}
+
+                <Stack direction="row" spacing={3} alignItems="center">
+                  <IconLabelButton
+                    label="Contact"
+                    Icon={PersonIcon}
+                    size="sm"
+                    sx={{
+                      width: "3rem",
+                      color: "#fff",
+                      transition: "background-color 120ms ease",
+                      "&:hover": {
+                        color: "#67c8f9",
+                      },
+                      "&:active": {
+                        color: "#67c8f9",
+                        opacity: 0.9,
+                      },
+                    }}
+                  />
+                  <IconLabelButton
+                    label="User Guide"
+                    Icon={HelpOutlineIcon}
+                    size="sm"
+                    sx={{
+                      width: "3rem",
+                      color: "#fff",
+                      transition: "background-color 120ms ease",
+                      "&:hover": {
+                        color: "#67c8f9",
+                      },
+                      "&:active": {
+                        color: "#67c8f9",
+                        opacity: 0.9,
+                      },
+                    }}
+                  />
+
+                  {user?.isAdmin && (
+                    <IconLabelButton
+                      label="Admin"
+                      Icon={AdminPanelSettings}
+                      size="sm"
+                      sx={{
+                        width: "3rem",
+                        color: "#fff",
+                        transition: "background-color 120ms ease",
+                        "&:hover": {
+                          color: "#67c8f9",
+                        },
+                        "&:active": {
+                          color: "#67c8f9",
+                          opacity: 0.9,
+                        },
+                      }}
+                      onClick={() => setAdminOpen(true)}
+                    />
+                  )}
+                </Stack>
+
+                {/* Divider */}
+                <Box
+                  aria-hidden
+                  sx={{
+                    width: "1px",
+                    alignSelf: "stretch",
+                    bgcolor: "#fff",
+                    opacity: 0.2,
+                  }}
                 />
-              ) : (
-                <Typography variant="body2">Loading...</Typography>
-              )}
+
+                {/* Right - User Info */}
+                {user ? (
+                  <UserProfile name={user.user_Name} role={user.role} />
+                ) : (
+                  <Typography variant="body2">Loading...</Typography>
+                )}
+              </Stack>
             </Stack>
 
             {/* Header Row 2 */}
@@ -203,6 +282,12 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                 })}
               </Tabs>
             </Box>
+            {/* Admin modal (moved from UserProfile) */}
+            <AdminPage
+              open={adminOpen}
+              onClose={() => setAdminOpen(false)}
+              currentUserRole={user?.role}
+            />
           </Stack>
         </Toolbar>
       </AppBar>
