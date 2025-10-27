@@ -269,7 +269,9 @@ export default function Toolbar({
                 Icon={FileDownload}
                 disabled={!exportFileName}
                 color="primary"
-                onClick={()=>downloadExcel(exportFileName, "APP Supplier List")}
+                onClick={() =>
+                  downloadExcel(exportFileName, "APP Supplier List")
+                }
               />
             </IconLabelButtonGroup>
           </Stack>
@@ -308,6 +310,7 @@ export default function Toolbar({
                   fontSize: "16px",
                   fontWeight: 700,
                   lineHeight: 1,
+                  textDecoration: "underline",
                 }}
               >
                 {paceSupplierCount}
@@ -347,6 +350,7 @@ export default function Toolbar({
                 variant="body2"
                 sx={{
                   fontSize: "16px",
+                  textDecoration: "underline",
                   fontWeight: 700,
                 }}
               >
@@ -545,6 +549,7 @@ export default function Toolbar({
                 margin: 0,
                 minWidth: "unset",
                 width: "auto",
+                textDecoration: "underline",
                 gap: 0,
               }}
             >
