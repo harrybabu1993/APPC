@@ -8,6 +8,8 @@ import {
   Tab,
   Popover,
   Link,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { memo, useState } from "react";
@@ -40,6 +42,7 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
   // const [user, setUser] = useState(null);
   const user = useUser();
   const [adminOpen, setAdminOpen] = useState(false);
+  const [openSnackbar, setOpenSnackbar] = useState(false);
 
   const [anchorEl, setAnchorEl] = useState(null);
 
@@ -204,6 +207,12 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     label="User Guide"
                     Icon={HelpOutlineIcon}
                     size="sm"
+                    onClick={() => {
+                      setOpenSnackbar(true);
+                      setTimeout(() => {
+                        setOpenSnackbar(false);
+                      }, 3000);
+                    }}
                     sx={{
                       width: "3rem",
                       color: "#fff",
@@ -217,6 +226,15 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                       },
                     }}
                   />
+                  <Snackbar
+                    open={openSnackbar}
+                    autoHideDuration={5000}
+                    anchorOrigin={{ vertical: "top", horizontal: "center" }}
+                  >
+                    <Alert severity="info" sx={{ width: "100%" }}>
+                      Development In Progress...
+                    </Alert>
+                  </Snackbar>
 
                   {user?.isAdmin && (
                     <IconLabelButton

@@ -89,7 +89,7 @@ export default function Toolbar({
     return uniqueFocals.map((f) => ({ label: f, value: f }));
   }, [originalData]);
 
-  const AgreementOptions = ["PACE", "DASH", "PACE | DASH"];
+  const AgreementOptions = ["PACE", "DASH", "PACE&DASH"];
 
   const plantOptions = useMemo(() => {
     if (!originalData) return [];
