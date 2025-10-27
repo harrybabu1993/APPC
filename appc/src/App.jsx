@@ -10,13 +10,13 @@ import {
 } from "@mui/material";
 import Copyright from "./components/Shared/copyright/Copyright";
 import TopNavHeader from "./components/Shared/Header/TopNavHeader";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import AppContracting from "./Pages/FourApps/AppContracting/AppContracting";
 import PaceContracting from "./Pages/FourApps/PaceContracting/PaceContracting";
 import DashContracting from "./Pages/FourApps/DashContracting/DashContracting";
 import AppSupplierList from "./Pages/FourApps/AppSupplierList/AppSupplierList";
 import { useSelector } from "react-redux";
-import { setNotification } from "./Services/service";
+import { setNotification, getLoginUserDetails } from "./Services/service";
 import { BeatLoader } from "react-spinners";
 
 function App() {
@@ -33,6 +33,10 @@ function App() {
     setNotification({ ...notification, open: false, message: "" });
   }
   const CurrentTabComponent = tabComponents[selectedTab];
+
+  useEffect(() => {
+    getLoginUserDetails();
+  }, []);
 
   return (
     <>

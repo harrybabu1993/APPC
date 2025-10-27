@@ -18,7 +18,6 @@ import FlashOnOutlinedIcon from "@mui/icons-material/FlashOnOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
 import { PersonPinCircleOutlined } from "@mui/icons-material";
-import { getLoginUserDetails } from "../../../Services/service";
 import useUser from "../../../UserProvider/useUser";
 import AdminPage from "../../../Pages/Admin/Admin";
 
@@ -35,10 +34,6 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
   const theme = useTheme();
   // const [user, setUser] = useState(null);
   const user = useUser();
-
-  useEffect(() => {
-    getLoginUserDetails();
-  }, []);
 
   return (
     <>

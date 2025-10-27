@@ -127,17 +127,23 @@ namespace appcAPI.Controllers
 
                 if (dataTable != null && dataTable.Rows.Count > 0)
                 {
+                    var supplierList = dataTable.AsEnumerable()
+                        .Select(row => dataTable.Columns.Cast<DataColumn>()
+                            .ToDictionary(col => col.ColumnName, col => row[col])
+                        ).ToList();
+                    dataTable.Columns.Remove("Created_By");
+                    dataTable.Columns.Remove("Created_Date");
+                    dataTable.Columns.Remove("Updated_By");
+                    dataTable.Columns.Remove("Updated_Date");
                     ExportService exportService = new ExportService(_unitOfWork);
                     string fileName = await exportService.CreateExport(dataTable, "APP Supplier List");
                     // Convert DataTable to clean JSON array
                     var data = new
                     {
-                        supplierList = dataTable.AsEnumerable()
-                        .Select(row => dataTable.Columns.Cast<DataColumn>()
-                            .ToDictionary(col => col.ColumnName, col => row[col])
-                        ).ToList(),
+                        supplierList,
                         exportFileName = fileName
                     };
+                   
 
                     return Ok(data);
                 }

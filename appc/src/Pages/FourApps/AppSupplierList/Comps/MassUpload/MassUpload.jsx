@@ -24,6 +24,7 @@ import Table from "../Table";
 import { Server } from "../../../../../../public/Environment/Server";
 import { Urls } from "../../../../../../public/Environment/Urls";
 import { setLoading, setNotification } from "../../../../../Services/service";
+import useUser from "../../../../../UserProvider/useUser";
 
 export default function MassUploadDialog({
   open,
@@ -42,6 +43,7 @@ export default function MassUploadDialog({
   const gridApiRef = useRef(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [openSnackbar, setOpenSnackbar] = useState(false);
+  const user = useUser();
 
   const handleChooseClick = () => {
     // Clear previous selection before opening file dialog
@@ -390,7 +392,7 @@ export default function MassUploadDialog({
           <Box sx={{ flex: 1, minHeight: 100, mt: 1 }}>
             <Table
               rowData={rows}
-              columnDefs={gridColumns}
+              columnDefs={columnDefs(undefined, user)}
               bulkMode={true}
               gridApiRef={gridApiRef}
               defaultSelectAll

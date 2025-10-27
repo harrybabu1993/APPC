@@ -25,9 +25,20 @@ namespace appcAPI.Services
                 {
                     Directory.CreateDirectory(fileExportPath);
                 }
-                fileName = "APPC " + fileType + " " + userID + ".xlsx";
+                fileName = "APPC " + fileType + " " + guid + ".xlsx";
 
                 string fullPath = Path.Combine(fileExportPath, fileName);
+                var files = Directory.GetFiles(fileExportPath);
+
+                foreach (var file in files)
+                {
+                    var deleteFileinfo = new FileInfo(file);
+                    if (deleteFileinfo.CreationTime < DateTime.Now.AddDays(-1))
+                    {
+                        deleteFileinfo.Delete();
+
+                    }
+                }
 
                 FileInfo fileInfo = new FileInfo(fullPath);
                 if (fileInfo.Exists)
