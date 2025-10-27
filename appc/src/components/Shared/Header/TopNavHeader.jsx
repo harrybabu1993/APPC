@@ -6,6 +6,8 @@ import {
   Box,
   Tabs,
   Tab,
+  Popover,
+  Link,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { memo, useState } from "react";
@@ -19,7 +21,7 @@ import SpeedOutlinedIcon from "@mui/icons-material/SpeedOutlined";
 import FlashOnOutlinedIcon from "@mui/icons-material/FlashOnOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
-import { PersonPinCircleOutlined } from "@mui/icons-material";
+import { Email, PersonPinCircleOutlined } from "@mui/icons-material";
 import useUser from "../../../UserProvider/useUser";
 import AdminPage from "../../../Pages/Admin/Admin";
 import { AdminPanelSettings } from "@mui/icons-material";
@@ -38,6 +40,19 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
   // const [user, setUser] = useState(null);
   const user = useUser();
   const [adminOpen, setAdminOpen] = useState(false);
+
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const handleClick = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
+
+  const openEmail = Boolean(anchorEl);
+  const id = openEmail ? "contact-popover" : undefined;
+
+  // contact details
+  const contactName = "Sophia Li";
+  const contactEmail = "Sophia_Li@amat.com";
+  const subject = "APPC Help!";
 
   return (
     <>
@@ -111,7 +126,8 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                 <Stack direction="row" spacing={3} alignItems="center">
                   <IconLabelButton
                     label="Contact"
-                    Icon={PersonIcon}
+                    Icon={Email}
+                    onClick={handleClick}
                     size="sm"
                     sx={{
                       width: "3rem",
@@ -126,6 +142,64 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                       },
                     }}
                   />
+                  {/* Popup box */}
+                  <Popover
+                    id={id}
+                    open={openEmail}
+                    anchorEl={anchorEl}
+                    onClose={handleClose}
+                    anchorOrigin={{
+                      vertical: "bottom",
+                      horizontal: "center",
+                    }}
+                    transformOrigin={{
+                      vertical: "top",
+                      horizontal: "center",
+                    }}
+                    PaperProps={{
+                      sx: {
+                        p: 1.5,
+                        borderRadius: 2,
+                        boxShadow: 3,
+                        bgcolor: "#f9f9f9",
+                        minWidth: 200,
+                      },
+                    }}
+                  >
+                    <Typography
+                      variant="body2"
+                      sx={{ lineHeight: 1.5, maxWidth: 300 }}
+                    >
+                      Please contact{" "}
+                      <Link
+                        href={`mailto:${contactEmail}?subject=${encodeURIComponent(
+                          subject
+                        )}`}
+                        underline="hover"
+                        fontWeight={600}
+                        color="primary"
+                        sx={{ textDecoration: "underline" }}
+                      >
+                        {contactName}
+                      </Link>
+                      .
+                      <br />
+                      If you want access to add vendor request.
+                      <br />
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "error.main",
+                          display: "block",
+                          marginTop: 1,
+                        }}
+                      >
+                        Please don’t create a help-desk ticket because this tool
+                        is not supported by GIS.
+                      </Typography>
+                    </Typography>
+                  </Popover>
+
                   <IconLabelButton
                     label="User Guide"
                     Icon={HelpOutlineIcon}

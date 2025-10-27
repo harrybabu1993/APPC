@@ -89,6 +89,8 @@ export default function Toolbar({
     return uniqueFocals.map((f) => ({ label: f, value: f }));
   }, [originalData]);
 
+  const AgreementOptions = ["PACE", "DASH", "PACE | DASH"];
+
   const plantOptions = useMemo(() => {
     if (!originalData) return [];
     const uniquePlants = [
@@ -129,7 +131,9 @@ export default function Toolbar({
           : [],
         Plants: filterForm.Plants || [],
         GlobalPaceEligibilitys: filterForm.GlobalPaceEligibilitys || [],
+        AgreementOptions: filterForm.AgreementOptions || [],
       };
+
       GetAPPCSupplierList(payload, true);
     }
   };
@@ -444,29 +448,21 @@ export default function Toolbar({
               }
               popoverWidth={300}
             />
-            {/* <FilterDropdown
-                width={194}
-                placeholder="Select APP Contracting Focal"
-                options={focalOptions}
-                value={filterForm.AppContractingFocals}
-                onChange={(val) =>
-                  setFilterForm((prev) => ({
-                    ...prev,
-                    AppContractingFocals: val,
-                  }))
-                }
-              /> */}
+
             <Stack
               direction="column"
               sx={{ display: "flex", alignItems: "flex-end" }}
             >
               <FilterDropdown
-                width={150}
-                placeholder="Select Plant"
-                options={plantOptions}
-                value={filterForm.Plants}
+                width={194}
+                placeholder="Pace Dash Agreement"
+                options={AgreementOptions.map((g) => ({ label: g, value: g }))}
+                value={filterForm.AgreementOptions}
                 onChange={(val) =>
-                  setFilterForm((prev) => ({ ...prev, Plants: val }))
+                  setFilterForm((prev) => ({
+                    ...prev,
+                    AgreementOptions: val,
+                  }))
                 }
               />
               <Button
@@ -595,4 +591,5 @@ const initialFilterForm = {
   GlobalPaceEligibilitys: [],
   AppFocals: [],
   VendorStatuses: [],
+  AgreementOptions: [],
 };

@@ -1469,12 +1469,15 @@ export default forwardRef(function VendorForm(
                                 next.add(code);
                               } else {
                                 next.delete(code);
+                                // ✅ Only clear GST if 4060 unchecked, keep paceLT/dashLT intact
                                 let GST_Agency_Status = prev.GST_Agency_Status;
                                 if (code === "4060") GST_Agency_Status = "";
+
                                 return {
                                   ...prev,
                                   Plant: next,
                                   GST_Agency_Status,
+                                  // paceLT and dashLT are untouched
                                 };
                               }
                               return { ...prev, Plant: next };
@@ -1639,15 +1642,20 @@ export default forwardRef(function VendorForm(
                             placeholder=""
                             min={0}
                             value={ltValue}
-                            onChange={(e) =>
-                              setForm((prev) => ({
-                                ...prev,
-                                dashLT: {
-                                  ...prev.dashLT,
-                                  ["_" + code]: e.target.value,
-                                },
-                              }))
-                            }
+                            onChange={(e) => {
+                              const value = e.target.value;
+
+                              // Prevent negative numbers or minus sign
+                              if (Number(value) >= 0) {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  dashLT: {
+                                    ...prev.dashLT,
+                                    ["_" + code]: value,
+                                  },
+                                }));
+                              }
+                            }}
                             disabled={!enabled || notEditable}
                             InputProps={{ disableUnderline: true }}
                             sx={{

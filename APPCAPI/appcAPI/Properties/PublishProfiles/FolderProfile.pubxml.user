@@ -5,7 +5,7 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
 <Project>
   <PropertyGroup>
     <_PublishTargetUrl>C:\APIPublish\APPCAPI</_PublishTargetUrl>
-    <History>True|2025-10-24T15:15:38.3282795Z;</History>
+    <History>True|2025-10-27T09:41:59.2324485Z;True|2025-10-27T12:27:42.9502725+05:30;True|2025-10-27T11:22:13.9788680+05:30;True|2025-10-24T20:45:38.3282795+05:30;</History>
     <LastFailureDetails />
   </PropertyGroup>
 </Project>

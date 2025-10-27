@@ -94,11 +94,6 @@ export default function MassUploadDialog({
 
       if (response.ok) {
         const result = await response.json();
-
-        // Backend returns either:
-        // - Valid data array
-        // - Duplicate/vendor+plant combos array
-        // - Validation/error message in "message" field
         if (Array.isArray(result) && result.length > 0) {
           setRows(result);
           setStats({ total: result.length });
@@ -108,7 +103,8 @@ export default function MassUploadDialog({
         const errMsg = (
           <>
             {data.message}
-            {data.errors.map((item, i) => (
+            {Array.isArray(data.errors) &&
+            data.errors.map((item, i) => (
               <Stack direction="row" key={i}>
                 Vendor Code : {item.VendorCD}, Plant : {item.Plant}
               </Stack>

@@ -10,5 +10,6 @@
         public List<string> GlobalPaceEligibilitys { get; set; }
         public List<string> AppFocals { get; set; }
         public List<string> VendorStatuses { get; set; }
+        public List<string> AgreementOptions { get; set; }
     }
 }

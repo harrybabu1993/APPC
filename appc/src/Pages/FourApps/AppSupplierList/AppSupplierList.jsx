@@ -107,6 +107,7 @@ export default function AppList() {
         GlobalPaceEligibilitys: filters.GlobalPaceEligibilitys || [],
         AppFocals: filters.AppFocals || [],
         VendorStatuses: filters.VendorStatuses || [],
+        AgreementOptions: filters.AgreementOptions || [],
       };
 
       const response = await fetch(

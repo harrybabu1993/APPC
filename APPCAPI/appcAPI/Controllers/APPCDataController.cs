@@ -118,6 +118,9 @@ namespace appcAPI.Controllers
                 sqlCommand.Parameters.AddWithValue("@VendorStatuses", filters.VendorStatuses != null && filters.VendorStatuses.Any()
                    ? string.Join("|", filters.VendorStatuses)
                    : (object)DBNull.Value);
+                sqlCommand.Parameters.AddWithValue("@pace_dash_agreement_signed", filters.AgreementOptions != null && filters.AgreementOptions.Any()
+                  ? string.Join("|", filters.AgreementOptions)
+                  : (object)DBNull.Value);
 
                 SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                 outflag.Direction = ParameterDirection.Output;
@@ -774,7 +777,7 @@ namespace appcAPI.Controllers
                         var value = worksheet.Cells[row, colIndex].Text?.Trim();
                         if (string.IsNullOrWhiteSpace(value))
                         {
-                            return BadRequest($"Missing data in required column '{field}' at row {row}.");
+                            return BadRequest(new { message = $"Missing data in required column '{field}' at row {row}." });
                         }
 
                         // Validate allowed values

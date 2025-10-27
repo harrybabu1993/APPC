@@ -7,7 +7,7 @@ function getInitials(name = "") {
   const parts = name.trim().split(/\s+/);
   const first = parts[0]?.[0] || "";
   const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
-  return (first + last).toUpperCase();
+  return (first).toUpperCase();
 }
 
 const UserProfile = ({ name, role, size = 36 }) => {
