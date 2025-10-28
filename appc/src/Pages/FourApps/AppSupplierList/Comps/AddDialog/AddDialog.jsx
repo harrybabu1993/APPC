@@ -26,8 +26,11 @@ export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
   //Reset Form
   function handleReset() {
     console.log("Reset");
-    setForm(initialForm);
-    formRef.current.reset();
+    setTimeout(() => {
+      setForm(initialForm);
+      formRef.current.reset();
+    }, 1500);
+
     setTouched({});
   }
 

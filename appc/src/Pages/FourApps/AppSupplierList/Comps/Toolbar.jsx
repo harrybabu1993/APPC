@@ -34,6 +34,7 @@ import { downloadExcel } from "../../../../Services/service";
 export default function Toolbar({
   rowData,
   setRowData,
+  gridApiRef,
   exportFileName,
   onAddClick,
   onEnterBulkMode,
@@ -44,6 +45,7 @@ export default function Toolbar({
   quickFilter,
   setQuickFilter,
   GetAPPCSupplierList,
+  handleResetDefault,
 }) {
   const theme = useTheme();
   const user = useUser();
@@ -140,7 +142,7 @@ export default function Toolbar({
 
   // Reset filters
   const handleReset = () => {
-    // gridApiRef?.current?.setFilterModel(null);
+    gridApiRef?.current?.setFilterModel(null);
     setFilterForm(initialFilterForm);
     setQuickFilter({
       isDeactive: false,
@@ -151,6 +153,7 @@ export default function Toolbar({
     if (GetAPPCSupplierList) {
       GetAPPCSupplierList(initialFilterForm);
     }
+    handleResetDefault();
   };
 
   // Show Reset button only when any filter has a value
@@ -388,15 +391,6 @@ export default function Toolbar({
               gap: 1,
             }}
           >
-            {/* <Box sx={{ height: 40, flexShrink: 0 }}>
-                <MultiVendorIdInput
-                  width={150}
-                  onChange={(vals) =>
-                    setFilterForm((prev) => ({ ...prev, VendorCodes: vals }))
-                  }
-                  value={filterForm.VendorCodes}
-                />
-              </Box> */}
             <Box sx={{ display: "flex" }}>
               <TextareaAutosize
                 aria-label="Vendor IDs"
@@ -480,10 +474,10 @@ export default function Toolbar({
                   minWidth: "unset",
                   width: "auto",
                   gap: 0,
+                  textDecoration: "underline",
                 }}
               >
-                <RefreshTwoTone sx={{ fontSize: 18, mr: 0.5 }} />
-                Reset All
+                Reset
               </Button>
             </Stack>
 

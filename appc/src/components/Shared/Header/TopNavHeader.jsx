@@ -114,7 +114,7 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     fontFamily: "Inter, sans-serif",
                   }}
                 >
-                  Advance Purchasing Program
+                  Advanced Purchasing Program
                 </Typography>
               </Box>
 

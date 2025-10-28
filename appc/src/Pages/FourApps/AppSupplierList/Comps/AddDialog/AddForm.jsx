@@ -555,6 +555,7 @@ export default forwardRef(function VendorForm(
                     if (e.key === "Enter") {
                       markTouched("VendorCode");
                       getVendorData(form.VendorCode);
+                      e.target.blur();
                     }
                   }}
                   sx={inputBaseSx(
@@ -1331,22 +1332,16 @@ export default forwardRef(function VendorForm(
                           <Box
                             component="input"
                             type="number"
-                            min={0}
                             placeholder=""
                             value={ltValue}
                             onChange={(e) => {
-                              const value = e.target.value;
-
-                              // Prevent negative numbers or minus sign
-                              if (Number(value) >= 0) {
-                                setForm((prev) => ({
-                                  ...prev,
-                                  paceLT: {
-                                    ...prev.paceLT,
-                                    ["_" + code]: value,
-                                  },
-                                }));
-                              }
+                              setForm((prev) => ({
+                                ...prev,
+                                paceLT: {
+                                  ...prev.paceLT,
+                                  ["_" + code]: e.target.value,
+                                },
+                              }));
                             }}
                             disabled={!enabled || notEditable}
                             sx={{
@@ -1403,21 +1398,17 @@ export default forwardRef(function VendorForm(
                             component="input"
                             type="number"
                             placeholder=""
-                            min={0}
                             value={ltValue}
                             onChange={(e) => {
-                              const value = e.target.value;
-
                               // Prevent negative numbers or minus sign
-                              if (Number(value) >= 0) {
-                                setForm((prev) => ({
-                                  ...prev,
-                                  dashLT: {
-                                    ...prev.dashLT,
-                                    ["_" + code]: value,
-                                  },
-                                }));
-                              }
+
+                              setForm((prev) => ({
+                                ...prev,
+                                dashLT: {
+                                  ...prev.dashLT,
+                                  ["_" + code]: e.target.value,
+                                },
+                              }));
                             }}
                             disabled={!enabled || notEditable}
                             sx={{

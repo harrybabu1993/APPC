@@ -36,7 +36,10 @@ export default function FilterDropdown({
   const inputRef = useRef(null);
   const [popoverWidth, setPopoverWidth] = useState(width);
 
-  useEffect(() => setPendingValue(value || []), [value]);
+  useEffect(() => {
+    setPendingValue(value || []);
+    setSearch("");
+  }, [value, options]);
 
   const muiOptions = options.map((o) => ({ ...o }));
   const filteredOptions = search

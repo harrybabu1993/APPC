@@ -458,6 +458,7 @@ export default function AppList() {
               quickFilter={quickFilter}
               setQuickFilter={setQuickFilter}
               exportFileName={exportFileName}
+              handleResetDefault={handleResetDefault}
             />
           }
           back={
@@ -604,7 +605,10 @@ export default function AppList() {
 
               {/* SAM */}
               <FilterDropdown
-                options={samOptions.map((s) => ({ label: s, value: s }))}
+                options={samOptions
+                  .slice() // create a copy to avoid mutating the original array
+                  .sort((a, b) => a.localeCompare(b)) // sort alphabetically
+                  .map((s) => ({ label: s, value: s }))}
                 placeholder="SAM"
                 value={filterForm.SAMs}
                 onChange={(val) =>
@@ -616,8 +620,14 @@ export default function AppList() {
               />
 
               {/* Contracting Focal */}
+
               <FilterDropdown
-                options={focalOptions.map((f) => ({ label: f, value: f }))}
+                options={focalOptions
+                  .slice() // create a copy to avoid mutating the original array
+                  .map((f) => f?.trim())
+                  .filter((f) => f && f.length > 0)
+                  .sort((a, b) => a.localeCompare(b)) // sort alphabetically
+                  .map((f) => ({ label: f, value: f }))}
                 placeholder="Contracting Focal"
                 value={filterForm.AppContractingFocals}
                 onChange={(val) =>
@@ -660,7 +670,14 @@ export default function AppList() {
                 maxTagChars={60}
               />
               <FilterDropdown
-                options={appFocalOptions.map((g) => ({ label: g, value: g }))}
+                // options={appFocalOptions.map((g) => ({ label: g, value: g }))}
+
+                options={appFocalOptions
+                  .slice() // create a copy to avoid mutating the original array
+                  .map((f) => f?.trim())
+                  .filter((f) => f && f.length > 0)
+                  .sort((a, b) => a.localeCompare(b)) // sort alphabetically
+                  .map((f) => ({ label: f, value: f }))}
                 placeholder="APP Focal"
                 value={filterForm.AppFocals}
                 onChange={(val) =>
