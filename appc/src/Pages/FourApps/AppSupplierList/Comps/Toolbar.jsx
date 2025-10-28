@@ -188,6 +188,8 @@ export default function Toolbar({
     gap: 0.5,
     textTransform: "none",
     borderRadius: 0,
+    paddingLeft: 1,
+    paddingRight: 3,
   });
 
   return (
@@ -287,82 +289,129 @@ export default function Toolbar({
           <Stack direction={isNarrow ? "row" : "column"}>
             <Button
               onClick={() => handleQuickFilter("PACE")}
-              sx={buttonStyle("rgb(87, 156, 191)", "white", quickFilter.isPACE)}
+              sx={{
+                ...buttonStyle(
+                  "rgb(87, 156, 191)",
+                  "white",
+                  quickFilter.isPACE
+                ),
+                justifyContent: "flex-start",
+                px: 1,
+                py: 0.5,
+              }}
             >
-              <Typography
-                variant="caption"
+              <Box
                 sx={{
-                  fontSize: { xs: "10px", lg: "10px", xl: "12px" },
-                  fontWeight: 400,
-                  lineHeight: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                  minWidth: 100,
+                  pr: 1,
+                  color: "inherit",
                 }}
               >
-                {quickFilter.isPACE ? (
-                  <Send
-                    sx={{
-                      fontSize: { xs: "10px", lg: "10px", xl: "12px" },
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      mr: 1,
-                    }}
-                  />
-                ) : (
-                  ""
-                )}
-                PACE Supplier :
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontSize: "16px",
-                  fontWeight: 700,
-                  lineHeight: 1,
-                  textDecoration: "underline",
-                }}
-              >
-                {paceSupplierCount}
-              </Typography>
+                <Send
+                  sx={{
+                    fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                    fontWeight: 400,
+                    lineHeight: 1,
+                    mr: 1,
+                    visibility: quickFilter.isPACE ? "visible" : "hidden",
+                    opacity: quickFilter.isPACE ? 1 : 0,
+                  }}
+                />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                    fontWeight: 400,
+                    lineHeight: 1,
+                    textAlign: "right",
+                    color: "inherit",
+                  }}
+                >
+                  PACE Supplier :
+                </Typography>
+              </Box>
+
+              <Box sx={{ display: "flex", alignItems: "center", flex: 1 }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontSize: "16px",
+                    fontWeight: 700,
+                    lineHeight: 1,
+                    textDecoration: "underline",
+                    textAlign: "left",
+                    color: "inherit",
+                  }}
+                >
+                  {paceSupplierCount}
+                </Typography>
+              </Box>
             </Button>
 
             <Button
               onClick={() => handleQuickFilter("DASH")}
-              sx={buttonStyle(
-                "rgb(243, 208, 117)",
-                "black",
-                quickFilter.isDASH
-              )}
+              sx={{
+                ...buttonStyle(
+                  "rgb(243, 208, 117)",
+                  "black",
+                  quickFilter.isDASH
+                ),
+                justifyContent: "flex-start",
+                pl: 1,
+                py: 0.5,
+              }}
             >
-              <Typography
-                variant="caption"
+              <Box
                 sx={{
-                  fontSize: { xs: "10px", lg: "10px", xl: "12px" },
-                  fontWeight: 400,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "flex-end",
+                  minWidth: 100,
+                  pr: 1,
+                  color: "inherit",
                 }}
               >
-                {quickFilter.isDASH ? (
-                  <Send
-                    sx={{
-                      fontSize: { xs: "10px", lg: "10px", xl: "12px" },
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      mr: 1,
-                    }}
-                  />
-                ) : (
-                  ""
-                )}
-                DASH Supplier :
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontSize: "16px",
-                  textDecoration: "underline",
-                  fontWeight: 700,
-                }}
-              >
-                {dashSupplierCount}
-              </Typography>
+                <Send
+                  sx={{
+                    fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                    fontWeight: 400,
+                    lineHeight: 1,
+                    mr: 1,
+                    visibility: quickFilter.isDASH ? "visible" : "hidden",
+                    opacity: quickFilter.isDASH ? 1 : 0,
+                  }}
+                />
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontSize: { xs: "10px", lg: "10px", xl: "12px" },
+                    fontWeight: 400,
+                    lineHeight: 1,
+                    textAlign: "right",
+                    color: "inherit",
+                  }}
+                >
+                  DASH Supplier :
+                </Typography>
+              </Box>
+
+              <Box sx={{ display: "flex", alignItems: "center", flex: 1 }}>
+                <Typography
+                  variant="body2"
+                  sx={{
+                    fontSize: "16px",
+                    textDecoration: "underline",
+                    fontWeight: 700,
+                    textAlign: "left",
+                    color: "inherit",
+                  }}
+                >
+                  {dashSupplierCount}
+                </Typography>
+              </Box>
             </Button>
           </Stack>
         </Stack>
