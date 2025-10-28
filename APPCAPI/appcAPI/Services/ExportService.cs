@@ -12,11 +12,81 @@ namespace appcAPI.Services
             _unitOfWork = unitOfWork;
         }
 
+        private static Dictionary<string, string> PopulateFieldMappings()
+        {
+            Dictionary<string, string> dic = new Dictionary<string, string>();
+            dic.Add("Active Status", "Status");
+            dic.Add("Vendor Code", "VendorCode");
+            dic.Add("Vendor Name", "VendorName");
+            dic.Add("Vendor Status", "VendorStatus");
+            dic.Add("Plant", "Plant");
+            dic.Add("Unique ID", "UniqueID");
+            dic.Add("PACE/DASH Agreement", "pace_dash_agreement_signed");
+            dic.Add("OA #", "OA");
+            dic.Add("PACE SA #", "PaceSA");
+            dic.Add("PACE2 SA#", "PaceSA1");
+            dic.Add("DASH SA #", "DashSA");
+            dic.Add("4060 GST Agency Status", "GST_Agency_Status");
+            dic.Add("APP Contracting Focal", "Pace_Dash_Contracting_Focal");
+            dic.Add("SAM", "SAM");
+            dic.Add("SBM", "SBM");
+            dic.Add("Region", "Region");
+            dic.Add("Supplier Shipping Location", "Supplier_shipping_location");
+            dic.Add("PACE LT", "Pace_LT");
+            dic.Add("DASH LT", "Dash_LT");
+            dic.Add("PACE Workable Status", "Pace_Workable_Status");
+            dic.Add("DASH Workable Status", "Dash_Workable_Status");
+            dic.Add("Global PACE Eligibility", "Global_Pace_Eligibility");
+            dic.Add("Consigned", "Consigned");
+            dic.Add("Serialization Supplier", "Serialization_Supplier");
+            dic.Add("Short Name for Amendment", "Short_name_for_ammendement");
+            dic.Add("Docusign Yes/No", "Docusign");
+            dic.Add("PACE CWID", "Pace_CWID");
+            dic.Add("DASH CWID", "Dash_CWID");
+            dic.Add("PACE Liability Term", "Pace_liability_Term");
+            dic.Add("DASH Liability Term", "Dash_liability_Term");
+            dic.Add("PACT Yes/No", "Pact");
+            dic.Add("Comments", "Comments");
+            dic.Add("APP Focal", "App_Focal");
+            dic.Add("Strategy Segment", "Strategy_Segment");
+            dic.Add("Created By", "Created_By");
+            dic.Add("Created Date", "Created_Date");
+            dic.Add("Updated By", "Updated_By");
+            dic.Add("Updated Date", "Updated_Date");
+            dic.Add("Modify by Focal", "Modefied_By_Focal");
+            return dic;
+        }
+
+
         public async Task<string> CreateExport(DataTable dataTable, string fileType)
         {
 
             try
             {
+
+                                        Dictionary<string, string> dc = new Dictionary<string, string>();
+                        dc = PopulateFieldMappings();
+
+                        foreach (var v in dc.Values)
+                        {
+                            for (int i = 0; i < dataTable.Columns.Count; i++)
+                            {
+                                if (v == dataTable.Columns[i].ToString())
+                                {
+
+                            dataTable.Columns[i].ColumnName = dc.Where(x => x.Value.Contains(dataTable.Columns[i].ToString())).Select(x => x.Key).FirstOrDefault();
+                                    
+                                  
+                                    break;
+                                }
+                            }
+                        }
+
+
+
+
+
+
                 string fileExportPath = _unitOfWork.ExportPath;
                 string fileName = string.Empty;
                 string userID = await _unitOfWork.Users.GetUserID();
@@ -45,6 +115,13 @@ namespace appcAPI.Services
                 {
                     fileInfo.Delete();
                 }
+
+
+
+
+
+
+
                 ExcelPackage excelPackage = new ExcelPackage();
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 ExcelWorksheet ew = excelPackage.Workbook.Worksheets.Add(fileType);
