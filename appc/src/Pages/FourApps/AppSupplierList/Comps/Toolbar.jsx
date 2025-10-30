@@ -446,7 +446,7 @@ export default function Toolbar({
                 aria-label="Vendor IDs"
                 minRows={2}
                 maxRows={2}
-                placeholder="Enter vendor code "
+                placeholder="Enter Vendor Code "
                 value={filterForm.VendorCodes}
                 onChange={(e) =>
                   setFilterForm((prev) => ({

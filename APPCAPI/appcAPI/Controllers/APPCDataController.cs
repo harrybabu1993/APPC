@@ -1267,7 +1267,7 @@ namespace appcAPI.Controllers
                     CommandTimeout = 340
                 };
 
-                cmd.Parameters.AddWithValue("@ExcelData", dataTable);
+                cmd.Parameters.AddWithValue("@ExcelDataAPPFocalUpdate", dataTable);
                 cmd.Parameters.AddWithValue("@UserID", await _unitOfWork.Users.GetUserName());
                 cmd.Parameters.AddWithValue("@flag", '5');
                 cmd.Parameters.AddWithValue("@GUID", GUID);

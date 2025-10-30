@@ -45,6 +45,7 @@ export default function MassUploadDialog({
   // New states for mode and template
   const [updateMode, setUpdateMode] = useState(false); // false = insert, true = update
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [templateLocked, setTemplateLocked] = useState(false);
 
   const onClickFetch = () => {
     if (!updateMode && (user.isAdmin || user.isContractingFocal)) {
@@ -61,7 +62,7 @@ export default function MassUploadDialog({
       (updateMode && selectedTemplate === "APP" && user.isAdmin) ||
       user.isFocalWrite
     ) {
-      handleUpdateFetch();
+      handleAPPFocalFetch();
     }
   };
 
@@ -80,7 +81,7 @@ export default function MassUploadDialog({
       (updateMode && selectedTemplate === "APP" && user.isAdmin) ||
       user.isFocalWrite
     ) {
-      handleFocalUpdate();
+      handleUpdateMassUpload();
     }
     setConfirmOpen(false);
   };
@@ -93,24 +94,80 @@ export default function MassUploadDialog({
     fileInputRef.current?.click();
   };
 
+  // -------------------------------File Selection Validation---------------------------------//
   // const handleFileSelect = (files) => {
   //   const selectedFile = files?.[0];
   //   if (!selectedFile) return;
 
   //   const name = selectedFile.name.toLowerCase();
   //   if (!name.endsWith(".xlsx")) {
-  //     alert("Please upload only .xlsx files");
+  //     setNotification({
+  //       open: true,
+  //       message: "Please upload only .xlsx files.",
+  //       type: "warning",
+  //     });
   //     return;
+  //   }
+
+  //   // Validation for selected template and uploaded file
+  //   if (updateMode && selectedTemplate) {
+  //     if (
+  //       selectedTemplate === "Contracting" &&
+  //       name.includes("app focal template")
+  //     ) {
+  //       setNotification({
+  //         open: true,
+  //         message:
+  //           "Uploaded file is not a Contracting Focal Template. Please upload the correct template.",
+  //         type: "error",
+  //       });
+  //       return;
+  //     }
+
+  //     if (selectedTemplate === "APP" && name.includes("contracting focal")) {
+  //       setNotification({
+  //         open: true,
+  //         message:
+  //           "Uploaded file is not an APP Focal Template. Please upload the correct template.",
+  //         type: "error",
+  //       });
+  //       return;
+  //     }
+  //   }
+  //    if (!updateMode) {
+  //     if (
+  //       selectedFile === "Contracting" &&
+  //       name.includes("app focal template")
+  //     ) {
+  //       setNotification({
+  //         open: true,
+  //         message:
+  //           "Uploaded file is not a Contracting Focal Template. Please upload the correct template.",
+  //         type: "error",
+  //       });
+  //       return;
+  //     }
+
+  //     if (selectedFile === "APP" && name.includes("contracting focal")) {
+  //       setNotification({
+  //         open: true,
+  //         message:
+  //           "Uploaded file is not an APP Focal Template. Please upload the correct template.",
+  //         type: "error",
+  //       });
+  //       return;
+  //     }
   //   }
 
   //   setFile(selectedFile);
   // };
-
   const handleFileSelect = (files) => {
     const selectedFile = files?.[0];
     if (!selectedFile) return;
 
     const name = selectedFile.name.toLowerCase();
+
+    // Only allow .xlsx
     if (!name.endsWith(".xlsx")) {
       setNotification({
         open: true,
@@ -120,7 +177,7 @@ export default function MassUploadDialog({
       return;
     }
 
-    // Validation for selected template and uploaded file
+    // -------------------- VALIDATION FOR UPDATE MODE -------------------- //
     if (updateMode && selectedTemplate) {
       if (
         selectedTemplate === "Contracting" &&
@@ -146,7 +203,40 @@ export default function MassUploadDialog({
       }
     }
 
+    // -------------------- VALIDATION FOR INSERT MODE -------------------- //
+    if (!updateMode) {
+      if (user?.isAdmin || user?.isContractingFocal) {
+        // Default: Contracting Focal Template
+        if (name.includes("app focal")) {
+          setNotification({
+            open: true,
+            message:
+              "Uploaded file is not a Contracting Focal Template. Please upload the correct template.",
+            type: "error",
+          });
+          return;
+        }
+      }
+
+      if (user?.isFocalWrite) {
+        // Default: APP Focal Template
+        if (name.includes("contracting focal")) {
+          setNotification({
+            open: true,
+            message:
+              "Uploaded file is not an APP Focal Template. Please upload the correct template.",
+            type: "error",
+          });
+          return;
+        }
+      }
+    }
+
+    // If all good ✅
     setFile(selectedFile);
+    if (updateMode && selectedTemplate) {
+      setTemplateLocked(true);
+    }
   };
 
   //-----------------------------------------------Fetching data from Excel to Grid---------------------------//
@@ -352,7 +442,7 @@ export default function MassUploadDialog({
     setLoading(true);
     try {
       const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.CFUpdateMassUpload}`,
+        `${Server.URL}${Urls.APPCSupplierList.UpdateMassUpload}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -381,42 +471,66 @@ export default function MassUploadDialog({
   };
 
   // ---------------------------- APP FOCAL UPDATE ---------------------------- //
-  const handleFocalUpdate = async () => {
-    if (!selectedRows.length) return;
+  const handleAPPFocalFetch = async () => {
+    if (!file) {
+      setNotification({
+        open: true,
+        message: "Please choose an Excel file before uploading.",
+        type: "warning",
+      });
+      return;
+    }
 
-    const body = {
-      TempIds: selectedRows?.map((row) => row.Temp_Id).join("|"),
-      GUID: selectedRows?.map((row) => row.GUID)[0],
-    };
+    setFetching(true);
 
-    setLoading(true);
     try {
+      const formData = new FormData();
+      formData.append("file", file);
+
       const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.FocalUpdate}`,
+        `${Server.URL}${Urls.APPCSupplierList.APPFUpdateValidation}`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: formData,
           credentials: "include",
         }
       );
+
       if (response.ok) {
-        response.text().then((text) => {
-          setNotification({ open: true, message: text, type: "success" });
-        });
-        handleClose();
-        handleReset();
-        GetAPPCSupplierList();
+        const result = await response.json();
+        if (Array.isArray(result) && result.length > 0) {
+          setRows(result);
+          setStats({ total: result.length });
+        }
       } else {
-        response.text().then((text) => {
-          setNotification({ open: true, message: text, type: "error" });
+        const data = await response.json();
+        const errMsg = (
+          <>
+            {data.message}
+            {Array.isArray(data.errors) &&
+              data.errors.map((item, i) => (
+                <Stack direction="row" key={i}>
+                  Vendor Code : {item.VendorCD}, Plant : {item.Plant}
+                </Stack>
+              ))}
+          </>
+        );
+        setNotification({
+          open: true,
+          message: errMsg || "Update Fetch failed",
+          type: "error",
         });
+        setFile(null);
       }
-    } catch (error) {
-      console.error(error);
-      setNotification({ open: true, message: error.message, type: "error" });
+    } catch (err) {
+      console.error("Update fetch error:", err);
+      setNotification({
+        open: true,
+        message: err.message || "Something went wrong during update fetch.",
+        type: "error",
+      });
     } finally {
-      setLoading(false);
+      setFetching(false);
     }
   };
 
@@ -430,6 +544,7 @@ export default function MassUploadDialog({
     setFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
     onReset?.();
+    setTemplateLocked(false);
   };
 
   const handleClose = () => {
@@ -441,6 +556,7 @@ export default function MassUploadDialog({
     setFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
     onClose?.();
+    setTemplateLocked(false);
   };
 
   return (
@@ -556,6 +672,7 @@ export default function MassUploadDialog({
                             size="small"
                             checked={selectedTemplate === "Contracting"}
                             onChange={() => setSelectedTemplate("Contracting")}
+                            disabled={templateLocked}
                           />
                           <DownloadOutlinedIcon
                             fontSize="small"
@@ -608,6 +725,7 @@ export default function MassUploadDialog({
                             size="small"
                             checked={selectedTemplate === "APP"}
                             onChange={() => setSelectedTemplate("APP")}
+                            disabled={templateLocked}
                           />
                           <DownloadOutlinedIcon
                             fontSize="small"

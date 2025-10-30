@@ -128,7 +128,6 @@ export default function EditVendorDrawer({
       APP_Contracting_Focal:
         r.APP_Contracting_Focal ||
         r.Pace_Dash_Contracting_Focal ||
-        r.App_Focal ||
         "",
       Pace_Workable_Status:
         r.Pace_Workable_Status ||
