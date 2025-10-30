@@ -43,8 +43,47 @@ export default function MassUploadDialog({
   const user = useUser();
 
   // New states for mode and template
-  const [insertMode, setInsertMode] = useState(false); // false = insert, true = update
+  const [updateMode, setUpdateMode] = useState(false); // false = insert, true = update
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+
+  const onClickFetch = () => {
+    if (!updateMode && (user.isAdmin || user.isContractingFocal)) {
+      // INSERT MODE
+      handleFetch();
+    } else if (
+      updateMode &&
+      ((selectedTemplate === "Contracting" && user.isAdmin) ||
+        user.isContractingFocal)
+    ) {
+      // UPDATE MODE
+      handleUpdateFetch();
+    } else if (
+      (updateMode && selectedTemplate === "APP" && user.isAdmin) ||
+      user.isFocalWrite
+    ) {
+      handleUpdateFetch();
+    }
+  };
+
+  const onClickAdd = () => {
+    if (!updateMode && (user.isAdmin || user.isContractingFocal)) {
+      // INSERT MODE
+      handleAddSelected();
+    } else if (
+      updateMode &&
+      ((selectedTemplate === "Contracting" && user.isAdmin) ||
+        user.isContractingFocal)
+    ) {
+      // UPDATE MODE
+      handleUpdateMassUpload();
+    } else if (
+      (updateMode && selectedTemplate === "APP" && user.isAdmin) ||
+      user.isFocalWrite
+    ) {
+      handleFocalUpdate();
+    }
+    setConfirmOpen(false);
+  };
 
   const handleChooseClick = () => {
     // Clear previous selection before opening file dialog
@@ -54,23 +93,67 @@ export default function MassUploadDialog({
     fileInputRef.current?.click();
   };
 
+  // const handleFileSelect = (files) => {
+  //   const selectedFile = files?.[0];
+  //   if (!selectedFile) return;
+
+  //   const name = selectedFile.name.toLowerCase();
+  //   if (!name.endsWith(".xlsx")) {
+  //     alert("Please upload only .xlsx files");
+  //     return;
+  //   }
+
+  //   setFile(selectedFile);
+  // };
+
   const handleFileSelect = (files) => {
     const selectedFile = files?.[0];
     if (!selectedFile) return;
 
     const name = selectedFile.name.toLowerCase();
     if (!name.endsWith(".xlsx")) {
-      alert("Please upload only .xlsx files");
+      setNotification({
+        open: true,
+        message: "Please upload only .xlsx files.",
+        type: "warning",
+      });
       return;
+    }
+
+    // Validation for selected template and uploaded file
+    if (updateMode && selectedTemplate) {
+      if (
+        selectedTemplate === "Contracting" &&
+        name.includes("app focal template")
+      ) {
+        setNotification({
+          open: true,
+          message:
+            "Uploaded file is not a Contracting Focal Template. Please upload the correct template.",
+          type: "error",
+        });
+        return;
+      }
+
+      if (selectedTemplate === "APP" && name.includes("contracting focal")) {
+        setNotification({
+          open: true,
+          message:
+            "Uploaded file is not an APP Focal Template. Please upload the correct template.",
+          type: "error",
+        });
+        return;
+      }
     }
 
     setFile(selectedFile);
   };
 
-  //-----------------------------------------------Fetching data from Excel to Grid
+  //-----------------------------------------------Fetching data from Excel to Grid---------------------------//
+  //-----------------------------------------------Contracting Insert Fetch--------------------------------------//
   const handleFetch = async () => {
     // 🧠 Restriction based on role and template selection
-    if (user?.isAdmin && insertMode && !selectedTemplate) {
+    if (user?.isAdmin && updateMode && !selectedTemplate) {
       setNotification({
         open: true,
         message: "Please select a template before uploading.",
@@ -89,7 +172,7 @@ export default function MassUploadDialog({
     }
 
     // Additional restriction for role-based upload logic
-    if (user?.isFocalWrite && insertMode === false) {
+    if (user?.isFocalWrite && updateMode === false) {
       setNotification({
         open: true,
         message: "Focal Write role can only upload in update mode.",
@@ -149,24 +232,6 @@ export default function MassUploadDialog({
     } finally {
       setFetching(false);
     }
-  };
-
-  const handleReset = () => {
-    setRows([]);
-    setGridColumns(columnDefs());
-    setStats({ total: 0 });
-    setFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-    onReset?.();
-  };
-
-  const handleClose = () => {
-    setRows([]);
-    setGridColumns(columnDefs());
-    setStats({ total: 0 });
-    setFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
-    onClose?.();
   };
 
   //---------------------------MassUpload ADD --------------------------------------//
@@ -245,9 +310,20 @@ export default function MassUploadDialog({
         }
       } else {
         const data = await response.json();
+        const errMsg = (
+          <>
+            {data.message}
+            {Array.isArray(data.errors) &&
+              data.errors.map((item, i) => (
+                <Stack direction="row" key={i}>
+                  Vendor Code : {item.VendorCD}, Plant : {item.Plant}
+                </Stack>
+              ))}
+          </>
+        );
         setNotification({
           open: true,
-          message: data.message || "Update Fetch failed",
+          message: errMsg || "Update Fetch failed",
           type: "error",
         });
         setFile(null);
@@ -344,6 +420,29 @@ export default function MassUploadDialog({
     }
   };
 
+  //-------------------------------------------RESET && CLOSE-----------------------------------------//
+  const handleReset = () => {
+    setRows([]);
+    setUpdateMode(false);
+    setSelectedTemplate(null);
+    setGridColumns(columnDefs());
+    setStats({ total: 0 });
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    onReset?.();
+  };
+
+  const handleClose = () => {
+    setRows([]);
+    setUpdateMode(false);
+    setSelectedTemplate(null);
+    setGridColumns(columnDefs());
+    setStats({ total: 0 });
+    setFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    onClose?.();
+  };
+
   return (
     <>
       <BigDrawer
@@ -359,7 +458,7 @@ export default function MassUploadDialog({
             sx={{ borderRadius: 3 }}
             disabled={selectedRows.length === 0}
           >
-            {insertMode ? "Add" : "Update"}
+            {updateMode ? "Update" : "Add"}
           </Button>,
           <Button
             key="reset"
@@ -415,10 +514,11 @@ export default function MassUploadDialog({
                       </Typography>
                       <Switch
                         size="small"
-                        checked={insertMode}
+                        checked={updateMode}
                         onChange={(e) => {
-                          setInsertMode(e.target.checked);
-                          setSelectedTemplate(null);
+                          const { checked } = e.target;
+                          setUpdateMode(checked);
+                          setSelectedTemplate(checked ? "Contracting" : null);
                         }}
                       />
                       <Typography variant="caption" sx={{ fontWeight: 600 }}>
@@ -426,7 +526,7 @@ export default function MassUploadDialog({
                       </Typography>
                     </Stack>
 
-                    {!insertMode ? (
+                    {!updateMode ? (
                       // INSERT: Only Contracting Focal Template
                       <Stack direction="row" spacing={0.5} alignItems="center">
                         <DownloadOutlinedIcon
@@ -561,8 +661,8 @@ export default function MassUploadDialog({
                       </Typography>
                       <Switch
                         size="small"
-                        checked={insertMode}
-                        onChange={(e) => setInsertMode(e.target.checked)}
+                        checked={updateMode}
+                        onChange={(e) => setUpdateMode(e.target.checked)}
                       />
                       <Typography variant="caption" sx={{ fontWeight: 600 }}>
                         Update
@@ -657,21 +757,7 @@ export default function MassUploadDialog({
               <Button
                 variant="contained"
                 size="small"
-                onClick={() => {
-                  if (user?.isAdmin) {
-                    if (!insertMode) {
-                      // UPDATE MODE
-                      handleUpdateFetch();
-                    } else {
-                      // INSERT MODE
-                      handleFetch();
-                    }
-                  } else if (user?.isContractingFocal) {
-                    handleFetch();
-                  } else if (user?.isFocalWrite) {
-                    handleFetch();
-                  }
-                }}
+                onClick={onClickFetch}
                 sx={{
                   position: "absolute",
                   right: 16,
@@ -719,40 +805,25 @@ export default function MassUploadDialog({
       {/* Confirmation Dialog */}
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
         <DialogTitle sx={{ background: "#0d94aeff", color: "#fff" }}>
-          Confirmation
+          {updateMode ? "Update Confirmation" : "Add Confirmation"}
         </DialogTitle>
         <DialogContent>
           <Typography>
-            Are you sure you want to add {selectedRows.length} selected record
-            {selectedRows.length > 1 ? "s" : ""}?
+            {updateMode
+              ? `Are you sure you want to update ${
+                  selectedRows.length
+                } selected record${selectedRows.length > 1 ? "s" : ""}?`
+              : `Are you sure you want to add ${
+                  selectedRows.length
+                } selected record${selectedRows.length > 1 ? "s" : ""}?`}
           </Typography>
         </DialogContent>
         <DialogActions>
           <Button variant="outlined" onClick={() => setConfirmOpen(false)}>
             Cancel
           </Button>
-          <Button
-            variant="contained"
-            onClick={() => {
-              if (user?.isAdmin) {
-                if (insertMode) {
-                  handleAddSelected();
-                } else {
-                  if (selectedTemplate === "Contracting") {
-                    handleUpdateMassUpload();
-                  } else if (selectedTemplate === "APP") {
-                    handleFocalUpdate();
-                  }
-                }
-              } else if (user?.isContractingFocal) {
-                handleAddSelected();
-              } else if (user?.isFocalWrite) {
-                handleFocalUpdate();
-              }
-              setConfirmOpen(false);
-            }}
-          >
-            Yes, Add
+          <Button variant="contained" onClick={onClickAdd}>
+            {updateMode ? "Yes, Update" : "Yes, Add"}
           </Button>
         </DialogActions>
       </Dialog>
