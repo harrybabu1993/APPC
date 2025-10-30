@@ -1093,7 +1093,7 @@ namespace appcAPI.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> CFUpdateMassUpload(MasssuploadInsert formdata)
+        public async Task<IActionResult> UpdateMassUpload(MasssuploadInsert formdata)
         {
             if (formdata == null || formdata.TempIds.Length <= 0)
             {
@@ -1118,7 +1118,7 @@ namespace appcAPI.Controllers
                     sqlCommand.Parameters.AddWithValue("@TempIds", TempIds);
                     sqlCommand.Parameters.AddWithValue("@GUID", formdata.GUID);
                     sqlCommand.Parameters.AddWithValue("@UserID", userName);
-                    sqlCommand.Parameters.AddWithValue("@Flag", 2);
+                    sqlCommand.Parameters.AddWithValue("@Flag", 4);
 
                     SqlParameter outflagParameter = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                     outflagParameter.Direction = ParameterDirection.Output;
@@ -1130,14 +1130,14 @@ namespace appcAPI.Controllers
 
                     if (!string.IsNullOrEmpty(outflag))
                     {
-                        if (outflag.Contains("Request Added Sucessfully", StringComparison.OrdinalIgnoreCase))
+                        if (outflag.Contains("Request Updated Sucessfully", StringComparison.OrdinalIgnoreCase))
                             return Ok(outflag);
                         else
                             return BadRequest(outflag);
                     }
                     else
                     {
-                        return BadRequest("Some error occurred while inserting data.");
+                        return BadRequest("Some error occurred while Updating data.");
                     }
                 }
                 catch (Exception ex)
@@ -1150,6 +1150,167 @@ namespace appcAPI.Controllers
                 }
             }
         }
+
+
+        [HttpPost]
+        public async Task<IActionResult> APPFUpdateValidation(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return BadRequest("No file uploaded or file is empty.");
+            }
+
+            try
+            {
+
+                var extension = Path.GetExtension(file.FileName);
+                if (extension.ToLower() != ".xlsx")
+                {
+                    return BadRequest("Only .xlsx files are supported.");
+                }
+
+                using var stream = new MemoryStream();
+                await file.CopyToAsync(stream);
+                stream.Position = 0;
+
+                using var package = new OfficeOpenXml.ExcelPackage(stream);
+                var worksheet = package.Workbook.Worksheets[0];
+                var rowCount = worksheet.Dimension.Rows;
+                var colCount = worksheet.Dimension.Columns;
+
+                var requiredFields = new List<string>
+                        {
+                           "Vendor Code *",
+                        "APP Focal",
+                        };
+
+
+
+
+
+              
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+                var headers = new List<string>();
+                var headerToIndex = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+                for (int col = 1; col <= colCount; col++)
+                {
+                    var header = worksheet.Cells[1, col].Text.Trim();
+                    headers.Add(header);
+                    if (!string.IsNullOrWhiteSpace(header))
+                    {
+                        headerToIndex[header] = col;
+                    }
+                }
+
+                if (!requiredFields.All(field => headerToIndex.ContainsKey(field)))
+                {
+                    return BadRequest("The uploaded file does not contain all required fields.");
+                }
+
+                var dataTable = new DataTable();
+                foreach (var header in headers)
+                {
+
+                    dataTable.Columns.Add(header);
+
+                }
+
+                for (int row = 2; row <= rowCount; row++)
+                {
+                    bool isRowEmpty = true;
+                    for (int col = 1; col <= colCount; col++)
+                    {
+                        if (!string.IsNullOrWhiteSpace(worksheet.Cells[row, col].Text))
+                        {
+                            isRowEmpty = false;
+                            break;
+                        }
+                    }
+
+                    if (isRowEmpty)
+                    {
+                        continue; // Skip fully empty rows
+                    }
+
+                    // Validate required fields are not empty
+                    foreach (var field in requiredFields)
+                    {
+                        var colIndex = headerToIndex[field];
+                        var value = worksheet.Cells[row, colIndex].Text?.Trim();
+                        if (string.IsNullOrWhiteSpace(value))
+                        {
+                            return BadRequest(new { message = $"Missing data in required column '{field}' at row {row}." });
+                        }
+                    }
+
+                    // Add row to DataTable
+                    var dataRow = dataTable.NewRow();
+                    for (int col = 1; col <= colCount; col++)
+                    {
+                        dataRow[col - 1] = worksheet.Cells[row, col].Text?.Trim();
+                    }
+                    dataTable.Rows.Add(dataRow);
+                }
+
+                if (dataTable.Rows.Count == 0)
+                {
+                    return BadRequest("Excel file contains no valid data rows.");
+                }
+
+                using var sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
+                await sqlConnection.OpenAsync();
+                String GUID = Guid.NewGuid().ToString();
+                using var cmd = new SqlCommand("dbo.USP_APPC_MassUpload", sqlConnection)
+                {
+                    CommandType = CommandType.StoredProcedure,
+                    CommandTimeout = 340
+                };
+
+                cmd.Parameters.AddWithValue("@ExcelData", dataTable);
+                cmd.Parameters.AddWithValue("@UserID", await _unitOfWork.Users.GetUserName());
+                cmd.Parameters.AddWithValue("@flag", '5');
+                cmd.Parameters.AddWithValue("@GUID", GUID);
+
+                var outFlag = cmd.Parameters.Add("@outflag", SqlDbType.VarChar, 1000);
+                outFlag.Direction = ParameterDirection.Output;
+
+                DataTable resultTable = await _unitOfWork.DB.GetDataTable(cmd); ;
+                var result = outFlag.Value.ToString();
+
+                if (result == "Successfully Validated.")
+                {
+                    var supplierList = resultTable.AsEnumerable()
+                       .Select(row => resultTable.Columns.Cast<DataColumn>()
+                           .ToDictionary(col => col.ColumnName, col => row[col])
+                       ).ToList();
+
+                    return Ok(supplierList);
+
+                }
+                else
+                {
+
+                    var supplierListerror = resultTable.AsEnumerable()
+                      .Select(row => resultTable.Columns.Cast<DataColumn>()
+                          .ToDictionary(col => col.ColumnName, col => row[col])
+                      ).ToList();
+
+
+
+                    return BadRequest(new
+                    {
+                        message = result,
+                        errors = supplierListerror
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest($"An error occurred: {ex.Message}");
+            }
+        }
+
 
 
         [HttpPost]
@@ -1178,7 +1339,7 @@ namespace appcAPI.Controllers
                     sqlCommand.Parameters.AddWithValue("@TempIds", TempIds);
                     sqlCommand.Parameters.AddWithValue("@GUID", formdata.GUID);
                     sqlCommand.Parameters.AddWithValue("@UserID", userName);
-                    sqlCommand.Parameters.AddWithValue("@Flag", 4);
+                    sqlCommand.Parameters.AddWithValue("@Flag", 2);
 
                     SqlParameter outflagParameter = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                     outflagParameter.Direction = ParameterDirection.Output;
