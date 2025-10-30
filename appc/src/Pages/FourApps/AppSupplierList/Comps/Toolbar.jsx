@@ -50,6 +50,7 @@ export default function Toolbar({
   const theme = useTheme();
   const user = useUser();
   const hasAccess = user.isAdmin || user.isContractingFocal;
+  const canShowMassUpload = hasAccess || user.isFocalWrite;
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
 
   // State for filter form
@@ -259,10 +260,10 @@ export default function Toolbar({
             />
 
             <IconLabelButtonGroup size="md">
-              {hasAccess && (
+              {canShowMassUpload && (
                 <IconLabelButton
                   label="Mass Upload"
-                  disabled={!hasAccess}
+                  // disabled={!hasAccess}
                   Icon={FileUploadTwoTone}
                   color="primary"
                   onClick={onMassUploadClick}

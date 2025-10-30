@@ -11,8 +11,10 @@ export const Urls = {
     UpdateVendorRequest: "APPCData/UpdateVendorRequest",
     UpdateStatus: "APPCData/UpdateStatus",
     DeleteAPPCSupplier: "APPCData/DeleteAPPCSupplier",
-    UploadExcelFile: "APPCData/UploadExcelFile",
+    MassuploadInsertValidation: "APPCData/MassuploadInsertValidation",
+    MassuploadCFUpdateValidation:"APPCData/MassuploadCFUpdateValidation",
     InsertMassUpload:"APPCData/InsertMassUpload",
+    CFUpdateMassUpload:"APPCData/CFUpdateMassUpload",
     DownloadExport:"APPCData/DownloadExport",
   },
   Admin: {

@@ -552,23 +552,6 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       floatingFilter: true,
     },
     {
-      headerName: "Comments",
-      field: "Comments",
-      hide: isNotUser,
-      cellStyle: singleLineStyle,
-      width: calculateOptimalWidth(
-        "Comments",
-        "Quality remediation in progress",
-        150,
-        300
-      ),
-      minWidth: 120,
-      maxWidth: 350,
-      resizable: true,
-      filter: true,
-      floatingFilter: true,
-    },
-    {
       headerName: "APP Focal",
       field: "App_Focal",
       cellStyle: singleLineStyle,
@@ -581,6 +564,23 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       field: "Strategy_Segment",
       cellStyle: singleLineStyle,
       minWidth: headerMinWidth("Strategy Segment"),
+      filter: true,
+      floatingFilter: true,
+    },
+    {
+      headerName: "Contracting Comment",
+      field: "Comments",
+      hide: isNotUser,
+      cellStyle: singleLineStyle,
+      width: calculateOptimalWidth(
+        "Comments",
+        "Quality remediation in progress",
+        150,
+        300
+      ),
+      minWidth: 120,
+      maxWidth: 350,
+      resizable: true,
       filter: true,
       floatingFilter: true,
     },

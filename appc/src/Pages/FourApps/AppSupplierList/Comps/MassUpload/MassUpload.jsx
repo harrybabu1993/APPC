@@ -8,12 +8,10 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TableHead,
-  TableCell,
-  TableRow,
-  TableBody,
   Snackbar,
   Alert,
+  Switch,
+  Radio,
 } from "@mui/material";
 import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
@@ -42,8 +40,11 @@ export default function MassUploadDialog({
   const [selectedRows, setSelectedRows] = useState([]);
   const gridApiRef = useRef(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [openSnackbar, setOpenSnackbar] = useState(false);
   const user = useUser();
+
+  // New states for mode and template
+  const [insertMode, setInsertMode] = useState(false); // false = insert, true = update
+  const [selectedTemplate, setSelectedTemplate] = useState(null);
 
   const handleChooseClick = () => {
     // Clear previous selection before opening file dialog
@@ -66,13 +67,33 @@ export default function MassUploadDialog({
     setFile(selectedFile);
   };
 
-  //-----------------------------------------------Fetching data fro Excel to GRid
+  //-----------------------------------------------Fetching data from Excel to Grid
   const handleFetch = async () => {
+    // 🧠 Restriction based on role and template selection
+    if (user?.isAdmin && insertMode && !selectedTemplate) {
+      setNotification({
+        open: true,
+        message: "Please select a template before uploading.",
+        type: "warning",
+      });
+      return;
+    }
+
     if (!file) {
       setNotification({
         open: true,
         message: "Please choose an Excel file before uploading.",
         type: "warning",
+      });
+      return;
+    }
+
+    // Additional restriction for role-based upload logic
+    if (user?.isFocalWrite && insertMode === false) {
+      setNotification({
+        open: true,
+        message: "Focal Write role can only upload in update mode.",
+        type: "error",
       });
       return;
     }
@@ -84,7 +105,7 @@ export default function MassUploadDialog({
       formData.append("file", file);
 
       const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.UploadExcelFile}`,
+        `${Server.URL}${Urls.APPCSupplierList.MassuploadInsertValidation}`,
         {
           method: "POST",
           body: formData,
@@ -104,11 +125,11 @@ export default function MassUploadDialog({
           <>
             {data.message}
             {Array.isArray(data.errors) &&
-            data.errors.map((item, i) => (
-              <Stack direction="row" key={i}>
-                Vendor Code : {item.VendorCD}, Plant : {item.Plant}
-              </Stack>
-            ))}
+              data.errors.map((item, i) => (
+                <Stack direction="row" key={i}>
+                  Vendor Code : {item.VendorCD}, Plant : {item.Plant}
+                </Stack>
+              ))}
           </>
         );
         setNotification({
@@ -129,9 +150,10 @@ export default function MassUploadDialog({
       setFetching(false);
     }
   };
+
   const handleReset = () => {
     setRows([]);
-    setGridColumns(columnDefs()); // call function
+    setGridColumns(columnDefs());
     setStats({ total: 0 });
     setFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -140,7 +162,7 @@ export default function MassUploadDialog({
 
   const handleClose = () => {
     setRows([]);
-    setGridColumns(columnDefs()); // call function
+    setGridColumns(columnDefs());
     setStats({ total: 0 });
     setFile(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -148,7 +170,6 @@ export default function MassUploadDialog({
   };
 
   //---------------------------MassUpload ADD --------------------------------------//
-
   const handleAddSelected = async () => {
     if (!selectedRows.length) return;
 
@@ -180,7 +201,139 @@ export default function MassUploadDialog({
         setLoading(false);
         response.text().then((text) => {
           setNotification({ open: true, message: text, type: "error" });
-          return;
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      setNotification({ open: true, message: error.message, type: "error" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ---------------------------- UPDATE MODE FETCH ---------------------------- //
+  const handleUpdateFetch = async () => {
+    if (!file) {
+      setNotification({
+        open: true,
+        message: "Please choose an Excel file before uploading.",
+        type: "warning",
+      });
+      return;
+    }
+
+    setFetching(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.MassuploadCFUpdateValidation}`,
+        {
+          method: "POST",
+          body: formData,
+          credentials: "include",
+        }
+      );
+
+      if (response.ok) {
+        const result = await response.json();
+        if (Array.isArray(result) && result.length > 0) {
+          setRows(result);
+          setStats({ total: result.length });
+        }
+      } else {
+        const data = await response.json();
+        setNotification({
+          open: true,
+          message: data.message || "Update Fetch failed",
+          type: "error",
+        });
+        setFile(null);
+      }
+    } catch (err) {
+      console.error("Update fetch error:", err);
+      setNotification({
+        open: true,
+        message: err.message || "Something went wrong during update fetch.",
+        type: "error",
+      });
+    } finally {
+      setFetching(false);
+    }
+  };
+
+  // ---------------------------- UPDATE MASS UPLOAD (Contracting) ---------------------------- //
+  const handleUpdateMassUpload = async () => {
+    if (!selectedRows.length) return;
+
+    const body = {
+      TempIds: selectedRows?.map((row) => row.Temp_Id).join("|"),
+      GUID: selectedRows?.map((row) => row.GUID)[0],
+    };
+
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.CFUpdateMassUpload}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          credentials: "include",
+        }
+      );
+      if (response.ok) {
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "success" });
+        });
+        handleClose();
+        handleReset();
+        GetAPPCSupplierList();
+      } else {
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      setNotification({ open: true, message: error.message, type: "error" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ---------------------------- APP FOCAL UPDATE ---------------------------- //
+  const handleFocalUpdate = async () => {
+    if (!selectedRows.length) return;
+
+    const body = {
+      TempIds: selectedRows?.map((row) => row.Temp_Id).join("|"),
+      GUID: selectedRows?.map((row) => row.GUID)[0],
+    };
+
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.FocalUpdate}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          credentials: "include",
+        }
+      );
+      if (response.ok) {
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "success" });
+        });
+        handleClose();
+        handleReset();
+        GetAPPCSupplierList();
+      } else {
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "error" });
         });
       }
     } catch (error) {
@@ -206,7 +359,7 @@ export default function MassUploadDialog({
             sx={{ borderRadius: 3 }}
             disabled={selectedRows.length === 0}
           >
-            Add
+            {insertMode ? "Add" : "Update"}
           </Button>,
           <Button
             key="reset"
@@ -236,7 +389,7 @@ export default function MassUploadDialog({
           }}
         >
           <Stack spacing={1} sx={{ px: 1, pt: 1 }}>
-            {/* Template download */}
+            {/* Template and toggle */}
             <Box
               sx={{
                 display: "flex",
@@ -250,58 +403,203 @@ export default function MassUploadDialog({
               >
                 Download Template:
               </Typography>
+
               <Stack direction="row" spacing={2} alignItems="center">
-                <Stack
-                  direction="row"
-                  spacing={0.5}
-                  alignItems="center"
-                  sx={{ cursor: "pointer", fontSize: 12 }}
-                >
-                  <DownloadOutlinedIcon fontSize="small" color="primary" />
-                  <MuiLink
-                    href="./Files/Contracting Focal Template.xlsx"
-                    download="Contracting Focal Template.xlsx"
-                    underline="always"
-                    color="primary.main"
-                    sx={{ fontWeight: 600 }}
-                  >
-                    Contracting Focal Template
-                  </MuiLink>
-                </Stack>
-                <span>|</span>
+                {/* ADMIN ROLE */}
+                {user?.isAdmin && (
+                  <>
+                    {/* Mode toggle */}
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Insert
+                      </Typography>
+                      <Switch
+                        size="small"
+                        checked={insertMode}
+                        onChange={(e) => {
+                          setInsertMode(e.target.checked);
+                          setSelectedTemplate(null);
+                        }}
+                      />
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Update
+                      </Typography>
+                    </Stack>
 
-                <Stack
-                  direction="row"
-                  spacing={0.5}
-                  alignItems="center"
-                  sx={{ cursor: "pointer", fontSize: 12 }}
-                >
-                  <DownloadOutlinedIcon fontSize="small" color="primary" />
+                    {!insertMode ? (
+                      // INSERT: Only Contracting Focal Template
+                      <Stack direction="row" spacing={0.5} alignItems="center">
+                        <DownloadOutlinedIcon
+                          fontSize="small"
+                          color="primary"
+                        />
+                        <MuiLink
+                          href="./Files/Contracting Focal Template.xlsx"
+                          download="Contracting Focal Template.xlsx"
+                          underline="always"
+                          color="primary.main"
+                          sx={{ fontWeight: 600, fontSize: 12 }}
+                        >
+                          Contracting Focal Template
+                        </MuiLink>
+                      </Stack>
+                    ) : (
+                      // UPDATE: Both templates with radio
+                      <Stack direction="row" spacing={3} alignItems="center">
+                        {/* Contracting Focal */}
+                        <Stack
+                          direction="row"
+                          alignItems="center"
+                          spacing={0.5}
+                        >
+                          <Radio
+                            size="small"
+                            checked={selectedTemplate === "Contracting"}
+                            onChange={() => setSelectedTemplate("Contracting")}
+                          />
+                          <DownloadOutlinedIcon
+                            fontSize="small"
+                            color={
+                              selectedTemplate &&
+                              selectedTemplate !== "Contracting"
+                                ? "disabled"
+                                : "primary"
+                            }
+                          />
+                          <MuiLink
+                            href={
+                              selectedTemplate === "Contracting"
+                                ? "./Files/Contracting Focal Template.xlsx"
+                                : undefined
+                            }
+                            download={
+                              selectedTemplate === "Contracting"
+                                ? "Contracting Focal Template.xlsx"
+                                : undefined
+                            }
+                            underline="always"
+                            color={
+                              selectedTemplate &&
+                              selectedTemplate !== "Contracting"
+                                ? "text.disabled"
+                                : "primary.main"
+                            }
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: 12,
+                              pointerEvents:
+                                !selectedTemplate ||
+                                selectedTemplate !== "Contracting"
+                                  ? "none"
+                                  : "auto",
+                            }}
+                          >
+                            Contracting Focal Template
+                          </MuiLink>
+                        </Stack>
 
-                  <MuiLink
-                    underline="always"
-                    color="primary.main"
-                    sx={{ fontWeight: 600, cursor: "pointer" }}
-                    onClick={() => {
-                      setOpenSnackbar(true);
-                      setTimeout(() => {
-                        setOpenSnackbar(false);
-                      }, 3000);
-                    }}
-                  >
-                    APP Focal Template
-                  </MuiLink>
-                </Stack>
+                        {/* APP Focal */}
+                        <Stack
+                          direction="row"
+                          alignItems="center"
+                          spacing={0.5}
+                        >
+                          <Radio
+                            size="small"
+                            checked={selectedTemplate === "APP"}
+                            onChange={() => setSelectedTemplate("APP")}
+                          />
+                          <DownloadOutlinedIcon
+                            fontSize="small"
+                            color={
+                              selectedTemplate && selectedTemplate !== "APP"
+                                ? "disabled"
+                                : "primary"
+                            }
+                          />
+                          <MuiLink
+                            href={
+                              selectedTemplate === "APP"
+                                ? "./Files/APP Focal Template.xlsx"
+                                : undefined
+                            }
+                            download={
+                              selectedTemplate === "APP"
+                                ? "APP Focal Template.xlsx"
+                                : undefined
+                            }
+                            underline="always"
+                            color={
+                              selectedTemplate && selectedTemplate !== "APP"
+                                ? "text.disabled"
+                                : "primary.main"
+                            }
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: 12,
+                              pointerEvents:
+                                !selectedTemplate || selectedTemplate !== "APP"
+                                  ? "none"
+                                  : "auto",
+                              fontSize: 12,
+                            }}
+                          >
+                            APP Focal Template
+                          </MuiLink>
+                        </Stack>
+                      </Stack>
+                    )}
+                  </>
+                )}
 
-                <Snackbar
-                  open={openSnackbar}
-                  autoHideDuration={5000}
-                  anchorOrigin={{ vertical: "top", horizontal: "center" }}
-                >
-                  <Alert severity="info" sx={{ width: "100%" }}>
-                    Development In Progress...
-                  </Alert>
-                </Snackbar>
+                {/* CONTRACTING FOCAL */}
+                {user?.isContractingFocal && (
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Insert
+                      </Typography>
+                      <Switch
+                        size="small"
+                        checked={insertMode}
+                        onChange={(e) => setInsertMode(e.target.checked)}
+                      />
+                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                        Update
+                      </Typography>
+                    </Stack>
+
+                    <Stack direction="row" spacing={0.5} alignItems="center">
+                      <DownloadOutlinedIcon fontSize="small" color="primary" />
+                      <MuiLink
+                        href="./Files/Contracting Focal Template.xlsx"
+                        download="Contracting Focal Template.xlsx"
+                        underline="always"
+                        color="primary.main"
+                        sx={{ fontWeight: 600, fontSize: 12 }}
+                      >
+                        Contracting Focal Template
+                      </MuiLink>
+                    </Stack>
+                  </Stack>
+                )}
+
+                {/* FOCAL WRITE */}
+                {user?.isFocalWrite && (
+                  <Stack direction="row" spacing={0.5} alignItems="center">
+                    <DownloadOutlinedIcon fontSize="small" color="primary" />
+
+                    <MuiLink
+                      href="./Files/APP Focal Template.xlsx"
+                      download="APP Focal Template.xlsx"
+                      underline="always"
+                      color="primary.main"
+                      sx={{ fontWeight: 600, fontSize: 12 }}
+                    >
+                      APP Focal Template
+                    </MuiLink>
+                  </Stack>
+                )}
               </Stack>
             </Box>
 
@@ -359,7 +657,21 @@ export default function MassUploadDialog({
               <Button
                 variant="contained"
                 size="small"
-                onClick={handleFetch}
+                onClick={() => {
+                  if (user?.isAdmin) {
+                    if (!insertMode) {
+                      // UPDATE MODE
+                      handleUpdateFetch();
+                    } else {
+                      // INSERT MODE
+                      handleFetch();
+                    }
+                  } else if (user?.isContractingFocal) {
+                    handleFetch();
+                  } else if (user?.isFocalWrite) {
+                    handleFetch();
+                  }
+                }}
                 sx={{
                   position: "absolute",
                   right: 16,
@@ -403,6 +715,8 @@ export default function MassUploadDialog({
           </Box>
         </Box>
       </BigDrawer>
+
+      {/* Confirmation Dialog */}
       <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
         <DialogTitle sx={{ background: "#0d94aeff", color: "#fff" }}>
           Confirmation
@@ -420,8 +734,22 @@ export default function MassUploadDialog({
           <Button
             variant="contained"
             onClick={() => {
-              handleAddSelected(); // call your existing API function
-              setConfirmOpen(false); // close dialog
+              if (user?.isAdmin) {
+                if (insertMode) {
+                  handleAddSelected();
+                } else {
+                  if (selectedTemplate === "Contracting") {
+                    handleUpdateMassUpload();
+                  } else if (selectedTemplate === "APP") {
+                    handleFocalUpdate();
+                  }
+                }
+              } else if (user?.isContractingFocal) {
+                handleAddSelected();
+              } else if (user?.isFocalWrite) {
+                handleFocalUpdate();
+              }
+              setConfirmOpen(false);
             }}
           >
             Yes, Add
