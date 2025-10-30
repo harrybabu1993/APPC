@@ -7,7 +7,7 @@ function getInitials(name = "") {
   const parts = name.trim().split(/\s+/);
   const first = parts[0]?.[0] || "";
   const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
-  return (first).toUpperCase();
+  return first.toUpperCase();
 }
 
 const UserProfile = ({ name, role, size = 36 }) => {
@@ -33,11 +33,18 @@ const UserProfile = ({ name, role, size = 36 }) => {
           color: "#fff",
           lineHeight: 1,
           textAlign: "right",
-          alignItems: "flex-end",
+          alignItems: "flex-start",
         }}
       >
         <Typography
-          sx={{ fontWeight: 300, fontSize: 14, color: "#fff" }}
+          sx={{
+            fontWeight: 300,
+            fontSize: 14,
+            color: "#fff",
+            wordWrap: "break-word",
+            whiteSpace: "normal",
+            width: "100%", // or a specific width like '200px'
+          }}
           title={name}
         >
           {displayName}

@@ -510,7 +510,7 @@ export default function MassUploadDialog({
             {Array.isArray(data.errors) &&
               data.errors.map((item, i) => (
                 <Stack direction="row" key={i}>
-                  Vendor Code : {item.VendorCD}, Plant : {item.Plant}
+                  Vendor Code : {item.VendorCD}
                 </Stack>
               ))}
           </>
@@ -616,34 +616,45 @@ export default function MassUploadDialog({
                 variant="body2"
                 sx={{ fontWeight: 600, fontSize: 12 }}
               >
-                Download Template:
+                Download Template(s):
               </Typography>
 
+              {/* Centered Toggle */}
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flex: 1,
+                }}
+              >
+                <Stack direction="row" alignItems="center" spacing={1} pl={13}>
+                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                    Add New Vendor(s)
+                  </Typography>
+                  <Switch
+                    size="small"
+                    checked={updateMode}
+                    onChange={(e) => {
+                      const { checked } = e.target;
+                      setUpdateMode(checked);
+                      setFile(null);
+                      setSelectedTemplate(checked ? "Contracting" : null);
+                      setTemplateLocked(false);
+                    }}
+                  />
+                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
+                    Update Vendor Details
+                  </Typography>
+                </Stack>
+              </Box>
+
+              {/* Right Section – Templates */}
               <Stack direction="row" spacing={2} alignItems="center">
                 {/* ADMIN ROLE */}
                 {user?.isAdmin && (
                   <>
-                    {/* Mode toggle */}
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                        Insert
-                      </Typography>
-                      <Switch
-                        size="small"
-                        checked={updateMode}
-                        onChange={(e) => {
-                          const { checked } = e.target;
-                          setUpdateMode(checked);
-                          setSelectedTemplate(checked ? "Contracting" : null);
-                        }}
-                      />
-                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                        Update
-                      </Typography>
-                    </Stack>
-
                     {!updateMode ? (
-                      // INSERT: Only Contracting Focal Template
                       <Stack direction="row" spacing={0.5} alignItems="center">
                         <DownloadOutlinedIcon
                           fontSize="small"
@@ -660,7 +671,6 @@ export default function MassUploadDialog({
                         </MuiLink>
                       </Stack>
                     ) : (
-                      // UPDATE: Both templates with radio
                       <Stack direction="row" spacing={3} alignItems="center">
                         {/* Contracting Focal */}
                         <Stack
@@ -759,7 +769,6 @@ export default function MassUploadDialog({
                                 !selectedTemplate || selectedTemplate !== "APP"
                                   ? "none"
                                   : "auto",
-                              fontSize: 12,
                             }}
                           >
                             APP Focal Template
@@ -772,33 +781,17 @@ export default function MassUploadDialog({
 
                 {/* CONTRACTING FOCAL */}
                 {user?.isContractingFocal && (
-                  <Stack direction="row" spacing={1} alignItems="center">
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                        Insert
-                      </Typography>
-                      <Switch
-                        size="small"
-                        checked={updateMode}
-                        onChange={(e) => setUpdateMode(e.target.checked)}
-                      />
-                      <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                        Update
-                      </Typography>
-                    </Stack>
-
-                    <Stack direction="row" spacing={0.5} alignItems="center">
-                      <DownloadOutlinedIcon fontSize="small" color="primary" />
-                      <MuiLink
-                        href="./Files/Contracting Focal Template.xlsx"
-                        download="Contracting Focal Template.xlsx"
-                        underline="always"
-                        color="primary.main"
-                        sx={{ fontWeight: 600, fontSize: 12 }}
-                      >
-                        Contracting Focal Template
-                      </MuiLink>
-                    </Stack>
+                  <Stack direction="row" spacing={0.5} alignItems="center">
+                    <DownloadOutlinedIcon fontSize="small" color="primary" />
+                    <MuiLink
+                      href="./Files/Contracting Focal Template.xlsx"
+                      download="Contracting Focal Template.xlsx"
+                      underline="always"
+                      color="primary.main"
+                      sx={{ fontWeight: 600, fontSize: 12 }}
+                    >
+                      Contracting Focal Template
+                    </MuiLink>
                   </Stack>
                 )}
 
@@ -806,7 +799,6 @@ export default function MassUploadDialog({
                 {user?.isFocalWrite && (
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <DownloadOutlinedIcon fontSize="small" color="primary" />
-
                     <MuiLink
                       href="./Files/APP Focal Template.xlsx"
                       download="APP Focal Template.xlsx"
@@ -820,7 +812,6 @@ export default function MassUploadDialog({
                 )}
               </Stack>
             </Box>
-
             {/* Upload area */}
             <Box
               onDragOver={(e) => e.preventDefault()}
@@ -928,12 +919,12 @@ export default function MassUploadDialog({
         <DialogContent>
           <Typography>
             {updateMode
-              ? `Are you sure you want to update ${
+              ? `Are you sure you want to update selected ${
                   selectedRows.length
-                } selected record${selectedRows.length > 1 ? "s" : ""}?`
-              : `Are you sure you want to add ${
+                } record${selectedRows.length > 1 ? "s" : ""}?`
+              : `Are you sure you want to add selected  ${
                   selectedRows.length
-                } selected record${selectedRows.length > 1 ? "s" : ""}?`}
+                } record${selectedRows.length > 1 ? "s" : ""}?`}
           </Typography>
         </DialogContent>
         <DialogActions>

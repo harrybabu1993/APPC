@@ -691,9 +691,9 @@ export default forwardRef(function VendorForm(
                   <option value="" disabled>
                     Select
                   </option>
-                  <option value="APAC">Asia</option>
-                  <option value="EMEA">Europe</option>
-                  <option value="AMER">North America</option>
+                  <option value="Asia">Asia</option>
+                  <option value="Europe">Europe</option>
+                  <option value="North America">North America</option>
                 </Box>
               </FieldRow>
 
@@ -1489,7 +1489,7 @@ export default forwardRef(function VendorForm(
                   onChange={(e) => setField("App_Focal", e.target.value)}
                   onBlur={() => markTouched("App_Focal")}
                   sx={selectSx(form.App_Focal)}
-                  disabled={user.isContractingFocal}
+                  disabled={user.isContractingFocal && readOnly}
                 >
                   <option value="" disabled>
                     Select
