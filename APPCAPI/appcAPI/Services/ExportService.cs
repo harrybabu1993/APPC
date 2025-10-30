@@ -46,7 +46,7 @@ namespace appcAPI.Services
             dic.Add("PACE Liability Term", "Pace_liability_Term");
             dic.Add("DASH Liability Term", "Dash_liability_Term");
             dic.Add("PACT Yes/No", "Pact");
-            dic.Add("Comments", "Comments");
+            dic.Add("Comments", "Contracting Comment");
             dic.Add("APP Focal", "App_Focal");
             dic.Add("Strategy Segment", "Strategy_Segment");
             dic.Add("Created By", "Created_By");
@@ -64,7 +64,7 @@ namespace appcAPI.Services
             try
             {
 
-                                        Dictionary<string, string> dc = new Dictionary<string, string>();
+                       Dictionary<string, string> dc = new Dictionary<string, string>();
                         dc = PopulateFieldMappings();
 
                         foreach (var v in dc.Values)

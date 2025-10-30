@@ -697,28 +697,20 @@ namespace appcAPI.Controllers
 
                 var requiredFields = new List<string>
         {
-           "Vendor Code*",
-           "Plant*",
-           //"Region",
-           //"Supplier Shipping Location",
-           "Short Name for Amendment*",
-            "Docusign*",
-            //"PACE CWID*",
-            // "DASH CWID*",
-             //"4060 GST Agency Status",
-            "APP Contracting Focal*",
-            "PACE Workable Status*",
-            "DASH Workable Status*",
-            //"Global PACE Eligibility",
-             "Consigned*",
-               //"Comments",
-             //   "PACE Liability Term",
-             //"DASH Liability Term",
-             // "PACE LT",
-             //"DASH LT",
-        "Serialization Supplier*",
-                    //"APP Focal"
+           "Vendor Code *",
+           "Plant *",
+           "Short Name for Amendment *",
+            "Docusign Yes/No *",
+            "APP Contracting Focal *",
+            "PACE Workable Status *",
+            "DASH Workable Status *",
+             "Consigned *",
+        "Serialization Supplier *",
         };
+
+   
+
+              
 
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
                 var YesNovalidation = new HashSet<string> { "Yes", "No" };
@@ -750,7 +742,9 @@ namespace appcAPI.Controllers
                 var dataTable = new DataTable();
                 foreach (var header in headers)
                 {
-                    dataTable.Columns.Add(header);
+
+                   dataTable.Columns.Add(header);
+   
                 }
 
                 for (int row = 2; row <= rowCount; row++)
