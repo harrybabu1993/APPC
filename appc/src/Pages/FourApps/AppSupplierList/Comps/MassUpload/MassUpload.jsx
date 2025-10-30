@@ -610,25 +610,30 @@ export default function MassUploadDialog({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                position: "relative",
               }}
             >
+              {/* Left Section */}
               <Typography
                 variant="body2"
-                sx={{ fontWeight: 600, fontSize: 12 }}
+                sx={{ fontWeight: 600, fontSize: 12, whiteSpace: "nowrap" }}
               >
                 Download Template(s):
               </Typography>
 
-              {/* Centered Toggle */}
+              {/* Center Toggle - stays fixed and centered */}
               <Box
                 sx={{
+                  position: "absolute",
+                  left: "50%",
+                  transform: "translateX(-50%)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  flex: 1,
+                  width: "fit-content",
                 }}
               >
-                <Stack direction="row" alignItems="center" spacing={1} pl={13}>
+                <Stack direction="row" alignItems="center" spacing={1}>
                   <Typography variant="caption" sx={{ fontWeight: 600 }}>
                     Add New Vendor(s)
                   </Typography>
@@ -650,7 +655,12 @@ export default function MassUploadDialog({
               </Box>
 
               {/* Right Section – Templates */}
-              <Stack direction="row" spacing={2} alignItems="center">
+              <Stack
+                direction="row"
+                spacing={2}
+                alignItems="center"
+                sx={{ ml: "auto", whiteSpace: "nowrap" }}
+              >
                 {/* ADMIN ROLE */}
                 {user?.isAdmin && (
                   <>
