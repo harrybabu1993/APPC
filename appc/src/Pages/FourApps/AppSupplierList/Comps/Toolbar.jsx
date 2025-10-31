@@ -22,6 +22,7 @@ import {
   SearchRounded,
   Send,
 } from "@mui/icons-material";
+import { styled } from "@mui/material/styles";
 import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOutlined";
 import IconLabelButton, {
   IconLabelButtonGroup,
@@ -48,6 +49,40 @@ export default function Toolbar({
   handleResetDefault,
 }) {
   const theme = useTheme();
+
+  const StyledTextarea = styled(TextareaAutosize)(({ theme }) => ({
+    width: "100%",
+    fontSize: 12,
+    minHeight: 21,
+    maxHeight: 60,
+    padding: 8,
+    height: "100%",
+    borderRadius: 5,
+    boxSizing: "border-box",
+    fontFamily: '"Open Sans","Roboto","Helvetica","Arial",sans-serif',
+    background: "#F4FBFF",
+    border: "1px solid rgba(52,125,162,0.35)",
+    resize: "vertical",
+    overflowY: "auto",
+    transition: theme.transitions.create(["box-shadow", "border-color"], {
+      duration: theme.transitions.duration.short,
+    }),
+    // target placeholder across browsers
+    "&::placeholder": {
+      color: theme.palette.primary.dark,
+      opacity: 1,
+    },
+    // remove default focus outline and use box-shadow instead
+    "&:focus": {
+      outline: "none",
+      boxShadow: theme.shadows[3],
+    },
+    "&:focus-visible": {
+      outline: "none",
+      boxShadow: theme.shadows[3],
+    },
+  }));
+
   const user = useUser();
   const hasAccess = user.isAdmin || user.isContractingFocal;
   const canShowMassUpload = hasAccess || user.isFocalWrite;
@@ -442,11 +477,11 @@ export default function Toolbar({
             }}
           >
             <Box sx={{ display: "flex" }}>
-              <TextareaAutosize
+              <StyledTextarea
                 aria-label="Vendor IDs"
                 minRows={2}
                 maxRows={2}
-                placeholder="Enter Vendor Code "
+                placeholder="Enter Vendor Code"
                 value={filterForm.VendorCodes}
                 onChange={(e) =>
                   setFilterForm((prev) => ({
@@ -454,20 +489,6 @@ export default function Toolbar({
                     VendorCodes: e.target.value,
                   }))
                 }
-                style={{
-                  width: "100%",
-                  // height: 15,
-                  maxHeight: 60,
-                  padding: 10,
-                  borderRadius: 5,
-                  boxSizing: "border-box",
-                  fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
-                  background: "#F4FBFF",
-                  border: "1px solid rgba(52,125,162,0.35)",
-                  boxShadow: open ? 3 : 0,
-                  resize: "vertical",
-                  overflowY: "auto",
-                }}
               />
             </Box>
 

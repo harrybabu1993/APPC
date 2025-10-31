@@ -134,13 +134,13 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     size="sm"
                     sx={{
                       width: "3rem",
-                      color: "#fff",
+                      color: "#ffffffaf",
                       transition: "background-color 120ms ease",
                       "&:hover": {
-                        color: "#67c8f9",
+                        color: "#fff",
                       },
                       "&:active": {
-                        color: "#67c8f9",
+                        color: "#fff",
                         opacity: 0.9,
                       },
                     }}
@@ -215,13 +215,13 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     }}
                     sx={{
                       width: "3rem",
-                      color: "#fff",
+                      color: "#ffffffaf",
                       transition: "background-color 120ms ease",
                       "&:hover": {
-                        color: "#67c8f9",
+                        color: "#fff",
                       },
                       "&:active": {
-                        color: "#67c8f9",
+                        color: "#fff",
                         opacity: 0.9,
                       },
                     }}
@@ -243,13 +243,13 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                       size="sm"
                       sx={{
                         width: "3rem",
-                        color: "#fff",
+                        color: "#ffffffaf",
                         transition: "background-color 120ms ease",
                         "&:hover": {
-                          color: "#67c8f9",
+                          color: "#fff",
                         },
                         "&:active": {
-                          color: "#67c8f9",
+                          color: "#fff",
                           opacity: 0.9,
                         },
                       }}
@@ -294,6 +294,10 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                 onChange={(_, v) => onTabChange?.(v)}
                 TabIndicatorProps={{ style: { display: "none" } }}
                 sx={{
+                  background: "#ddeaef29",
+                  borderRadius: "10px 10px 0 0",
+                  boxShadow:
+                    "0 -6px 24px 0 rgb(0 0 0 / 6%), 1px -5px 7px 0px rgb(0 0 0 / 6%)",
                   minHeight: 40,
                   overflow: "visible",
                   "& .MuiTabs-scroller": {
@@ -325,7 +329,6 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     height: "50%",
                     width: "1px",
                     background: theme.palette.custom.paleBlue,
-                    opacity: 0.1,
                   },
                   // Hide the vertical line on the selected tab
                   "& .Mui-selected::before": {
@@ -337,8 +340,6 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                   "& .Mui-selected": {
                     color: theme.palette.primary.main,
                     background: theme.palette.custom.paleBlue,
-                    boxShadow:
-                      "0 -6px 24px 0 rgb(0 0 0 / 6%), 1px -5px 7px 0px rgb(0 0 0 / 19%)",
                     borderTopLeftRadius: 10,
                     borderTopRightRadius: 10,
                     zIndex: 1,
