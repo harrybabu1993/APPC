@@ -665,7 +665,7 @@ export default function MassUploadDialog({
                 {user?.isAdmin && (
                   <>
                     {!updateMode ? (
-                      <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Stack direction="row" spacing={0.5} alignItems="center"sx={{p:1.1}}>
                         <DownloadOutlinedIcon
                           fontSize="small"
                           color="primary"
