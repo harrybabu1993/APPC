@@ -10,9 +10,13 @@ import {
   Link,
   Snackbar,
   Alert,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { memo, useState } from "react";
+import { memo, useState, useEffect } from "react";
 import { Button } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
@@ -24,6 +28,7 @@ import FlashOnOutlinedIcon from "@mui/icons-material/FlashOnOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
 import { Email, PersonPinCircleOutlined } from "@mui/icons-material";
+import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import useUser from "../../../UserProvider/useUser";
 import AdminPage from "../../../Pages/Admin/Admin";
 import { AdminPanelSettings } from "@mui/icons-material";
@@ -56,6 +61,109 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
   const contactName = "Sophia Li";
   const contactEmail = "Sophia_Li@amat.com";
   const subject = "APPC Help!";
+
+  // screenMode driven by exact window.innerWidth breakpoints
+  const [screenMode, setScreenMode] = useState(() => {
+    if (typeof window === "undefined") return "all";
+    const w = window.innerWidth;
+    if (w >= 1600) return "all";
+    if (w >= 1422) return "adminOnly";
+    return "moreOnly";
+  });
+
+  useEffect(() => {
+    const onResize = () => {
+      const w = window.innerWidth;
+      if (w >= 1600) setScreenMode("all");
+      else if (w >= 1422) setScreenMode("adminOnly");
+      else setScreenMode("moreOnly");
+    };
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const [moreAnchorEl, setMoreAnchorEl] = useState(null);
+  const handleMoreOpen = (e) => setMoreAnchorEl(e.currentTarget);
+  const handleMoreClose = () => setMoreAnchorEl(null);
+
+  // build Menu children as an array to avoid passing a Fragment directly to MUI Menu
+  const moreMenuItems = [];
+  if (screenMode === "adminOnly") {
+    moreMenuItems.push(
+      <MenuItem
+        key="contact"
+        onClick={(e) => {
+          handleClick(e);
+          handleMoreClose();
+        }}
+      >
+        <ListItemIcon>
+          <Email fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>Contact</ListItemText>
+      </MenuItem>
+    );
+    moreMenuItems.push(
+      <MenuItem
+        key="userguide"
+        onClick={() => {
+          setOpenSnackbar(true);
+          handleMoreClose();
+        }}
+      >
+        <ListItemIcon>
+          <HelpOutlineIcon fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>User Guide</ListItemText>
+      </MenuItem>
+    );
+  } else if (screenMode === "moreOnly") {
+    if (user?.isAdmin) {
+      moreMenuItems.push(
+        <MenuItem
+          key="admin"
+          onClick={() => {
+            setAdminOpen(true);
+            handleMoreClose();
+          }}
+        >
+          <ListItemIcon>
+            <AdminPanelSettings fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Admin</ListItemText>
+        </MenuItem>
+      );
+    }
+    moreMenuItems.push(
+      <MenuItem
+        key="userguide2"
+        onClick={() => {
+          setOpenSnackbar(true);
+          handleMoreClose();
+        }}
+      >
+        <ListItemIcon>
+          <HelpOutlineIcon fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>User Guide</ListItemText>
+      </MenuItem>
+    );
+    moreMenuItems.push(
+      <MenuItem
+        key="contact2"
+        onClick={(e) => {
+          handleClick(e);
+          handleMoreClose();
+        }}
+      >
+        <ListItemIcon>
+          <Email fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>Contact</ListItemText>
+      </MenuItem>
+    );
+  }
 
   return (
     <>
@@ -124,28 +232,120 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                 alignItems="center"
                 marginTop={"1.25rem"}
               >
-                {/* Top global links */}
+                {/* Top global links - responsive per requested widths */}
 
                 <Stack direction="row" spacing={3} alignItems="center">
-                  <IconLabelButton
-                    label="Contact"
-                    Icon={Email}
-                    onClick={handleClick}
-                    size="sm"
-                    sx={{
-                      width: "3rem",
-                      color: "#ffffffaf",
-                      transition: "background-color 120ms ease",
-                      "&:hover": {
-                        color: "#fff",
-                      },
-                      "&:active": {
-                        color: "#fff",
-                        opacity: 0.9,
-                      },
-                    }}
-                  />
-                  {/* Popup box */}
+                  <Stack direction="row" spacing={3} alignItems="center">
+                    {screenMode === "all" && (
+                      <>
+                        <IconLabelButton
+                          label="Contact"
+                          Icon={Email}
+                          onClick={handleClick}
+                          size="sm"
+                          sx={{
+                            width: "3rem",
+                            color: "#ffffffce",
+                            transition: "background-color 120ms ease",
+                            "&:hover": { color: "#fff" },
+                            "&:active": { color: "#fff", opacity: 0.9 },
+                          }}
+                        />
+                        <IconLabelButton
+                          label="User Guide"
+                          Icon={HelpOutlineIcon}
+                          size="sm"
+                          onClick={() => {
+                            setOpenSnackbar(true);
+                            setTimeout(() => setOpenSnackbar(false), 3000);
+                          }}
+                          sx={{
+                            width: "3rem",
+                            color: "#ffffffce",
+                            transition: "background-color 120ms ease",
+                            "&:hover": { color: "#fff" },
+                            "&:active": { color: "#fff", opacity: 0.9 },
+                          }}
+                        />
+                        {user?.isAdmin && (
+                          <IconLabelButton
+                            label="Admin"
+                            Icon={AdminPanelSettings}
+                            size="sm"
+                            sx={{
+                              width: "3rem",
+                              color: "#ffffffce",
+                              transition: "background-color 120ms ease",
+                              "&:hover": { color: "#fff" },
+                              "&:active": { color: "#fff", opacity: 0.9 },
+                            }}
+                            onClick={() => setAdminOpen(true)}
+                          />
+                        )}
+                      </>
+                    )}
+
+                    {screenMode === "adminOnly" && (
+                      <>
+                        {user?.isAdmin ? (
+                          <IconLabelButton
+                            label="Admin"
+                            Icon={AdminPanelSettings}
+                            onClick={() => setAdminOpen(true)}
+                            size="sm"
+                            sx={{
+                              width: "3rem",
+                              color: "#ffffffce",
+                              transition: "background-color 120ms ease",
+                              "&:hover": { color: "#fff" },
+                              "&:active": { color: "#fff", opacity: 0.9 },
+                            }}
+                          />
+                        ) : null}
+                        <IconLabelButton
+                          label="More"
+                          Icon={MoreHorizIcon}
+                          onClick={handleMoreOpen}
+                          size="sm"
+                          sx={{
+                            width: "3rem",
+                            color: "#ffffffce",
+                            transition: "background-color 120ms ease",
+                            "&:hover": { color: "#fff" },
+                            "&:active": { color: "#fff", opacity: 0.9 },
+                          }}
+                        />
+                      </>
+                    )}
+
+                    {screenMode === "moreOnly" && (
+                      <IconLabelButton
+                        label="More"
+                        Icon={MoreHorizIcon}
+                        onClick={handleMoreOpen}
+                        size="sm"
+                        sx={{
+                          width: "3rem",
+                          color: "#ffffffce",
+                          transition: "background-color 120ms ease",
+                          "&:hover": { color: "#fff" },
+                          "&:active": { color: "#fff", opacity: 0.9 },
+                        }}
+                      />
+                    )}
+
+                    <Menu
+                      anchorEl={moreAnchorEl}
+                      open={Boolean(moreAnchorEl)}
+                      onClose={handleMoreClose}
+                      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                      transformOrigin={{ vertical: "top", horizontal: "right" }}
+                    >
+                      {moreMenuItems.length ? moreMenuItems : null}
+                    </Menu>
+                  </Stack>
+
+                  {/* Popover and Snackbar remain available for direct buttons as before */}
                   <Popover
                     id={id}
                     open={openEmail}
@@ -203,29 +403,6 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     </Typography>
                   </Popover>
 
-                  <IconLabelButton
-                    label="User Guide"
-                    Icon={HelpOutlineIcon}
-                    size="sm"
-                    onClick={() => {
-                      setOpenSnackbar(true);
-                      setTimeout(() => {
-                        setOpenSnackbar(false);
-                      }, 3000);
-                    }}
-                    sx={{
-                      width: "3rem",
-                      color: "#ffffffaf",
-                      transition: "background-color 120ms ease",
-                      "&:hover": {
-                        color: "#fff",
-                      },
-                      "&:active": {
-                        color: "#fff",
-                        opacity: 0.9,
-                      },
-                    }}
-                  />
                   <Snackbar
                     open={openSnackbar}
                     autoHideDuration={5000}
@@ -235,27 +412,6 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                       Development In Progress...
                     </Alert>
                   </Snackbar>
-
-                  {user?.isAdmin && (
-                    <IconLabelButton
-                      label="Admin"
-                      Icon={AdminPanelSettings}
-                      size="sm"
-                      sx={{
-                        width: "3rem",
-                        color: "#ffffffaf",
-                        transition: "background-color 120ms ease",
-                        "&:hover": {
-                          color: "#fff",
-                        },
-                        "&:active": {
-                          color: "#fff",
-                          opacity: 0.9,
-                        },
-                      }}
-                      onClick={() => setAdminOpen(true)}
-                    />
-                  )}
                 </Stack>
 
                 {/* Divider */}
@@ -294,7 +450,7 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                 onChange={(_, v) => onTabChange?.(v)}
                 TabIndicatorProps={{ style: { display: "none" } }}
                 sx={{
-                  background: "#ddeaef29",
+                  background: "#ddeaef36",
                   borderRadius: "10px 10px 0 0",
                   boxShadow:
                     "0 -6px 24px 0 rgb(0 0 0 / 6%), 1px -5px 7px 0px rgb(0 0 0 / 6%)",
@@ -317,7 +473,6 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     background: "none",
                     position: "relative",
                   },
-                  // default icon color on all tabs
                   "& .MuiTab-root svg": {
                     color: theme.palette.custom.paleBlue,
                   },
@@ -329,6 +484,7 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                     height: "50%",
                     width: "1px",
                     background: theme.palette.custom.paleBlue,
+                    opacity: 0.1,
                   },
                   // Hide the vertical line on the selected tab
                   "& .Mui-selected::before": {
