@@ -16,13 +16,14 @@ import {
 import BigDrawer from "../../../../../components/Shared/BigDrawer";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import UploadFileOutlinedIcon from "@mui/icons-material/UploadFileOutlined";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { columnDefs } from "../../AppSupplierData";
 import Table from "../Table";
 import { Server } from "../../../../../../public/Environment/Server";
 import { Urls } from "../../../../../../public/Environment/Urls";
 import { setLoading, setNotification } from "../../../../../Services/service";
 import useUser from "../../../../../UserProvider/useUser";
+import styled from "@emotion/styled";
 
 export default function MassUploadDialog({
   open,
@@ -85,6 +86,13 @@ export default function MassUploadDialog({
     }
     setConfirmOpen(false);
   };
+
+  useEffect(() => {
+    if (user?.isFocalWrite) {
+      setUpdateMode(true);
+      setTemplateLocked(true);
+    }
+  }, [user]);
 
   const handleChooseClick = () => {
     // Clear previous selection before opening file dialog
@@ -559,6 +567,20 @@ export default function MassUploadDialog({
     setTemplateLocked(false);
   };
 
+  const AlwaysActiveSwitch = styled(Switch)(({ theme }) => ({
+    "& .MuiSwitch-track": {
+      backgroundColor: "#a7d0d9ff !important",
+      opacity: 1,
+    },
+    "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
+      backgroundColor: "#a7d0d9ff !important",
+       opacity: 1,
+    },
+    "& .MuiSwitch-thumb": {
+      backgroundColor: "#347DA2",
+    },
+  }));
+
   return (
     <>
       <BigDrawer
@@ -622,37 +644,70 @@ export default function MassUploadDialog({
               </Typography>
 
               {/* Center Toggle - stays fixed and centered */}
-              <Box
-                sx={{
-                  position: "absolute",
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: "fit-content",
-                }}
-              >
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                    Add New Vendor(s)
-                  </Typography>
-                  <Switch
-                    size="small"
-                    checked={updateMode}
-                    onChange={(e) => {
-                      const { checked } = e.target;
-                      setUpdateMode(checked);
-                      setFile(null);
-                      setSelectedTemplate(checked ? "Contracting" : null);
-                      setTemplateLocked(false);
+              {(user?.isAdmin || user?.isContractingFocal) &&
+                !user?.isFocalWrite && (
+                  <Box
+                    sx={{
+                      position: "absolute",
+                      left: "50%",
+                      transform: "translateX(-50%)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "fit-content",
                     }}
-                  />
-                  <Typography variant="caption" sx={{ fontWeight: 600 }}>
-                    Update Vendor Details
-                  </Typography>
-                </Stack>
-              </Box>
+                  >
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      {/* <ToggleButtonGroup
+                        size="small"
+                        value={updateMode ? "update" : "add"}
+                        exclusive
+                        onChange={(e, val) => {
+                          if (val !== null) {
+                            setUpdateMode(val === "update");
+                            setFile(null);
+                            setSelectedTemplate(
+                              val === "update" ? "Contracting" : null
+                            );
+                            setTemplateLocked(false);
+                          }
+                        }}
+                        sx={{
+                          "& .MuiToggleButton-root": {
+                            fontSize: 12,
+                            fontWeight: 600,
+                            borderRadius: "20px",
+                            px: 2,
+                          },
+                        }}
+                      >
+                        <ToggleButton value="add">
+                          Add New Vendor(s)
+                        </ToggleButton>
+                        <ToggleButton value="update">
+                          Update Vendor Details
+                        </ToggleButton>
+                      </ToggleButtonGroup> */}
+                      <Typography variant="caption" sx={{ fontWeight: 600, color:"#347DA2" }}>
+                        Add New Vendor(s)
+                      </Typography>
+                      <AlwaysActiveSwitch
+                        size="m"
+                        checked={updateMode}
+                        onChange={(e) => {
+                          const { checked } = e.target;
+                          setUpdateMode(checked);
+                          setFile(null);
+                          setSelectedTemplate(checked ? "Contracting" : null);
+                          setTemplateLocked(false);
+                        }}
+                      />
+                      <Typography variant="caption" sx={{ fontWeight: 600,color:"#347DA2"  }}>
+                        Update Vendor Details
+                      </Typography>
+                    </Stack>
+                  </Box>
+                )}
 
               {/* Right Section – Templates */}
               <Stack
@@ -665,7 +720,12 @@ export default function MassUploadDialog({
                 {user?.isAdmin && (
                   <>
                     {!updateMode ? (
-                      <Stack direction="row" spacing={0.5} alignItems="center"sx={{p:1.1}}>
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        alignItems="center"
+                        sx={{ p: 1.1 }}
+                      >
                         <DownloadOutlinedIcon
                           fontSize="small"
                           color="primary"

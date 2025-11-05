@@ -628,7 +628,7 @@ export default function AppList() {
                   .filter((f) => f && f.length > 0)
                   .sort((a, b) => a.localeCompare(b)) // sort alphabetically
                   .map((f) => ({ label: f, value: f }))}
-                placeholder="Contracting Focal"
+                placeholder=" APP Contracting Focal"
                 value={filterForm.AppContractingFocals}
                 onChange={(val) =>
                   setFilterForm((prev) => ({

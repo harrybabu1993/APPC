@@ -239,6 +239,8 @@ export default forwardRef(function VendorForm(
     Dash_Workable_Status: (f) => !!f.Dash_Workable_Status,
     Consigned: (f) => !!f.Consigned,
     Serialization_Supplier: (f) => !!f.Serialization_Supplier,
+    Pace_liability_Term: (f) => !!f.Pace_liability_Term,
+    Dash_liability_Term: (f) => !!f.Dash_liability_Term,
   };
 
   const errorText = {
@@ -252,6 +254,8 @@ export default forwardRef(function VendorForm(
     Dash_Workable_Status: "DASH Workable Status is required",
     Consigned: "Consigned selection is required",
     Serialization_Supplier: "Serialization Supplier selection is required",
+    Pace_liability_Term: "PACE Liability Term selection is required",
+    Dash_liability_Term: "DASH Liability Term selection is required",
   };
 
   const validate = () => {
@@ -1157,7 +1161,7 @@ export default forwardRef(function VendorForm(
             </Section>
 
             <Section title="Liability Terms">
-              <FieldRow label="PACE Liability Term">
+              <FieldRow label="PACE Liability Term" required>
                 <Box
                   component="input"
                   disabled={notEditable}
@@ -1167,11 +1171,22 @@ export default forwardRef(function VendorForm(
                   onChange={(e) =>
                     setField("Pace_liability_Term", e.target.value)
                   }
-                  onBlur={() => markTouched("Pace_liability_Term")}
-                  sx={inputBaseSx(false)}
+                  onBlur={() => {
+                    const trimmed = form.Pace_liability_Term.trim();
+                    setField("Pace_liability_Term", trimmed);
+                    markTouched("Pace_liability_Term");
+                  }}
+                  sx={inputBaseSx(showError("Pace_liability_Term"))}
                 />
+                {showError("Pace_liability_Term") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.Pace_liability_Term}
+                  </Typography>
+                )}
               </FieldRow>
-              <FieldRow label="DASH Liability Term">
+              <FieldRow label="DASH Liability Term" required>
                 <Box
                   component="input"
                   disabled={notEditable}
@@ -1181,9 +1196,20 @@ export default forwardRef(function VendorForm(
                   onChange={(e) =>
                     setField("Dash_liability_Term", e.target.value)
                   }
-                  onBlur={() => markTouched("Dash_liability_Term")}
-                  sx={inputBaseSx(false)}
+                  onBlur={() => {
+                    const trimmed = form.Dash_liability_Term.trim();
+                    setField("Dash_liability_Term", trimmed);
+                    markTouched("Dash_liability_Term");
+                  }}
+                  sx={inputBaseSx(showError("Dash_liability_Term"))}
                 />
+                {showError("Dash_liability_Term") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.Dash_liability_Term}
+                  </Typography>
+                )}
               </FieldRow>
             </Section>
 
@@ -1335,13 +1361,17 @@ export default forwardRef(function VendorForm(
                             placeholder=""
                             value={ltValue}
                             onChange={(e) => {
-                              setForm((prev) => ({
-                                ...prev,
-                                paceLT: {
-                                  ...prev.paceLT,
-                                  ["_" + code]: e.target.value,
-                                },
-                              }));
+                              const value = e.target.value;
+                              // Prevent negative numbers or minus sign
+                              if (Number(value) >= 0) {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  paceLT: {
+                                    ...prev.paceLT,
+                                    ["_" + code]: value,
+                                  },
+                                }));
+                              }
                             }}
                             disabled={!enabled || notEditable}
                             sx={{
@@ -1400,15 +1430,17 @@ export default forwardRef(function VendorForm(
                             placeholder=""
                             value={ltValue}
                             onChange={(e) => {
+                              const value = e.target.value;
                               // Prevent negative numbers or minus sign
-
-                              setForm((prev) => ({
-                                ...prev,
-                                dashLT: {
-                                  ...prev.dashLT,
-                                  ["_" + code]: e.target.value,
-                                },
-                              }));
+                              if (Number(value) >= 0) {
+                                setForm((prev) => ({
+                                  ...prev,
+                                  dashLT: {
+                                    ...prev.dashLT,
+                                    ["_" + code]: value,
+                                  },
+                                }));
+                              }
                             }}
                             disabled={!enabled || notEditable}
                             sx={{
@@ -1489,7 +1521,7 @@ export default forwardRef(function VendorForm(
                   onChange={(e) => setField("App_Focal", e.target.value)}
                   onBlur={() => markTouched("App_Focal")}
                   sx={selectSx(form.App_Focal)}
-                  disabled={user.isContractingFocal && readOnly}
+                  disabled={user.isContractingFocal}
                 >
                   <option value="" disabled>
                     Select

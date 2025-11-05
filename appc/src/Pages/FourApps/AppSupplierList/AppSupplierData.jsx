@@ -123,82 +123,24 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       hide: !user?.isAdmin && !user?.isContractingFocal && !user?.isFocalWrite,
     },
 
-    // {
-    //   headerName: "Status",
-    //   field: "Status",
-    //   width: 80,
-    //   minWidth: 80,
-    //   pinned: "left",
-    //   lockPinned: true,
-    //   filter: true,
-    //   floatingFilter: true,
-    //   cellRenderer: (params) => {
-    //     const status = (params?.data?.Status || "Deactive")
-    //       .toString()
-    //       .toLowerCase(); // null treated as deactivated
-    //     const isActive = status === "active";
-
-    //     const handleToggle = () => {
-    //       const newStatus = isActive ? "Deactive" : "Active";
-    //       params.node.setDataValue(newStatus);
-    //       UpdateStatus(newStatus, [params.data.UniqueID], GetAPPCSupplierList);
-    //     };
-
-    //     const switchStyle = {
-    //       position: "relative",
-    //       width: "40px",
-    //       height: "22px",
-    //       borderRadius: "12px",
-    //       backgroundColor: isActive ? "#2e7d32" : "#bdbdbd",
-    //       display: "flex",
-    //       alignItems: "center",
-    //       justifyContent: isActive ? "flex-end" : "flex-start",
-    //       padding: "2px",
-    //       cursor: "pointer",
-    //       transition: "all 0.2s ease",
-    //     };
-
-    //     const circleStyle = {
-    //       width: "18px",
-    //       height: "18px",
-    //       borderRadius: "50%",
-    //       backgroundColor: "#fff",
-    //       display: "flex",
-    //       alignItems: "center",
-    //       justifyContent: "center",
-    //       color: isActive ? "#2e7d32" : "#757575",
-    //       fontSize: "10px",
-    //       fontWeight: 600,
-    //     };
-
-    //     return (
-    //       <div
-    //         style={{
-    //           display: "flex",
-    //           justifyContent: "center",
-    //           alignItems: "center",
-    //           height: "100%",
-    //         }}
-    //       >
-    //         <div style={switchStyle} onClick={handleToggle}>
-    //           <div style={circleStyle}>{isActive ? "✓" : "✕"}</div>
-    //         </div>
-    //       </div>
-    //     );
-    //   },
-    // },
-
     {
       headerName: "Active Status",
       field: "Status",
-      width: 128,
-      minWidth: 128,
+      width: 90,
+      minWidth: 90,
       pinned: "left",
       lockPinned: true,
       filter: true,
       floatingFilter: true,
+      headerStyle: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        textAlign: "center",
+        whiteSpace: "normal",
+      },
       cellRenderer: (params) => {
-        const status = (params?.data?.Status || "Deactive")
+        const status = (params?.data?.Status || "Active")
           .toString()
           .toLowerCase();
         const isActive = status === "active";
@@ -258,13 +200,20 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       headerName: "Vendor Status",
       field: "VendorStatus",
       cellStyle: singleLineStyle,
-      width: 110,
-      minWidth: 110,
+      width: 80,
+      minWidth: 80,
       resizable: true,
       filter: true,
       floatingFilter: true,
       pinned: "left",
       lockPinned: true,
+      cellStyle: {
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        textAlign: "center",
+        height: "100%",
+      },
     },
     {
       headerName: "Plant",
@@ -289,7 +238,7 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       floatingFilter: true,
     },
     {
-      headerName: "PACE/DASH Agreement",
+      headerName: "PACE/DASH Agreement Signed",
       field: "pace_dash_agreement_signed",
       cellStyle: () => ({
         ...singleLineStyle(),
@@ -338,8 +287,10 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
     {
       headerName: "4060 GST Agency Status",
       field: "GST_Agency_Status",
+      width: 120,
+      minWidth: 120,
       cellStyle: singleLineStyle,
-      minWidth: headerMinWidth("4060 GST Agency Status"),
+      // minWidth: headerMinWidth("4060 GST Agency Status"),
       filter: true,
       floatingFilter: true,
     },
@@ -396,6 +347,8 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
     {
       headerName: "Supplier Shipping Location",
       field: "Supplier_shipping_location",
+      width: 130,
+      minWidth: 130,
       cellStyle: singleLineStyle,
       width: calculateOptimalWidth(
         "Supplier Shipping Location",
@@ -403,8 +356,6 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
         180,
         250
       ),
-      minWidth: 180,
-      maxWidth: 280,
       resizable: true,
       filter: true,
       floatingFilter: true,

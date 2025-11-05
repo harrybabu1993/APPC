@@ -477,7 +477,7 @@ export default function Toolbar({
             }}
           >
             <Box sx={{ display: "flex" }}>
-              <StyledTextarea
+              <TextareaAutosize
                 aria-label="Vendor IDs"
                 minRows={2}
                 maxRows={2}
@@ -489,6 +489,31 @@ export default function Toolbar({
                     VendorCodes: e.target.value,
                   }))
                 }
+                style={{
+                  width: "100%",
+                  // height: 15,
+                  maxHeight: 60,
+                  padding: 10,
+                  borderRadius: 5,
+                  boxSizing: "border-box",
+                  fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+                  background: "#F4FBFF",
+                  border: "1px solid rgba(52,125,162,0.35)",
+                  boxShadow: open ? 3 : 0,
+                  resize: "vertical",
+                  overflowY: "auto",
+                  transition: theme.transitions.create(
+                    ["box-shadow", "border-color"],
+                    {
+                      duration: theme.transitions.duration.short,
+                    }
+                  ),
+                  // target placeholder across browsers
+                  "&::placeholder": {
+                    color: theme.palette.primary.dark,
+                    opacity: 1,
+                  },
+                }}
               />
             </Box>
 
@@ -520,7 +545,7 @@ export default function Toolbar({
             >
               <FilterDropdown
                 width={194}
-                placeholder="Pace Dash Agreement"
+                placeholder="PACE DASH Agreement Signed"
                 options={AgreementOptions.map((g) => ({ label: g, value: g }))}
                 value={filterForm.AgreementOptions}
                 onChange={(val) =>
