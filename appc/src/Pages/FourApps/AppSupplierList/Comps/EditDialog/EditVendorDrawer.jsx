@@ -126,9 +126,7 @@ export default function EditVendorDrawer({
         r.GST_Agency_Status || r.gstStatus || r.GST_Agency_Status
       ),
       APP_Contracting_Focal:
-        r.APP_Contracting_Focal ||
-        r.Pace_Dash_Contracting_Focal ||
-        "",
+        r.APP_Contracting_Focal || r.Pace_Dash_Contracting_Focal || "",
       Pace_Workable_Status:
         r.Pace_Workable_Status ||
         r.Pace_Workable_Status ||
@@ -139,8 +137,9 @@ export default function EditVendorDrawer({
         r.Dash_Workable_Status ||
         r.Dash_Workable_Status ||
         "",
-      Global_Pace_Eligibility:
-        r.Global_Pace_Eligibility || r.Global_Pace_Eligibility || "",
+      // Global_Pace_Eligibility:
+      //   r.Global_Pace_Eligibility || r.Global_Pace_Eligibility || "",
+      Global_Pace_Eligibility: parseLT(r.Global_Pace_Eligibility),
       Consigned: normalizeYesNo(r.Consigned || r.Consigned),
       Comments: r.Comments || r.Comments || "",
       SAMEmail: r.SAM
@@ -285,6 +284,9 @@ export default function EditVendorDrawer({
     Object.entries(diff).forEach(([k, v]) => {
       patch[k] = k === "paceLT" || k === "dashLT" ? JSON.parse(v.to) : v.to;
     });
+    Object.entries(diff).forEach(([k, v]) => {
+      patch[k] = k === "Global_Pace_Eligibility" ? JSON.parse(v.to) : v.to;
+    });
 
     if (patch.SAMEmail) patch.sam = patch.SAMEmail.split("@")[0];
     if (patch.SBMEmail) patch.sbm = patch.SBMEmail.split("@")[0];
@@ -298,7 +300,7 @@ export default function EditVendorDrawer({
 
   const actions = [
     <Button key="save" variant="contained" onClick={handleOpenReview}>
-      Save
+      Next
     </Button>,
     <Button key="close" variant="outlined" onClick={onClose}>
       Cancel

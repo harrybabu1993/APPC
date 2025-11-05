@@ -300,7 +300,11 @@ namespace appcAPI.Controllers
                         sqlCommand.Parameters.AddWithValue("@4060GSTStatus", formdata.GST_Agency_Status);
                         sqlCommand.Parameters.AddWithValue("@PACEWorkableStatus", formdata.Pace_Workable_Status);
                         sqlCommand.Parameters.AddWithValue("@DASHWorkableStatus", formdata.Dash_Workable_Status);
-                        sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility", formdata.Global_Pace_Eligibility);
+                        //sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility", formdata.Global_Pace_Eligibility);
+                        sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4060", formdata.Global_Pace_Eligibility._4060);
+                        sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4070", formdata.Global_Pace_Eligibility._4070);
+                        sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4030", formdata.Global_Pace_Eligibility._4030);
+                        sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4020", formdata.Global_Pace_Eligibility._4020);
                         sqlCommand.Parameters.AddWithValue("@Consigned", formdata.Consigned);
                         sqlCommand.Parameters.AddWithValue("@Comments", formdata.Comments);
                         sqlCommand.Parameters.AddWithValue("@PACELiabilityTerm", formdata.Pace_liability_Term);
@@ -395,7 +399,11 @@ namespace appcAPI.Controllers
                 sqlCommand.Parameters.AddWithValue("@4060GSTStatus", formdata.GST_Agency_Status);
                 sqlCommand.Parameters.AddWithValue("@PACEWorkableStatus", formdata.Pace_Workable_Status);
                 sqlCommand.Parameters.AddWithValue("@DASHWorkableStatus", formdata.Dash_Workable_Status);
-                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility", formdata.Global_Pace_Eligibility);
+                //sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility", formdata.Global_Pace_Eligibility);
+                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4060", formdata.Global_Pace_Eligibility._4060);
+                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4070", formdata.Global_Pace_Eligibility._4070);
+                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4030", formdata.Global_Pace_Eligibility._4030);
+                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4020", formdata.Global_Pace_Eligibility._4020);
                 sqlCommand.Parameters.AddWithValue("@Consigned", formdata.Consigned);
                 sqlCommand.Parameters.AddWithValue("@Comments", formdata.Comments);
                 sqlCommand.Parameters.AddWithValue("@PACELiabilityTerm", formdata.Pace_liability_Term);
@@ -490,7 +498,11 @@ namespace appcAPI.Controllers
                 sqlCommand.Parameters.AddWithValue("@4060GSTStatus", formdata.GST_Agency_Status);
                 sqlCommand.Parameters.AddWithValue("@PACEWorkableStatus", formdata.Pace_Workable_Status);
                 sqlCommand.Parameters.AddWithValue("@DASHWorkableStatus", formdata.Dash_Workable_Status);
-                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility", formdata.Global_Pace_Eligibility);
+                //sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility", formdata.Global_Pace_Eligibility);
+                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4060", formdata.Global_Pace_Eligibility._4060);
+                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4070", formdata.Global_Pace_Eligibility._4070);
+                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4030", formdata.Global_Pace_Eligibility._4030);
+                sqlCommand.Parameters.AddWithValue("@GlobalPACEEligibility4020", formdata.Global_Pace_Eligibility._4020);
                 sqlCommand.Parameters.AddWithValue("@Consigned", formdata.Consigned);
                 sqlCommand.Parameters.AddWithValue("@Comments", formdata.Comments);
                 sqlCommand.Parameters.AddWithValue("@PACELiabilityTerm", formdata.Pace_liability_Term);

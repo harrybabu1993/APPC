@@ -83,14 +83,14 @@ export default function ReviewEditChangesDialog({
         >
           Back
         </Button>
-        <Button
+        {/* <Button
           onClick={() => {
             setAck(false);
             onClose();
           }}
         >
           Cancel
-        </Button>
+        </Button> */}
         <Button
           variant="contained"
           disabled={entries.length === 0 || !ack}

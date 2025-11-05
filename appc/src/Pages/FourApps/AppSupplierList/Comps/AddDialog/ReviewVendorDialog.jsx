@@ -55,7 +55,21 @@ export default function ReviewVendorDialog({
           ["GST 4060 Agency Status", clean(values.GST_Agency_Status)],
           ["PACE Workable Status", clean(values.Pace_Workable_Status)],
           ["DASH Workable Status", clean(values.Dash_Workable_Status)],
-          ["Global PACE Eligibility", clean(values.Global_Pace_Eligibility)],
+          // ["Global PACE Eligibility", clean(values.Global_Pace_Eligibility)],
+          [
+            "Global PACE Eligibility (checked plants)",
+            clean(
+              values.Plant && values.Global_Pace_Eligibility
+                ? Array.from(values.Plant)
+                    .map((p) => {
+                      const val = values.Global_Pace_Eligibility["_" + p];
+                      return val ? `${p}: ${val}` : null;
+                    })
+                    .filter(Boolean)
+                    .join(" / ")
+                : ""
+            ),
+          ],
           ["Consigned", clean(values.Consigned)],
           ["Serialization Supplier", clean(values.Serialization_Supplier)],
         ],
@@ -204,7 +218,7 @@ export default function ReviewVendorDialog({
           disabled={!ack}
           onClick={onConfirm}
         >
-          Add to Table
+          Submit
         </Button>
       </DialogActions>
     </Dialog>

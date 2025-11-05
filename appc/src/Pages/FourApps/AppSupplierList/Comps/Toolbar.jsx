@@ -489,6 +489,12 @@ export default function Toolbar({
                     VendorCodes: e.target.value,
                   }))
                 }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault(); // Prevents newline
+                    handleSearch(); // Replace with your actual search function
+                  }
+                }}
                 style={{
                   width: "100%",
                   // height: 15,
@@ -502,17 +508,6 @@ export default function Toolbar({
                   boxShadow: open ? 3 : 0,
                   resize: "vertical",
                   overflowY: "auto",
-                  transition: theme.transitions.create(
-                    ["box-shadow", "border-color"],
-                    {
-                      duration: theme.transitions.duration.short,
-                    }
-                  ),
-                  // target placeholder across browsers
-                  "&::placeholder": {
-                    color: theme.palette.primary.dark,
-                    opacity: 1,
-                  },
                 }}
               />
             </Box>

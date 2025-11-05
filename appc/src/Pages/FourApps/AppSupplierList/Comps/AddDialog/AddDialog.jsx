@@ -59,11 +59,16 @@ export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
     // Only for checked plants
     const PaceLT = {};
     const DashLT = {};
+    const Global_Pace_Eligibility = {};
 
     form.Plant.forEach((code) => {
       const key = "_" + code;
       PaceLT[key] = form.paceLT[key] != null ? String(form.paceLT[key]) : "";
       DashLT[key] = form.dashLT[key] != null ? String(form.dashLT[key]) : "";
+      Global_Pace_Eligibility[key] =
+        form.Global_Pace_Eligibility[key] != null
+          ? String(form.Global_Pace_Eligibility[key])
+          : "";
     });
     const body = {
       GUID: form.GUID || "",
@@ -79,7 +84,8 @@ export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
       Location: form.Location || "",
       Comments: form.Comments || "",
       Consigned: form.Consigned || "",
-      Global_Pace_Eligibility: form.Global_Pace_Eligibility,
+      // Global_Pace_Eligibility: form.Global_Pace_Eligibility,
+      Global_Pace_Eligibility,
       Dash_CWID: form.Dash_CWID || "",
       Pace_CWID: form.Pace_CWID || "",
       Pace_Workable_Status: form.Pace_Workable_Status || "",
@@ -150,11 +156,13 @@ export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
     // Only for checked plants
     const PaceLT = {};
     const DashLT = {};
+    const Global_Pace_Eligibility = {};
 
     form.Plant.forEach((code) => {
       const key = "_" + code;
       PaceLT[key] = form.paceLT[key] != null ? String(form.paceLT[key]) : "";
       DashLT[key] = form.dashLT[key] != null ? String(form.dashLT[key]) : "";
+      Global_Pace_Eligibility[key] = form.Global_Pace_Eligibility[key] != null ? String(form.Global_Pace_Eligibility[key]) : "";
     });
     const body = {
       VendorCode: form.VendorCode || "",
@@ -173,7 +181,8 @@ export default function AddDialog({ open, onClose, GetAPPCSupplierList }) {
       Pace_CWID: form.Pace_CWID || "",
       Pace_Workable_Status: form.Pace_Workable_Status || "",
       Dash_Workable_Status: form.Dash_Workable_Status || "",
-      Global_Pace_Eligibility: form.Global_Pace_Eligibility,
+      // Global_Pace_Eligibility: form.Global_Pace_Eligibility,
+      Global_Pace_Eligibility,
       App_Focal: form.App_Focal || "",
       Docusign: form.Docusign || "",
       Serialization_Supplier: form.Serialization_Supplier,
@@ -390,7 +399,8 @@ const initialForm = {
   APP_Contracting_Focal: "",
   Pace_Workable_Status: "",
   Dash_Workable_Status: "",
-  Global_Pace_Eligibility: "",
+  Global_Pace_Eligibility: { _4060: "", _4070: "", _4030: "", _4020: "" },
+  // Global_Pace_Eligibility: "",
   Consigned: "",
   Comments: "",
   SAMEmail: "",

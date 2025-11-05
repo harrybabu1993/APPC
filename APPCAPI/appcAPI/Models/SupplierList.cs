@@ -26,7 +26,8 @@
         public string? Pace_Workable_Status { get; set; }
         public string? Dash_Workable_Status { get; set; }
         public string? Global_Pace { get; set; }
-        public string? Global_Pace_Eligibility { get; set; }
+        //public string? Global_Pace_Eligibility { get; set; }
+        public Plant? Global_Pace_Eligibility { get; set; }
         public string? Consigned { get; set; }
         public string? Serialization_Supplier { get; set; }
         public string? Short_name_for_amendement { get; set; }

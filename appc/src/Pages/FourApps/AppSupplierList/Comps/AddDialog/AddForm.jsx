@@ -168,7 +168,8 @@ export default forwardRef(function VendorForm(
     APP_Contracting_Focal: "",
     Pace_Workable_Status: "",
     Dash_Workable_Status: "",
-    Global_Pace_Eligibility: "",
+    // Global_Pace_Eligibility: "",
+    Global_Pace_Eligibility: { _4060: "", _4070: "", _4030: "", _4020: "" },
     Consigned: "",
     Comments: "",
     SAMEmail: "",
@@ -202,7 +203,11 @@ export default forwardRef(function VendorForm(
         if (k === "Plant") {
           if (v instanceof Set) mapped.Plant = new Set(Array.from(v));
           else if (Array.isArray(v)) mapped.Plant = new Set(v);
-        } else if (k === "paceLT" || k === "dashLT") {
+        } else if (
+          k === "paceLT" ||
+          k === "dashLT" ||
+          k === "Global_Pace_Eligibility"
+        ) {
           // Ensure LT objects have proper structure with string keys
           if (v && typeof v === "object") {
             mapped[k] = {
@@ -296,6 +301,7 @@ export default forwardRef(function VendorForm(
       Comments: "",
       Pace_liability_Term: "",
       Dash_liability_Term: "",
+      Global_Pace_Eligibility: { _4060: "", _4070: "", _4030: "", _4020: "" },
       paceLT: { _4060: "", _4070: "", _4030: "", _4020: "" },
       dashLT: { _4060: "", _4070: "", _4030: "", _4020: "" },
     }));
@@ -442,6 +448,12 @@ export default forwardRef(function VendorForm(
               vendorStatus: vendor.VendorStatus || "",
               Region: vendor.Region || "",
               Location: vendor.Location || "",
+              Global_Pace_Eligibility: {
+                _4060: vendor.GlobalPACEEligibility4060 ?? "",
+                _4070: vendor.GlobalPACEEligibility4070 ?? "",
+                _4030: vendor.GlobalPACEEligibility4030 ?? "",
+                _4020: vendor.GlobalPACEEligibility4020 ?? "",
+              },
               SAMEmail: vendor.SAM || "",
               SBMEmail: vendor.SBM || "",
               paceLT: {
@@ -1028,7 +1040,7 @@ export default forwardRef(function VendorForm(
                 )}
               </FieldRow>
               {/* Global PACE Workable*/}
-              <FieldRow label="Global PACE Eligibility">
+              {/* <FieldRow label="Global PACE Eligibility">
                 <Box
                   component="select"
                   disabled={notEditable}
@@ -1056,7 +1068,193 @@ export default forwardRef(function VendorForm(
                     N/A, Non-PACE Supplier
                   </option>
                 </Box>
-              </FieldRow>
+              </FieldRow> */}
+              <Box
+                sx={{
+                  width: "100%",
+                  display: "flex",
+                  justifyContent: "flex-end",
+                }}
+              >
+                <Box
+                  sx={{
+                    border: "1px solid rgba(52,125,162,0.35)",
+                    borderRadius: 3,
+                    overflow: "hidden",
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: "90px repeat(4, 90px)",
+                      "& > div": { p: 1 },
+                      borderBottom: "1px solid rgba(52,125,162,0.2)",
+                      background: (t) => t.palette.action.hover,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        alignItems: "center",
+                        pr: 2,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: theme.palette.primary.main,
+                        }}
+                      >
+                        Plant Code :
+                      </Typography>
+                    </Box>
+                    {["4060", "4070", "4030", "4020"].map((code) => (
+                      <Box
+                        key={code}
+                        sx={{ display: "flex", alignItems: "center" }}
+                      >
+                        <Box
+                          component="input"
+                          type="checkbox"
+                          checked={form.Plant.has(code)}
+                          onChange={(e) => {
+                            setTouched((t) => ({ ...t, Plant: true }));
+                            setForm((prev) => {
+                              const next = new Set(prev.Plant);
+                              if (e.target.checked) {
+                                next.add(code);
+                              } else {
+                                next.delete(code);
+                                // ✅ Only clear GST if 4060 unchecked, keep paceLT/dashLT intact
+                                let GST_Agency_Status = prev.GST_Agency_Status;
+                                if (code === "4060") GST_Agency_Status = "";
+
+                                return {
+                                  ...prev,
+                                  Plant: next,
+                                  GST_Agency_Status,
+                                  // paceLT and dashLT are untouched
+                                };
+                              }
+                              return { ...prev, Plant: next };
+                            });
+                          }}
+                          sx={{
+                            width: 14,
+                            height: 15,
+                            mr: 1,
+                            accentColor: (t) =>
+                              hasError("Plant", (f) => f.Plant.size === 0)
+                                ? t.palette.error.main
+                                : t.palette.primary.main,
+                          }}
+                          disabled={readOnly || notEditable}
+                        />
+                        <Typography
+                          sx={{
+                            fontSize: 12,
+                            color: (t) =>
+                              hasError("Plant", (f) => f.Plant.size === 0)
+                                ? t.palette.error.main
+                                : t.palette.primary.main,
+                            fontWeight: hasError(
+                              "Plant",
+                              (f) => f.Plant.size === 0
+                            )
+                              ? 700
+                              : 400,
+                          }}
+                        >
+                          {code}
+                        </Typography>
+                      </Box>
+                    ))}
+                  </Box>
+
+                  {/* Global PACE Eligibility row */}
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: "90px repeat(4, 90px)",
+                      "& > div": { p: 1 },
+                      borderBottom: "1px solid rgba(52,125,162,0.15)",
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        alignItems: "center",
+                        pr: 2,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontSize: 12,
+                          fontWeight: 700,
+                          color: (t) => t.palette.text.disabled,
+                          whiteSpace: "wrap",
+                        }}
+                      >
+                        Global PACE Eligibility :
+                      </Typography>
+                    </Box>
+
+                    {["4060", "4070", "4030", "4020"].map((code) => {
+                      const enabled = form.Plant.has(code);
+                      const gpValue =
+                        form.Global_Pace_Eligibility?.["_" + code] ?? "";
+
+                      return (
+                        <Box key={code}>
+                          <Box
+                            component="select"
+                            value={gpValue}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setForm((prev) => ({
+                                ...prev,
+                                Global_Pace_Eligibility: {
+                                  ...prev.Global_Pace_Eligibility,
+                                  ["_" + code]: value,
+                                },
+                              }));
+                            }}
+                            disabled={!enabled || notEditable}
+                            sx={{
+                              width: "100%",
+                              fontSize: 12,
+                              borderRadius: 1,
+                              border: "1px solid #A7B1B7",
+                              height: 28,
+                              px: 1,
+                              backgroundColor: enabled ? "white" : "#F2F5F7",
+                              color: enabled ? "inherit" : "#9BA7AE",
+                              cursor: enabled ? "pointer" : "not-allowed",
+                            }}
+                          >
+                            <option value="" disabled>
+                              Select
+                            </option>
+                            <option value="Eligible">Eligible</option>
+                            <option value="Eligible but not onboarded">
+                              Eligible but not onboarded
+                            </option>
+                            <option value="Not Eligible,POR not aligned">
+                              Not Eligible,POR not aligned
+                            </option>
+                            <option value="N/A, Non-PACE Supplier">
+                              N/A, Non-PACE Supplier
+                            </option>
+                          </Box>
+                        </Box>
+                      );
+                    })}
+                  </Box>
+                </Box>
+              </Box>
 
               {/* Consigned (required) Yes/No */}
               <FieldRow label="Consigned" required>
