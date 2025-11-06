@@ -10,6 +10,7 @@ export default function ActionCellRenderer(props) {
   const onEdit = (e) => {
     e?.stopPropagation?.();
     // Invoke edit handler passed through grid context
+    console.log("grid row data on edit:", props.data);
     if (props?.context?.onEdit) {
       props.context.onEdit(props.data, props.node?.rowIndex, props);
     }
@@ -25,12 +26,13 @@ export default function ActionCellRenderer(props) {
         alignItems: "center",
       }}
     >
-     
       <IconButton
         className="row-edit-btn"
         size="small"
         color="primary"
-        disabled={!user.isAdmin && !user.isContractingFocal && !user.isFocalWrite}
+        disabled={
+          !user.isAdmin && !user.isContractingFocal && !user.isFocalWrite
+        }
         onClick={onEdit}
         sx={{
           padding: 0,

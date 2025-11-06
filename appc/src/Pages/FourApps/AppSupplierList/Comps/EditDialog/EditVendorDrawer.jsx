@@ -30,13 +30,6 @@ export default function EditVendorDrawer({
     if (!row?.data) return null;
     const r = row.data;
 
-    // Debug: Log the raw row data to see actual DB values
-    console.log("EditVendorDrawer - Raw row.data:", r);
-    console.log("EditVendorDrawer - Raw Pace_LT:", r.Pace_LT);
-    console.log("EditVendorDrawer - Raw Dash_LT:", r.Dash_LT);
-    console.log("EditVendorDrawer - Raw paceLT:", r.paceLT);
-    console.log("EditVendorDrawer - Raw dashLT:", r.dashLT);
-
     // Helper to normalize Yes/No to yes/no for radio buttons
     const normalizeYesNo = (val) => {
       if (!val) return "";
@@ -56,6 +49,7 @@ export default function EditVendorDrawer({
       }
       return plantData ? new Set([String(plantData)]) : new Set();
     };
+    const normalizedPlant = normalizePlants(r.Plant);
 
     // Helper to normalize GST status to match radio button values
     const normalizeGstStatus = (val) => {
@@ -68,29 +62,80 @@ export default function EditVendorDrawer({
     };
 
     // Helper to parse Lead Time objects
-    const parseLT = (ltData) => {
-      if (!ltData) return { _4060: "", _4070: "", _4030: "", _4020: "" };
+    // const parseLT = (ltData) => {
+    //   if (!ltData) return { _4060: "", _4070: "", _4030: "", _4020: "" };
 
-      // If it's a number or string number, apply to all plants
+    //   // If it's a number or string number, apply to all plants
+    //   if (typeof ltData === "number" || !isNaN(Number(ltData))) {
+    //     const val = String(ltData);
+    //     return { _4060: val, _4070: val, _4030: val, _4020: val };
+    //   }
+
+    //   // If it's a stringified object, parse it
+    //   if (typeof ltData === "string") {
+    //     try {
+    //       const parsed = JSON.parse(ltData);
+    //       if (typeof parsed === "object" && parsed !== null) return parsed;
+    //     } catch {
+    //       return { _4060: "", _4070: "", _4030: "", _4020: "" };
+    //     }
+    //   }
+
+    //   // If already an object
+    //   if (typeof ltData === "object") return ltData;
+
+    //   return { _4060: "", _4070: "", _4030: "", _4020: "" };
+    // };
+
+    const parseLT = (ltData, plantValue) => {
+      const empty = { _4060: "", _4070: "", _4030: "", _4020: "" };
+      if (!ltData) return empty;
+
+      // If already an object, return it
+      if (typeof ltData === "object") return ltData;
+
+      // If number, apply to all
       if (typeof ltData === "number" || !isNaN(Number(ltData))) {
         const val = String(ltData);
         return { _4060: val, _4070: val, _4030: val, _4020: val };
       }
 
-      // If it's a stringified object, parse it
-      if (typeof ltData === "string") {
+      // If JSON string
+      if (typeof ltData === "string" && ltData.trim().startsWith("{")) {
         try {
           const parsed = JSON.parse(ltData);
           if (typeof parsed === "object" && parsed !== null) return parsed;
         } catch {
-          return { _4060: "", _4070: "", _4030: "", _4020: "" };
+          return empty;
         }
       }
 
-      // If already an object
-      if (typeof ltData === "object") return ltData;
+      // Plain string (like "N/A, Non-PACE Supplier")
+      if (typeof ltData === "string") {
+        const val = ltData.trim();
+        const result = { ...empty };
 
-      return { _4060: "", _4070: "", _4030: "", _4020: "" };
+        // Extract plant codes robustly
+        let plants = [];
+        if (plantValue instanceof Set) {
+          plants = Array.from(plantValue);
+        } else if (Array.isArray(plantValue)) {
+          plants = plantValue;
+        } else if (typeof plantValue === "string") {
+          plants = plantValue.split(/[,\s]+/).filter(Boolean);
+        }
+
+        console.log(" parseLT detected plants:", plants, "val:", val);
+
+        // Only fill selected plant(s)
+        if (plants.length > 0) {
+          plants.forEach((p) => (result[`_${p}`] = val));
+        }
+
+        return result;
+      }
+
+      return empty;
     };
 
     // Helper to format agreementSigned object for display
@@ -127,19 +172,16 @@ export default function EditVendorDrawer({
       ),
       APP_Contracting_Focal:
         r.APP_Contracting_Focal || r.Pace_Dash_Contracting_Focal || "",
-      Pace_Workable_Status:
-        r.Pace_Workable_Status ||
-        r.Pace_Workable_Status ||
-        r.Pace_Workable_Status ||
-        "",
-      Dash_Workable_Status:
-        r.Dash_Workable_Status ||
-        r.Dash_Workable_Status ||
-        r.Dash_Workable_Status ||
-        "",
+      Pace_Workable_Status: r.Pace_Workable_Status || "",
+      Dash_Workable_Status: r.Dash_Workable_Status || "",
       // Global_Pace_Eligibility:
       //   r.Global_Pace_Eligibility || r.Global_Pace_Eligibility || "",
-      Global_Pace_Eligibility: parseLT(r.Global_Pace_Eligibility),
+      // Global_Pace_Eligibility: parseLT(r.Global_Pace_Eligibility),
+      Global_Pace_Eligibility: parseLT(
+        r.Global_Pace_Eligibility,
+        normalizedPlant
+      ),
+
       Consigned: normalizeYesNo(r.Consigned || r.Consigned),
       Comments: r.Comments || r.Comments || "",
       SAMEmail: r.SAM
@@ -170,6 +212,10 @@ export default function EditVendorDrawer({
       console.log("EditVendorDrawer - Original Values:", originalValues);
       console.log("PACE LT:", originalValues.paceLT);
       console.log("DASH LT:", originalValues.dashLT);
+      console.log(
+        "Global Pace Eligibility:",
+        originalValues.Global_Pace_Eligibility
+      );
     }
   }, [originalValues]);
 
@@ -278,22 +324,61 @@ export default function EditVendorDrawer({
     }
     setReviewOpen(true);
   };
+  // const handleConfirm = () => {
+  //   const diff = computeDiff();
+  //   const patch = {};
+  //   Object.entries(diff).forEach(([k, v]) => {
+  //     patch[k] = k === "paceLT" || k === "dashLT" ? JSON.parse(v.to) : v.to;
+  //   });
+  //   Object.entries(diff).forEach(([k, v]) => {
+  //     patch[k] = k === "Global_Pace_Eligibility" ? JSON.parse(v.to) : v.to;
+  //   });
+
+  //   if (patch.SAMEmail) patch.sam = patch.SAMEmail.split("@")[0];
+  //   if (patch.SBMEmail) patch.sbm = patch.SBMEmail.split("@")[0];
+  //   ["SAMEmail", "SBMEmail", "Plant"].forEach((k) => {
+  //     if (k in patch) delete patch[k];
+  //   });
+  //   console.log(patch);
+  //   UpdateVendorRequest(patch);
+  //   setReviewOpen(false);
+  // };
+
   const handleConfirm = () => {
     const diff = computeDiff();
+    const currentForm = formRef.current?.getValues?.() || {};
     const patch = {};
+
+    // Add only changed fields
     Object.entries(diff).forEach(([k, v]) => {
-      patch[k] = k === "paceLT" || k === "dashLT" ? JSON.parse(v.to) : v.to;
-    });
-    Object.entries(diff).forEach(([k, v]) => {
-      patch[k] = k === "Global_Pace_Eligibility" ? JSON.parse(v.to) : v.to;
+      if (k === "paceLT" || k === "dashLT" || k === "Global_Pace_Eligibility") {
+        try {
+          patch[k] = JSON.parse(v.to);
+        } catch {
+          patch[k] = v.to;
+        }
+      } else {
+        patch[k] = v.to;
+      }
     });
 
+    // ✅ Always include Global_Pace_Eligibility (even if unchanged)
+    if (!patch.Global_Pace_Eligibility && currentForm.Global_Pace_Eligibility) {
+      patch.Global_Pace_Eligibility = currentForm.Global_Pace_Eligibility;
+    }
+
+    // ✅ Always include paceLT and dashLT too (for consistency)
+    if (!patch.paceLT && currentForm.paceLT) patch.paceLT = currentForm.paceLT;
+    if (!patch.dashLT && currentForm.dashLT) patch.dashLT = currentForm.dashLT;
+
+    // Clean up unnecessary fields
     if (patch.SAMEmail) patch.sam = patch.SAMEmail.split("@")[0];
     if (patch.SBMEmail) patch.sbm = patch.SBMEmail.split("@")[0];
     ["SAMEmail", "SBMEmail", "Plant"].forEach((k) => {
       if (k in patch) delete patch[k];
     });
-    console.log(patch);
+
+    console.log("🧾 Final patch to API:", patch);
     UpdateVendorRequest(patch);
     setReviewOpen(false);
   };

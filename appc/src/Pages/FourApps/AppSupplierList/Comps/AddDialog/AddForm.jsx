@@ -197,6 +197,7 @@ export default forwardRef(function VendorForm(
     console.log("AddForm - Received initialValues:", initialValues);
     console.log("AddForm - Received paceLT:", initialValues.paceLT);
     console.log("AddForm - Received dashLT:", initialValues.dashLT);
+    console.log("AddForm - Received Global_Pace_Eligibility:", initialValues.Global_Pace_Eligibility);
     setForm((prev) => {
       const mapped = { ...prev };
       Object.entries(initialValues).forEach(([k, v]) => {
@@ -226,12 +227,6 @@ export default forwardRef(function VendorForm(
     setTouched({});
   }, [initialValues, setForm, setTouched]);
 
-  // Debug: Log form state when it changes
-  useEffect(() => {
-    console.log("AddForm - Current form.paceLT:", form.paceLT);
-    console.log("AddForm - Current form.dashLT:", form.dashLT);
-    console.log("AddForm - Current form.Plant:", Array.from(form.Plant));
-  }, [form.paceLT, form.dashLT, form.Plant]);
 
   // Required predicates (excluding CWID either-or group handled separately)
   const required = {
@@ -539,7 +534,6 @@ export default forwardRef(function VendorForm(
     getFormDropdown();
   }, []);
 
-  // Removed auto-fetch on mount - only fetch on blur of VendorCode field
 
   return (
     <Box sx={{ maxWidth: 1200, mx: "auto" }}>
