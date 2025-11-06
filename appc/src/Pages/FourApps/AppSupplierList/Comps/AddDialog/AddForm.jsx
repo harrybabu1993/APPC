@@ -197,7 +197,10 @@ export default forwardRef(function VendorForm(
     console.log("AddForm - Received initialValues:", initialValues);
     console.log("AddForm - Received paceLT:", initialValues.paceLT);
     console.log("AddForm - Received dashLT:", initialValues.dashLT);
-    console.log("AddForm - Received Global_Pace_Eligibility:", initialValues.Global_Pace_Eligibility);
+    console.log(
+      "AddForm - Received Global_Pace_Eligibility:",
+      initialValues.Global_Pace_Eligibility
+    );
     setForm((prev) => {
       const mapped = { ...prev };
       Object.entries(initialValues).forEach(([k, v]) => {
@@ -227,7 +230,6 @@ export default forwardRef(function VendorForm(
     setTouched({});
   }, [initialValues, setForm, setTouched]);
 
-
   // Required predicates (excluding CWID either-or group handled separately)
   const required = {
     VendorCode: (f) => !!f.VendorCode,
@@ -241,6 +243,13 @@ export default forwardRef(function VendorForm(
     Serialization_Supplier: (f) => !!f.Serialization_Supplier,
     Pace_liability_Term: (f) => !!f.Pace_liability_Term,
     Dash_liability_Term: (f) => !!f.Dash_liability_Term,
+    Global_Pace_Eligibility: (f) => {
+      if (!f.Plant || f.Plant.size === 0) return true; // not applicable if no plant
+      for (const code of f.Plant) {
+        if (!f.Global_Pace_Eligibility?.[`_${code}`]) return false;
+      }
+      return true;
+    },
   };
 
   const errorText = {
@@ -256,6 +265,8 @@ export default forwardRef(function VendorForm(
     Serialization_Supplier: "Serialization Supplier selection is required",
     Pace_liability_Term: "PACE Liability Term selection is required",
     Dash_liability_Term: "DASH Liability Term selection is required",
+    Global_Pace_Eligibility:
+      "Please select Global Pace Eligibility for all the selected plants",
   };
 
   const validate = () => {
@@ -533,7 +544,6 @@ export default forwardRef(function VendorForm(
   useEffect(() => {
     getFormDropdown();
   }, []);
-
 
   return (
     <Box sx={{ maxWidth: 1200, mx: "auto" }}>
@@ -1063,6 +1073,7 @@ export default forwardRef(function VendorForm(
                   </option>
                 </Box>
               </FieldRow> */}
+
               <Box
                 sx={{
                   width: "100%",
@@ -1167,7 +1178,7 @@ export default forwardRef(function VendorForm(
                     ))}
                   </Box>
 
-                  {/* Global PACE Eligibility row */}
+                  {/* 🔹 Global PACE Eligibility row */}
                   <Box
                     sx={{
                       display: "grid",
@@ -1176,6 +1187,7 @@ export default forwardRef(function VendorForm(
                       borderBottom: "1px solid rgba(52,125,162,0.15)",
                     }}
                   >
+                    {/* Left label */}
                     <Box
                       sx={{
                         display: "flex",
@@ -1192,14 +1204,26 @@ export default forwardRef(function VendorForm(
                           whiteSpace: "wrap",
                         }}
                       >
-                        Global PACE Eligibility :
+                        Global PACE Eligibility{" "}
+                        <Typography
+                          component="span"
+                          sx={{ color: "red", ml: 0.2 }}
+                        >
+                          *
+                        </Typography>{" "}
+                        :
                       </Typography>
                     </Box>
 
+                    {/* Right side dropdowns for each plant */}
                     {["4060", "4070", "4030", "4020"].map((code) => {
                       const enabled = form.Plant.has(code);
                       const gpValue =
                         form.Global_Pace_Eligibility?.["_" + code] ?? "";
+                      const showFieldError =
+                        enabled &&
+                        touched.Global_Pace_Eligibility &&
+                        !form.Global_Pace_Eligibility?.["_" + code];
 
                       return (
                         <Box key={code}>
@@ -1216,12 +1240,20 @@ export default forwardRef(function VendorForm(
                                 },
                               }));
                             }}
+                            onBlur={() =>
+                              setTouched((t) => ({
+                                ...t,
+                                Global_Pace_Eligibility: true,
+                              }))
+                            }
                             disabled={!enabled || notEditable}
                             sx={{
                               width: "100%",
                               fontSize: 12,
                               borderRadius: 1,
-                              border: "1px solid #A7B1B7",
+                              border: `1px solid ${
+                                showFieldError ? "red" : "rgba(167,177,183,1)"
+                              }`,
                               height: 28,
                               px: 1,
                               backgroundColor: enabled ? "white" : "#F2F5F7",
@@ -1229,9 +1261,7 @@ export default forwardRef(function VendorForm(
                               cursor: enabled ? "pointer" : "not-allowed",
                             }}
                           >
-                            <option value="" disabled>
-                              Select
-                            </option>
+                            <option value="">Select</option>
                             <option value="Eligible">Eligible</option>
                             <option value="Eligible but not onboarded">
                               Eligible but not onboarded
@@ -1247,6 +1277,20 @@ export default forwardRef(function VendorForm(
                       );
                     })}
                   </Box>
+
+                  {/* 🔹 Error message below dropdown grid */}
+                  {showError("Global_Pace_Eligibility") && (
+                    <Typography
+                      sx={{
+                        fontSize: 11,
+                        color: "error.main",
+                        ml: 1,
+                        mt: 0.5,
+                      }}
+                    >
+                      {errorText.Global_Pace_Eligibility}
+                    </Typography>
+                  )}
                 </Box>
               </Box>
 
