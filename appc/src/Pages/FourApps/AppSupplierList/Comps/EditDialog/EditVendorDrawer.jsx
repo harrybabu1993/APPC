@@ -384,7 +384,7 @@ export default function EditVendorDrawer({
   };
 
   const actions = [
-    <Button key="save" variant="contained" onClick={handleOpenReview}>
+    <Button key="next" variant="contained" onClick={handleOpenReview}>
       Next
     </Button>,
     <Button key="close" variant="outlined" onClick={onClose}>

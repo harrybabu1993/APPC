@@ -204,14 +204,14 @@ export default function ReviewVendorDialog({
         >
           Back
         </Button>
-        <Button
+        {/* <Button
           onClick={() => {
             setAck(false);
             onClose();
           }}
         >
           Cancel
-        </Button>
+        </Button> */}
         <Button
           variant="contained"
           color="primary"
