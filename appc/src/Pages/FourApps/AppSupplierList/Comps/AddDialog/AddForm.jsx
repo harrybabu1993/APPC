@@ -8,6 +8,7 @@ import {
   Box,
   IconButton,
   InputAdornment,
+  Link,
   MenuItem,
   Select,
   Stack,
@@ -240,9 +241,8 @@ export default forwardRef(function VendorForm(
     Pace_Workable_Status: (f) => !!f.Pace_Workable_Status,
     Dash_Workable_Status: (f) => !!f.Dash_Workable_Status,
     Consigned: (f) => !!f.Consigned,
+    Docusign: (f) => !!f.Docusign,
     Serialization_Supplier: (f) => !!f.Serialization_Supplier,
-    Pace_liability_Term: (f) => !!f.Pace_liability_Term,
-    Dash_liability_Term: (f) => !!f.Dash_liability_Term,
     Global_Pace_Eligibility: (f) => {
       if (!f.Plant || f.Plant.size === 0) return true; // not applicable if no plant
       for (const code of f.Plant) {
@@ -257,11 +257,14 @@ export default forwardRef(function VendorForm(
     Plant: "Select at least one Plant",
     Short_name_for_amendement: "Short Name for Amendment is required",
     cwidGroup: "Enter at least one of PACE CWID or DASH CWID",
+    liabilityGroup:
+      "Enter at least one of PACE Liability Term or DASH Liability Term",
     GST_Agency_Status: "GST Agency Status is required",
     APP_Contracting_Focal: "APP Contracting Focal is required",
     Pace_Workable_Status: "PACE Workable Status is required",
     Dash_Workable_Status: "DASH Workable Status is required",
     Consigned: "Consigned selection is required",
+    Docusign: "Docusign selection is required",
     Serialization_Supplier: "Serialization Supplier selection is required",
     Pace_liability_Term: "PACE Liability Term selection is required",
     Dash_liability_Term: "DASH Liability Term selection is required",
@@ -274,19 +277,34 @@ export default forwardRef(function VendorForm(
     Object.keys(required).forEach((k) => (t[k] = true));
     t.Pace_CWID = true;
     t.Dash_CWID = true;
+    t.Pace_liability_Term = true;
+    t.Dash_liability_Term = true;
     setTouched(t);
+
     const missingSingles = Object.entries(required)
       .filter(([, fn]) => !fn(form))
       .map(([k]) => k);
+
     const cwidMissing = !form.Pace_CWID && !form.Dash_CWID ? ["cwidGroup"] : [];
+
+    // ✅ Corrected logic for Liability Terms (either one required)
+    const liabilityMissing =
+      !form.Pace_liability_Term && !form.Dash_liability_Term
+        ? ["liabilityGroup"]
+        : [];
+
     const gstAgencyMissing =
       form.Plant.has("4060") && !form.GST_Agency_Status
         ? ["GST_Agency_Status"]
         : [];
-    console.log("missingSingles ", missingSingles);
-    console.log("CWID ", cwidMissing);
-    console.log("gstAgencyMissing ", gstAgencyMissing);
-    const all = [...missingSingles, ...cwidMissing, ...gstAgencyMissing];
+
+    const all = [
+      ...missingSingles,
+      ...cwidMissing,
+      ...gstAgencyMissing,
+      ...liabilityMissing,
+    ];
+
     return { valid: all.length === 0, errors: all };
   };
   const getValues = () => ({ ...form, Plant: Array.from(form.Plant) });
@@ -296,6 +314,7 @@ export default forwardRef(function VendorForm(
       VendorCode: "",
       Plant: new Set(),
       Short_name_for_amendement: "",
+      Docusign: "",
       Pace_CWID: "",
       Dash_CWID: "",
       GST_Agency_Status: "",
@@ -323,6 +342,13 @@ export default forwardRef(function VendorForm(
         !form.Dash_CWID
       );
     }
+    if (field === "liabilityGroup") {
+      return (
+        (touched.Pace_liability_Term || touched.Dash_liability_Term) &&
+        !form.Pace_liability_Term &&
+        !form.Dash_liability_Term
+      );
+    }
     if (field === "GST_Agency_Status") {
       return (
         (touched.GST_Agency_Status || touched.Plant) &&
@@ -332,8 +358,7 @@ export default forwardRef(function VendorForm(
     }
     return touched[field] && required[field] && !required[field](form);
   };
-  // const setField = (name, value) =>
-  //   setForm((prev) => ({ ...prev, [name]: value }));
+  //-----------------------PACE CWID and DASH CWID Field Logic------------------------------------//
   function setField(field, value) {
     setForm((prev) => {
       const updatedForm = { ...prev, [field]: value };
@@ -578,9 +603,20 @@ export default forwardRef(function VendorForm(
                       e.target.blur();
                     }
                   }}
-                  sx={inputBaseSx(
-                    showError("VendorCode", (f) => !f.VendorCode)
-                  )}
+                  // sx={inputBaseSx(
+                  //   showError("VendorCode", (f) => !f.VendorCode)
+                  // )}
+                  sx={{
+                    ...inputBaseSx(
+                      showError("VendorCode", (f) => !f.VendorCode)
+                    ),
+                    backgroundColor: readOnly ? "#dcf0fb" : "#F4FBFF", // 👈 blue only when readonly
+                    borderRadius: "4px",
+                    "&:focus": {
+                      outline: "none",
+                      border: "1px solid #1976d2",
+                    },
+                  }}
                   disabled={readOnly || notEditable}
                 />
                 {showError("VendorCode") && (
@@ -769,7 +805,12 @@ export default forwardRef(function VendorForm(
 
               {/* Docusign (required) Yes/No */}
               <FieldRow label="Docusign" required>
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  sx={checkboxGroupBorder(showError("Docusign"))}
+                >
                   {[
                     { label: "Yes", value: "Yes" },
                     { label: "No", value: "No" },
@@ -799,6 +840,13 @@ export default forwardRef(function VendorForm(
                     </Box>
                   ))}
                 </Stack>
+                {showError("Docusign") && (
+                  <Typography
+                    sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                  >
+                    {errorText.Docusign}
+                  </Typography>
+                )}
               </FieldRow>
 
               {/* Helper note under Docusign */}
@@ -1043,37 +1091,8 @@ export default forwardRef(function VendorForm(
                   </Typography>
                 )}
               </FieldRow>
-              {/* Global PACE Workable*/}
-              {/* <FieldRow label="Global PACE Eligibility">
-                <Box
-                  component="select"
-                  disabled={notEditable}
-                  value={form.Global_Pace_Eligibility}
-                  onChange={(e) =>
-                    setField("Global_Pace_Eligibility", e.target.value)
-                  }
-                  onBlur={() => markTouched("Global_Pace_Eligibility")}
-                  sx={selectSx(
-                    form.Global_Pace_Eligibility,
-                    showError("Global_Pace_Eligibility")
-                  )}
-                >
-                  <option value="" disabled>
-                    Select
-                  </option>
-                  <option value="Eligible">Eligible</option>
-                  <option value="Eligible but not onboarded">
-                    Eligible but not onboarded
-                  </option>
-                  <option value="Not Eligible,POR not aligned">
-                    Not Eligible,POR not aligned
-                  </option>
-                  <option value="N/A, Non-PACE Supplier">
-                    N/A, Non-PACE Supplier
-                  </option>
-                </Box>
-              </FieldRow> */}
 
+              {/* Global PACE Workable*/}
               <Box
                 sx={{
                   width: "100%",
@@ -1296,10 +1315,19 @@ export default forwardRef(function VendorForm(
 
               {/* Consigned (required) Yes/No */}
               <FieldRow label="Consigned" required>
-                <Stack direction="row" spacing={1} alignItems="center">
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  sx={checkboxGroupBorder(showError("Consigned"))}
+                >
                   {[
                     { label: "Yes", value: "Yes" },
                     { label: "No", value: "No" },
+                    {
+                      label: "N/A, Non-PACE Supplier",
+                      value: "N/A, Non-PACE Supplier",
+                    },
                   ].map((opt) => (
                     <Box
                       key={opt.value}
@@ -1394,9 +1422,23 @@ export default forwardRef(function VendorForm(
                   }}
                 />
               </FieldRow>
+
+              {/* Note below the section */}
+              <Box sx={{ mt: 0, fontSize: 12, color: "#f40e0eff" }}>
+                Note: Please check{" "}
+                <Link
+                  href="https://dca-wb-266//Supp_Hierarchy/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{ color: "#0987b5ff" }}
+                >
+                  Supplier Hierarchy
+                </Link>{" "}
+                for SAM ID or SBM ID if you don't find SAM or SBM here.
+              </Box>
             </Section>
 
-            <Section title="Liability Terms">
+            {/* <Section title="Liability Terms">
               <FieldRow label="PACE Liability Term" required>
                 <Box
                   component="input"
@@ -1447,6 +1489,79 @@ export default forwardRef(function VendorForm(
                   </Typography>
                 )}
               </FieldRow>
+            </Section> */}
+            <Section title="Liability Terms">
+              {/* Helper note under Docusign */}
+              <Box
+                sx={{
+                  backgroundColor: (t) =>
+                    t.palette?.custom?.tablediffBlue ?? "#F4FBFF",
+                  borderRadius: 1,
+                  mb: "5px",
+                  position: "relative",
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    color: (t) => t.palette.error.main,
+                    fontStyle: "italic",
+                    mb: "5px",
+                    position: "absolute",
+                    top: -10,
+                    left: 10,
+                  }}
+                >
+                  Any one is Mandatory *
+                </Typography>
+
+                <FieldRow label="PACE Liability Term" required asteriskSameColor>
+                  <Box
+                    component="input"
+                    disabled={notEditable}
+                    type="text"
+                    placeholder="Enter PACE Liability Term"
+                    value={form.Pace_liability_Term}
+                    onChange={(e) =>
+                      setField("Pace_liability_Term", e.target.value)
+                    }
+                    onBlur={() => {
+                      const trimmed = form.Pace_liability_Term.trim();
+                      setField("Pace_liability_Term", trimmed);
+                      markTouched("Pace_liability_Term");
+                    }}
+                    sx={inputBaseSx(showError("liabilityGroup"))}
+                  />
+                </FieldRow>
+              </Box>
+
+              <FieldRow label="DASH Liability Term" required asteriskSameColor>
+                <Box
+                  component="input"
+                  disabled={notEditable}
+                  type="text"
+                  placeholder="Enter DASH Liability Term"
+                  value={form.Dash_liability_Term}
+                  onChange={(e) =>
+                    setField("Dash_liability_Term", e.target.value)
+                  }
+                  onBlur={() => {
+                    const trimmed = form.Dash_liability_Term.trim();
+                    setField("Dash_liability_Term", trimmed);
+                    markTouched("Dash_liability_Term");
+                  }}
+                  sx={inputBaseSx(showError("liabilityGroup"))}
+                />
+              </FieldRow>
+
+              {/* ✅ Show common error only once if both are empty */}
+              {showError("liabilityGroup") && (
+                <Typography
+                  sx={{ fontSize: 11, color: "error.main", ml: 1, mt: 0.5 }}
+                >
+                  {errorText.liabilityGroup}
+                </Typography>
+              )}
             </Section>
 
             <Section title="Logistics & Supply Chain">
@@ -1710,6 +1825,10 @@ export default forwardRef(function VendorForm(
                     {[
                       { label: "Yes", value: "Yes" },
                       { label: "No", value: "No" },
+                      {
+                        label: "N/A, Non-PACE Supplier",
+                        value: "N/A, Non-PACE Supplier",
+                      },
                     ].map((opt) => (
                       <Box
                         key={opt.value}

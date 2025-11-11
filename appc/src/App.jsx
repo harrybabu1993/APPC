@@ -18,6 +18,7 @@ import AppSupplierList from "./Pages/FourApps/AppSupplierList/AppSupplierList";
 import { useSelector } from "react-redux";
 import { setNotification, getLoginUserDetails } from "./Services/service";
 import { BeatLoader } from "react-spinners";
+import { Route, Routes } from "react-router";
 
 function App() {
   const [selectedTab, setSelectedTab] = useState(3);
@@ -58,7 +59,12 @@ function App() {
             height: "calc(100vh - 64px - 16px)",
           })}
         >
-          <CurrentTabComponent />
+          <Routes>
+            <Route path="/" element={<AppContracting />} index ></Route>
+            <Route path="/PACEC" element={<PaceContracting />}></Route>
+            <Route path="/DASHC" element={<DashContracting />}></Route>
+            <Route path="/APPSL" element={<AppSupplierList />}></Route>
+          </Routes>
         </Box>
       </Box>
       {/* Copyright Footer */}
@@ -81,7 +87,7 @@ function App() {
       {loading > 0 && (
         <Backdrop
           open={loading > 0}
-          sx={{ color: "#fff", zIndex: 1000, direction: "column" }}
+          sx={{ color: "#fff", zIndex: 2000, direction: "column" }}
         >
           <BeatLoader color="#baf2f4" />
         </Backdrop>

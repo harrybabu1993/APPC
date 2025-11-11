@@ -15,11 +15,12 @@ import {
   Typography,
   Stack,
   Switch,
+  IconButton,
 } from "@mui/material";
 import { AgGridReact } from "ag-grid-react";
 
 import { gridTheme } from "../../Styles/GridTheme";
-import { Clear, Delete } from "@mui/icons-material";
+import { Clear, Close, Delete, SearchRounded } from "@mui/icons-material";
 import {
   getLoginUserDetails,
   setLoading,
@@ -29,10 +30,12 @@ import { Server } from "../../../public/Environment/Server";
 import { Urls } from "../../../public/Environment/Urls";
 import UserEditorGrid from "../../components/Shared/UserEditorGrid";
 import useUser from "../../UserProvider/useUser";
+import FilterDropdown from "../../components/Shared/FilterDropdown";
 
 export default function AdminPage({ open, onClose, currentUserRole }) {
   const user = useUser();
   const [rowData, setRowData] = useState(initialUsers);
+  const [originalData, setOriginalData] = useState([]);
   const [changedUsers, setChangedUsers] = useState([]);
   const initialConfirmdialog = {
     open: false,
@@ -42,6 +45,23 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   };
   const [confirmDialog, setConfirmDialog] = useState(initialConfirmdialog);
   const gridRef = useRef();
+  const [filterForm, setFilterForm] = useState({
+    Roles: [],
+    Status: [],
+  });
+
+  const RoleOptions = [
+    { label: "APPFocal", value: "APPFocal" },
+    { label: "APPContractingFocal", value: "APPContractingFocal" },
+    { label: "Admin", value: "Admin" },
+    { label: "APPFocal-Write", value: "APPFocal-Write" },
+  ];
+
+  const StatusOptions = [
+    { label: "Active", value: true },
+    { label: "Inactive", value: false },
+  ];
+
   //---------------------------API Fetch Methods------------------------------//
 
   // Get All Users
@@ -63,6 +83,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         setLoading(false);
         response.json().then((data) => {
           setRowData(data);
+          setOriginalData(data);
         });
       } else {
         setLoading(false);
@@ -235,9 +256,10 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
 
   const handleReset = () => {
     gridRef?.current?.api?.setFilterModel(null);
-    setRowData([]);
+    setRowData(originalData);
     setChangedUsers([]);
     GetAllUsers();
+    setFilterForm({ Roles: [], Status: [] });
   };
 
   const handleSave = async () => {
@@ -456,44 +478,148 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       },
     },
   ];
+  //-----------------------------------Filters Search--------------------------------------------//
+  const handleSearch = () => {
+    if (!originalData.length) return;
+
+    let filtered = [...originalData];
+
+    // Filter by Role
+    if (filterForm.Roles.length > 0) {
+      filtered = filtered.filter((item) =>
+        filterForm.Roles.includes(item.Role)
+      );
+    }
+
+    // Filter by Status
+    if (filterForm.Status.length > 0) {
+      filtered = filtered.filter((item) =>
+        filterForm.Status.includes(item.IsActive)
+      );
+    }
+
+    setRowData(filtered);
+
+    // Optional: show toast if no results
+    if (filtered.length === 0) {
+      setNotification({
+        open: true,
+        message: "No users match the selected filters.",
+        type: "info",
+      });
+    }
+  };
 
   return (
     <>
       <Dialog open={open} maxWidth="x-lg" fullWidth>
-        <DialogTitle>
+        <DialogTitle sx={{ position: "relative" }}>
           <Typography fontWeight={600}>Admin User Management</Typography>
+
+          <Button
+            onClick={handleClose}
+            sx={{
+              position: "absolute",
+              right: 20,
+              top: 15,
+              color: "red",
+              minWidth: "auto",
+              padding: 0,
+            }}
+          >
+            <Close />
+          </Button>
         </DialogTitle>
 
         <DialogContent sx={{ height: "90vh" }}>
           <Stack height="100%">
-            <Stack direction="row" spacing={2} mb={2}>
-              <Button
-                variant="contained"
-                size="small"
-                onClick={handleAddUser}
-                disabled={
-                  changedUsers.filter((item) => item.id === 0).length > 0
-                }
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              alignItems="center"
+              mb={2}
+            >
+               {/* First Stack - Right Aligned */}
+              <Stack direction="row" spacing={2} justifyContent="flex-start">
+                <Button
+                  variant="contained"
+                  size="small"
+                  onClick={handleAddUser}
+                  disabled={
+                    changedUsers.filter((item) => item.id === 0).length > 0
+                  }
+                >
+                  Add User
+                </Button>
+                <Button
+                  disabled={changedUsers.length <= 0}
+                  variant="contained"
+                  color="success"
+                  size="small"
+                  onClick={handleSave}
+                >
+                  Save
+                </Button>
+                <Button
+                  variant="outlined"
+                  color="warning"
+                  size="small"
+                  onClick={handleReset}
+                >
+                  Reset
+                </Button>
+              </Stack>
+              {/* Second Stack - Centered */}
+              <Stack
+                direction="row"
+                spacing={2}
+                justifyContent="center"
+                sx={{ flexGrow: 1 }}
               >
-                Add User
-              </Button>
-              <Button
-                disabled={changedUsers.length <= 0}
-                variant="contained"
-                color="success"
-                size="small"
-                onClick={handleSave}
-              >
-                Save
-              </Button>
-              <Button
-                variant="outlined"
-                color="warning"
-                size="small"
-                onClick={handleReset}
-              >
-                Reset
-              </Button>
+                <FilterDropdown
+                  width={200}
+                  placeholder="Select Role"
+                  options={RoleOptions}
+                  value={filterForm.Roles}
+                  onChange={(val) =>
+                    setFilterForm((prev) => ({ ...prev, Roles: val }))
+                  }
+                  popoverWidth={250}
+                />
+                <FilterDropdown
+                  width={180}
+                  placeholder="Select Status"
+                  options={StatusOptions}
+                  value={filterForm.Status}
+                  onChange={(val) =>
+                    setFilterForm((prev) => ({ ...prev, Status: val }))
+                  }
+                  popoverWidth={200}
+                />
+                <IconButton
+                  size="small"
+                  onClick={handleSearch}
+                  aria-label="search"
+                  sx={{
+                    p: 1,
+                    backgroundColor: "primary.main",
+                    color: "#fff",
+                    borderRadius: "8px",
+                    width: 36,
+                    height: 36,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    "&:hover": {
+                      backgroundColor: "primary.dark",
+                    },
+                  }}
+                >
+                  <SearchRounded fontSize="small" />
+                </IconButton>
+              </Stack>
+
+             
             </Stack>
 
             <Stack

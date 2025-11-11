@@ -36,8 +36,10 @@ export default function EditVendorDrawer({
       const str = String(val).toLowerCase();
       if (str === "yes") return "Yes";
       if (str === "no") return "No";
+      if (str === "n/a, non-pace supplier") return "N/A, Non-PACE Supplier";
       return "";
     };
+
     // Helper to normalize plant data - handle both string and array
     const normalizePlants = (plantData) => {
       if (plantData instanceof Set) return plantData;
@@ -184,16 +186,8 @@ export default function EditVendorDrawer({
 
       Consigned: normalizeYesNo(r.Consigned || r.Consigned),
       Comments: r.Comments || r.Comments || "",
-      SAMEmail: r.SAM
-        ? `${r.SAM}@appliedmaterials.com`
-        : r.sam
-        ? `${r.sam}@appliedmaterials.com`
-        : "",
-      SBMEmail: r.SBM
-        ? `${r.SBM}@appliedmaterials.com`
-        : r.sbm
-        ? `${r.sbm}@appliedmaterials.com`
-        : "",
+      SAMEmail: r.SAM ? `${r.SAM}` : r.sam ? `${r.sam}` : "",
+      SBMEmail: r.SBM ? `${r.SBM}` : r.sbm ? `${r.sbm}` : "",
       Pace_liability_Term: r.Pace_liability_Term || r.Pace_liability_Term || "",
       Dash_liability_Term: r.Dash_liability_Term || r.Dash_liability_Term || "",
       paceLT: parseLT(r.Pace_LT || r.paceLT),

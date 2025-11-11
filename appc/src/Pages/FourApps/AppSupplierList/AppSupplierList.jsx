@@ -567,7 +567,7 @@ export default function AppList() {
               <TextareaAutosize
                 aria-label="Vendor IDs"
                 minRows={3}
-                placeholder="Enter one vendor code per line or comma separated"
+                placeholder="Enter Vendor Code per line or comma separated"
                 value={filterForm.VendorCodes}
                 onChange={(e) =>
                   setFilterForm((prev) => ({

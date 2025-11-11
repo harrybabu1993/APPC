@@ -32,20 +32,24 @@ import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import useUser from "../../../UserProvider/useUser";
 import AdminPage from "../../../Pages/Admin/Admin";
 import { AdminPanelSettings } from "@mui/icons-material";
+import { useLocation, useNavigate } from "react-router";
 
 const tabNames = [
-  "APP Contracting",
-  "PACE Contracting",
-  "DASH Contracting",
-  "APP Supplier List",
+  { name: "APP Contracting", path: "" },
+  { name: "PACE Contracting", path: "PACEC" },
+  { name: "DASH Contracting", path: "DASHC" },
+  { name: "APP Supplier List", path: "APPSL" },
 ];
 
 // Tab rendering is controlled by parent (App.jsx)
 
-const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
+const TopNavHeader = memo(() => {
   const theme = useTheme();
   // const [user, setUser] = useState(null);
   const user = useUser();
+  const navigate = useNavigate();
+  const fullPath = useLocation().pathname.split("/");
+  const location = fullPath[fullPath.length - 1];
   const [adminOpen, setAdminOpen] = useState(false);
   const [openSnackbar, setOpenSnackbar] = useState(false);
 
@@ -86,6 +90,11 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
   const [moreAnchorEl, setMoreAnchorEl] = useState(null);
   const handleMoreOpen = (e) => setMoreAnchorEl(e.currentTarget);
   const handleMoreClose = () => setMoreAnchorEl(null);
+
+  function onTabChange(v) {
+    console.log(v);
+    navigate("/" + v);
+  }
 
   // build Menu children as an array to avoid passing a Fragment directly to MUI Menu
   const moreMenuItems = [];
@@ -446,8 +455,8 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
               }}
             >
               <Tabs
-                value={selectedTab}
-                onChange={(_, v) => onTabChange?.(v)}
+                value={location}
+                onChange={(_, v) => onTabChange(v)}
                 TabIndicatorProps={{ style: { display: "none" } }}
                 sx={{
                   background: "#ddeaef36",
@@ -505,7 +514,7 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                   },
                 }}
               >
-                {tabNames.map((tabName, index) => {
+                {tabNames.map((tab, index) => {
                   const icon =
                     index === 0 ? (
                       <AssignmentOutlinedIcon
@@ -525,7 +534,8 @@ const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
                       disableRipple
                       icon={icon}
                       iconPosition="start"
-                      label={tabName}
+                      label={tab.name}
+                      value={tab.path}
                     />
                   );
                 })}
