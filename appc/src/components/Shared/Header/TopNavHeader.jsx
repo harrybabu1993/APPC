@@ -36,9 +36,9 @@ import { useLocation, useNavigate } from "react-router";
 
 const tabNames = [
   { name: "APP Contracting", path: "" },
-  { name: "PACE Contracting", path: "PACEC" },
-  { name: "DASH Contracting", path: "DASHC" },
-  { name: "APP Supplier List", path: "APPSL" },
+  { name: "PACE Contracting", path: "pacec" },
+  { name: "DASH Contracting", path: "dashc" },
+  { name: "APP Supplier List", path: "appsl" },
 ];
 
 // Tab rendering is controlled by parent (App.jsx)
@@ -49,7 +49,7 @@ const TopNavHeader = memo(() => {
   const user = useUser();
   const navigate = useNavigate();
   const fullPath = useLocation().pathname.split("/");
-  const location = fullPath[fullPath.length - 1];
+  const location = fullPath[fullPath.length - 1].toLowerCase();
   const [adminOpen, setAdminOpen] = useState(false);
   const [openSnackbar, setOpenSnackbar] = useState(false);
 
