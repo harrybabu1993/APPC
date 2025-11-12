@@ -952,8 +952,14 @@ namespace appcAPI.Controllers
                 for (int col = 1; col <= colCount; col++)
                 {
                     var header = worksheet.Cells[1, col].Text.Trim();
-                    headers.Add(header);
-                    if (!string.IsNullOrWhiteSpace(header))
+                    if (!string.IsNullOrEmpty(header)){
+                        headers.Add(header);
+                    }
+                    else
+                    {
+                        colCount = colCount - 1;
+                    }
+                    if (!string.IsNullOrEmpty(header))
                     {
                         headerToIndex[header] = col;
                     }
