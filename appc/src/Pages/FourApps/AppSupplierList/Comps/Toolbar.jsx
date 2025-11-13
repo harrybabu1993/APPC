@@ -47,6 +47,8 @@ export default function Toolbar({
   setQuickFilter,
   GetAPPCSupplierList,
   handleResetDefault,
+  filterForm,
+  setFilterForm
 }) {
   const theme = useTheme();
 
@@ -90,7 +92,7 @@ export default function Toolbar({
   const isNarrow = useMediaQuery(theme.breakpoints.down("lg"));
 
   // State for filter form
-  const [filterForm, setFilterForm] = useState(initialFilterForm);
+  // const [filterForm, setFilterForm] = useState(initialFilterForm);
 
   const paceSupplierCount =
     rowData?.filter((row) => !!row.Pace_CWID)?.length ?? 0;
@@ -525,8 +527,8 @@ export default function Toolbar({
               popoverWidth={300}
             />
             <FilterDropdown
-              width={200}
-              placeholder="Select SAM Email"
+              width={150}
+              placeholder="SAM"
               options={SAMOptions}
               value={filterForm.SAMs}
               onChange={(val) =>
@@ -540,7 +542,7 @@ export default function Toolbar({
               sx={{ display: "flex", alignItems: "flex-end" }}
             >
               <FilterDropdown
-                width={194}
+                width={215}
                 placeholder="PACE DASH Agreement Signed"
                 options={AgreementOptions.map((g) => ({ label: g, value: g }))}
                 value={filterForm.AgreementOptions}

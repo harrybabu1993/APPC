@@ -128,6 +128,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         });
         GetAllUsers();
         setChangedUsers([]);
+        setFilterForm({ Roles: [], Status: [] });
         return true;
       }
     } catch (error) {

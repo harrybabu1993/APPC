@@ -121,6 +121,8 @@ namespace appcAPI.Controllers
                 sqlCommand.Parameters.AddWithValue("@pace_dash_agreement_signed", filters.AgreementOptions != null && filters.AgreementOptions.Any()
                   ? string.Join("|", filters.AgreementOptions)
                   : (object)DBNull.Value);
+                sqlCommand.Parameters.AddWithValue("@IncludeDeactive", filters.IncludeDeactive != null ? filters.IncludeDeactive
+                 : (object)DBNull.Value);
 
                 SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
                 outflag.Direction = ParameterDirection.Output;

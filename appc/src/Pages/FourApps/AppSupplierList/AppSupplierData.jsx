@@ -570,12 +570,9 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       floatingFilter: true,
     },
     {
-      headerName: "Modify by Focal",
+      headerName: "Location/Region/LT Modified by Focal",
       field: "Modefied_By_Focal",
-      // valueGetter: (params) => {
-      //   const v = params?.data?.Modefied_By_Focal;
-      //   return v && String(v).trim() ? "No" : "No";
-      // },
+      hide: !(user?.isAdmin || user?.isContractingFocal),
       cellStyle: singleLineStyle,
       width: 125,
       minWidth: 125,

@@ -1494,8 +1494,8 @@ export default forwardRef(function VendorForm(
               {/* Helper note under Docusign */}
               <Box
                 sx={{
-                  backgroundColor: (t) =>
-                    t.palette?.custom?.tablediffBlue ?? "#F4FBFF",
+                  // backgroundColor: (t) =>
+                  //   t.palette?.custom?.tablediffBlue ?? "#F4FBFF",
                   borderRadius: 1,
                   mb: "5px",
                   position: "relative",
@@ -1515,7 +1515,11 @@ export default forwardRef(function VendorForm(
                   Any one is Mandatory *
                 </Typography>
 
-                <FieldRow label="PACE Liability Term" required asteriskSameColor>
+                <FieldRow
+                  label="PACE Liability Term"
+                  required
+                  asteriskSameColor
+                >
                   <Box
                     component="input"
                     disabled={notEditable}
@@ -1533,26 +1537,30 @@ export default forwardRef(function VendorForm(
                     sx={inputBaseSx(showError("liabilityGroup"))}
                   />
                 </FieldRow>
-              </Box>
 
-              <FieldRow label="DASH Liability Term" required asteriskSameColor>
-                <Box
-                  component="input"
-                  disabled={notEditable}
-                  type="text"
-                  placeholder="Enter DASH Liability Term"
-                  value={form.Dash_liability_Term}
-                  onChange={(e) =>
-                    setField("Dash_liability_Term", e.target.value)
-                  }
-                  onBlur={() => {
-                    const trimmed = form.Dash_liability_Term.trim();
-                    setField("Dash_liability_Term", trimmed);
-                    markTouched("Dash_liability_Term");
-                  }}
-                  sx={inputBaseSx(showError("liabilityGroup"))}
-                />
-              </FieldRow>
+                <FieldRow
+                  label="DASH Liability Term"
+                  required
+                  asteriskSameColor
+                >
+                  <Box
+                    component="input"
+                    disabled={notEditable}
+                    type="text"
+                    placeholder="Enter DASH Liability Term"
+                    value={form.Dash_liability_Term}
+                    onChange={(e) =>
+                      setField("Dash_liability_Term", e.target.value)
+                    }
+                    onBlur={() => {
+                      const trimmed = form.Dash_liability_Term.trim();
+                      setField("Dash_liability_Term", trimmed);
+                      markTouched("Dash_liability_Term");
+                    }}
+                    sx={inputBaseSx(showError("liabilityGroup"))}
+                  />
+                </FieldRow>
+              </Box>
 
               {/* ✅ Show common error only once if both are empty */}
               {showError("liabilityGroup") && (

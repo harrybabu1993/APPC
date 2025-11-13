@@ -11,5 +11,6 @@
         public List<string> AppFocals { get; set; }
         public List<string> VendorStatuses { get; set; }
         public List<string> AgreementOptions { get; set; }
+        public bool? IncludeDeactive { get; set; }
     }
 }

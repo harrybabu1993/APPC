@@ -108,6 +108,7 @@ export default function AppList() {
         AppFocals: filters.AppFocals || [],
         VendorStatuses: filters.VendorStatuses || [],
         AgreementOptions: filters.AgreementOptions || [],
+        IncludeDeactive: quickFilter.isDeactive,
       };
 
       const response = await fetch(
@@ -234,6 +235,10 @@ export default function AppList() {
   }, []);
 
   useEffect(() => {
+    GetAPPCSupplierList(filterForm, false);
+  }, [quickFilter.isDeactive]);
+
+  useEffect(() => {
     if (!originalData) return;
 
     const unique = (arr) => [...new Set(arr.filter(Boolean))];
@@ -257,31 +262,6 @@ export default function AppList() {
     setPlantOptions(unique(originalData.map((r) => r.Plant || r.plant)));
     // setAgreementOptions(["Yes", "No"]);
   }, [originalData]);
-
-  // useEffect(() => {
-  //   if (rowData?.length) {
-  //     const filterData = rowData.filter(
-  //       (item) =>
-  //         (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
-  //         (quickFilter.isPACE || quickFilter.isDASH
-  //           ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
-  //             (quickFilter.isDASH ? !!item.Dash_CWID : false)
-  //           : true)
-  //     );
-  //     setRowData(filterData);
-  //   }
-  // }, [quickFilter, rowData]);
-
-  // const filterData = !!rowData
-  //   ? rowData.filter(
-  //       (item) =>
-  //         (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
-  //         (quickFilter.isPACE || quickFilter.isDASH
-  //           ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
-  //             (quickFilter.isDASH ? !!item.Dash_CWID : false)
-  //           : true)
-  //     )
-  //   : [];
 
   const filterData = useMemo(() => {
     if (!rowData) return [];
@@ -459,6 +439,8 @@ export default function AppList() {
               setQuickFilter={setQuickFilter}
               exportFileName={exportFileName}
               handleResetDefault={handleResetDefault}
+              filterForm={filterForm}
+              setFilterForm={setFilterForm}
             />
           }
           back={

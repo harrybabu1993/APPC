@@ -526,3 +526,8 @@
   .ag-header-cell.ag-last-left-pinned {
   border-right: none !important;
 }
+
+
+.ag-row-selected {
+  background-color: #d4eaf9 !important;  /* light blue */
+}
