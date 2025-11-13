@@ -218,6 +218,10 @@ export default function FilterDropdown({
               typeof popoverWidth === "number"
                 ? `${popoverWidth}px`
                 : popoverWidth,
+
+            // 🚀 Fixed: prevent unwanted scrollbars
+            maxHeight: "none",
+            overflow: "visible !important",
           },
         }}
       >
@@ -225,7 +229,7 @@ export default function FilterDropdown({
           sx={{
             display: "flex",
             flexDirection: "column",
-            maxHeight: maxMenuHeight,
+            maxHeight: filteredOptions.length > 4 ? maxMenuHeight : "auto",
             width: "100%",
           }}
         >
@@ -235,8 +239,8 @@ export default function FilterDropdown({
               display: "flex",
               gap: 1,
               flexWrap: "wrap",
-              maxHeight: "10rem",
-              overflow: "auto",
+              maxHeight: pendingValue.length > 0 ? "10rem" : "auto",
+              overflow: pendingValue.length > 0 ? "auto" : "visible",
               flex: "0 0 auto",
               borderBottom: (t) => `1px solid ${t.palette.divider}`,
               position: "relative",
@@ -298,7 +302,14 @@ export default function FilterDropdown({
             />
           </Box>
 
-          <Box sx={{ overflow: "auto", flex: 1, minHeight: 0 }}>
+          <Box
+            sx={{
+              overflow: filteredOptions.length > 4 ? "auto" : "visible",
+              flex: filteredOptions.length > 4 ? 1 : "unset",
+              minHeight: "unset",
+              maxHeight: filteredOptions.length > 4 ? 300 : "auto", // you can adjust
+            }}
+          >
             <List dense disablePadding>
               {filteredOptions.map((opt) => {
                 const checked = pendingValue.includes(opt.value);

@@ -51,9 +51,9 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   });
 
   const RoleOptions = [
-    { label: "APPFocal", value: "APPFocal" },
-    { label: "APPContractingFocal", value: "APPContractingFocal" },
     { label: "Admin", value: "Admin" },
+    { label: "APPContractingFocal", value: "APPContractingFocal" },
+    { label: "APPFocal", value: "APPFocal" },
     { label: "APPFocal-Write", value: "APPFocal-Write" },
   ];
 
@@ -479,28 +479,51 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     },
   ];
   //-----------------------------------Filters Search--------------------------------------------//
-  const handleSearch = () => {
-    if (!originalData.length) return;
+  // const handleSearch = () => {
+  //   if (!originalData.length) return;
 
+  //   let filtered = [...originalData];
+
+  //   // Filter by Role
+  //   if (filterForm.Roles.length > 0) {
+  //     filtered = filtered.filter((item) =>
+  //       filterForm.Roles.includes(item.Role)
+  //     );
+  //   }
+
+  //   // Filter by Status
+  //   if (filterForm.Status.length > 0) {
+  //     filtered = filtered.filter((item) =>
+  //       filterForm.Status.includes(item.IsActive)
+  //     );
+  //   }
+
+  //   setRowData(filtered);
+
+  //   // Optional: show toast if no results
+  //   if (filtered.length === 0) {
+  //     setNotification({
+  //       open: true,
+  //       message: "No users match the selected filters.",
+  //       type: "info",
+  //     });
+  //   }
+  // };
+  const handleSearch = (filters = filterForm) => {
     let filtered = [...originalData];
 
-    // Filter by Role
-    if (filterForm.Roles.length > 0) {
-      filtered = filtered.filter((item) =>
-        filterForm.Roles.includes(item.Role)
-      );
+    if (filters.Roles.length > 0) {
+      filtered = filtered.filter((item) => filters.Roles.includes(item.Role));
     }
 
-    // Filter by Status
-    if (filterForm.Status.length > 0) {
+    if (filters.Status.length > 0) {
       filtered = filtered.filter((item) =>
-        filterForm.Status.includes(item.IsActive)
+        filters.Status.includes(item.IsActive)
       );
     }
 
     setRowData(filtered);
 
-    // Optional: show toast if no results
     if (filtered.length === 0) {
       setNotification({
         open: true,
@@ -539,7 +562,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
               alignItems="center"
               mb={2}
             >
-               {/* First Stack - Right Aligned */}
+              {/* First Stack - Right Aligned */}
               <Stack direction="row" spacing={2} justifyContent="flex-start">
                 <Button
                   variant="contained"
@@ -581,9 +604,13 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
                   placeholder="Select Role"
                   options={RoleOptions}
                   value={filterForm.Roles}
-                  onChange={(val) =>
-                    setFilterForm((prev) => ({ ...prev, Roles: val }))
-                  }
+                  onChange={(val) => {
+                    setFilterForm((prev) => {
+                      const updated = { ...prev, Roles: val };
+                      handleSearch(updated); // pass updated params
+                      return updated;
+                    });
+                  }}
                   popoverWidth={250}
                 />
                 <FilterDropdown
@@ -591,12 +618,16 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
                   placeholder="Select Status"
                   options={StatusOptions}
                   value={filterForm.Status}
-                  onChange={(val) =>
-                    setFilterForm((prev) => ({ ...prev, Status: val }))
-                  }
+                  onChange={(val) => {
+                    setFilterForm((prev) => {
+                      const updated = { ...prev, Status: val };
+                      handleSearch(updated); // pass updated params
+                      return updated;
+                    });
+                  }}
                   popoverWidth={200}
                 />
-                <IconButton
+                {/* <IconButton
                   size="small"
                   onClick={handleSearch}
                   aria-label="search"
@@ -616,10 +647,8 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
                   }}
                 >
                   <SearchRounded fontSize="small" />
-                </IconButton>
+                </IconButton> */}
               </Stack>
-
-             
             </Stack>
 
             <Stack
