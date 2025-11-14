@@ -128,7 +128,7 @@ const TopNavHeader = memo(() => {
       </MenuItem>
     );
   } else if (screenMode === "moreOnly") {
-    if (user?.isAdmin) {
+    if (user?.isAdmin || user?.isFocalWrite) {
       moreMenuItems.push(
         <MenuItem
           key="admin"
@@ -276,7 +276,7 @@ const TopNavHeader = memo(() => {
                             "&:active": { color: "#fff", opacity: 0.9 },
                           }}
                         />
-                        {user?.isAdmin && (
+                        {(user?.isAdmin || user?.isFocalWrite) && (
                           <IconLabelButton
                             label="Admin"
                             Icon={AdminPanelSettings}
@@ -296,7 +296,7 @@ const TopNavHeader = memo(() => {
 
                     {screenMode === "adminOnly" && (
                       <>
-                        {user?.isAdmin ? (
+                        {(user?.isAdmin || user?.isFocalWrite) ? (
                           <IconLabelButton
                             label="Admin"
                             Icon={AdminPanelSettings}

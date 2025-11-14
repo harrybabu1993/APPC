@@ -3,7 +3,14 @@ import { Button, IconButton, Stack as MuiStack } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
 import BlockIcon from "@mui/icons-material/Block";
-import { CheckCircle } from "@mui/icons-material";
+import {
+  Cancel,
+  CancelOutlined,
+  CheckCircle,
+  Close,
+  CloseOutlined,
+  CloseTwoTone,
+} from "@mui/icons-material";
 import useUser from "../../../../UserProvider/useUser";
 
 export default function BulkAction({
@@ -26,15 +33,24 @@ export default function BulkAction({
         height: "64px",
       }}
     >
-      {/* Close button */}
-      <IconButton
-        aria-label="Close bulk actions"
+      <Button
+        variant="outlined"
+        // color="error"
+        sx={{
+          color:"#fff",
+          borderRadius: 1,
+          backgroundColor: "#fc432eff",
+          "&:hover": {
+            backgroundColor: "#822424ff",
+          },
+          mr: 5,
+        }}
         onClick={onClose}
-        size="small"
-        sx={{ color: "#0F4880", mr: 1 }}
+        startIcon={<CloseIcon />}
       >
-        <CloseIcon fontSize="small" />
-      </IconButton>
+        Close
+      </Button>
+      {/* Close button */}
 
       {/* Action buttons next */}
       <MuiStack direction="row" spacing={1} alignItems="center">

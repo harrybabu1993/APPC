@@ -144,6 +144,7 @@ export default forwardRef(function VendorForm(
     setForm: externalSetForm,
     touched: externalTouched,
     setTouched: externalSetTouched,
+    enableLTControl,
   },
   ref
 ) {
@@ -1707,7 +1708,7 @@ export default forwardRef(function VendorForm(
                       </Typography>
                     </Box>
                     {["4060", "4070", "4030", "4020"].map((code) => {
-                      const enabled = form.Plant.has(code);
+                      const enabled = form.Plant.has(code) && !!form.Pace_CWID;
                       const ltValue =
                         form.paceLT?.["_" + code] ||
                         // form.paceLT?.[Number(code)] ||
@@ -1732,7 +1733,11 @@ export default forwardRef(function VendorForm(
                                 }));
                               }
                             }}
-                            disabled={!enabled || notEditable}
+                            disabled={
+                              (readOnly && !enableLTControl) ||
+                              !enabled ||
+                              notEditable
+                            }
                             sx={{
                               ...inputBaseSx(false),
                               ...(enabled
@@ -1776,7 +1781,7 @@ export default forwardRef(function VendorForm(
                       </Typography>
                     </Box>
                     {["4060", "4070", "4030", "4020"].map((code) => {
-                      const enabled = form.Plant.has(code);
+                      const enabled = form.Plant.has(code) && !!form.Dash_CWID;
                       const ltValue =
                         form.dashLT?.["_" + code] ||
                         // form.dashLT?.[Number(code)] ||
@@ -1801,7 +1806,11 @@ export default forwardRef(function VendorForm(
                                 }));
                               }
                             }}
-                            disabled={!enabled || notEditable}
+                            disabled={
+                              (readOnly && !enableLTControl) ||
+                              !enabled ||
+                              notEditable
+                            }
                             sx={{
                               ...inputBaseSx(false),
                               ...(enabled

@@ -171,8 +171,9 @@ export default function FilterDropdown({
           ) : (
             <Typography
               sx={{
-                color: (t) => t.palette.primary.dark,
-                fontSize: 12,
+                color: "#6d6b6bff",
+                fontFamily:"Roboto, Helvetica, Arial, sans-serif",
+                fontSize: 12.5,
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",

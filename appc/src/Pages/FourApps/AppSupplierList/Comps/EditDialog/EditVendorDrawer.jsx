@@ -396,6 +396,7 @@ export default function EditVendorDrawer({
       >
         <VendorForm
           readOnly={true}
+          enableLTControl={true}
           ref={formRef}
           initialValues={originalValues}
           isEdit={true}

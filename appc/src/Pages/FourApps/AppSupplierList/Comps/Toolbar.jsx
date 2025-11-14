@@ -542,7 +542,7 @@ export default function Toolbar({
               sx={{ display: "flex", alignItems: "flex-end" }}
             >
               <FilterDropdown
-                width={215}
+                width={230}
                 placeholder="PACE DASH Agreement Signed"
                 options={AgreementOptions.map((g) => ({ label: g, value: g }))}
                 value={filterForm.AgreementOptions}

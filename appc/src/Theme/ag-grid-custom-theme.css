@@ -421,7 +421,7 @@
   .ag-cell.ag-column-first:not(.ag-cell-inline-editing),
 .ag-theme-quartz:not(.is-bulk-mode)
   .ag-cell.ag-column-first:not(.ag-cell-inline-editing) {
-  padding-left: 0 !important;
+  padding-left: 4 !important;
   padding-right: 0 !important;
 }
 

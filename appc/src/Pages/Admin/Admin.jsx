@@ -16,11 +16,19 @@ import {
   Stack,
   Switch,
   IconButton,
+  Popover,
 } from "@mui/material";
 import { AgGridReact } from "ag-grid-react";
 
 import { gridTheme } from "../../Styles/GridTheme";
-import { Clear, Close, Delete, SearchRounded } from "@mui/icons-material";
+import {
+  Clear,
+  Close,
+  Delete,
+  InfoOutlined,
+  InfoTwoTone,
+  SearchRounded,
+} from "@mui/icons-material";
 import {
   getLoginUserDetails,
   setLoading,
@@ -37,6 +45,10 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   const [rowData, setRowData] = useState(initialUsers);
   const [originalData, setOriginalData] = useState([]);
   const [changedUsers, setChangedUsers] = useState([]);
+  const [anchorEl, setAnchorEl] = useState(null);
+  const openPop = Boolean(anchorEl);
+  const closePop = () => setAnchorEl(null);
+
   const initialConfirmdialog = {
     open: false,
     title: "",
@@ -351,6 +363,8 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     setConfirmDialog(initialConfirmdialog);
   };
 
+  const handleOpen = (event) => setAnchorEl(event.currentTarget);
+
   //------------------------AG GRID CHANGED VALUES------------
   const onCellValueChanged = useCallback(
     (event) => {
@@ -386,15 +400,24 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     suppressColumnsToolPanel: true,
     headerClass: "custom-header",
     floatingFilterComponentParams: { suppressFilterButton: true },
+    resizable: true,
+    flex: 1,
   };
 
   // ✅ Grid column definitions
   const columnDefs = [
-    { field: "NTID", headerName: "NTID", editable: false, flex: 1 },
+    {
+      field: "NTID",
+      headerName: "NTID",
+      editable: false,
+      width: 150,
+      minWidth: 150,
+    },
     {
       field: "User_Name",
       headerName: "User Name",
-      flex: 1,
+      width: 180,
+      minWidth: 180,
       editable: (params) => params.data.id === 0,
       cellEditor: UserEditorGrid,
       cellEditorParams: {
@@ -405,7 +428,8 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     {
       field: "Email_ID",
       headerName: "Email",
-      flex: 1.5,
+      minWidth: 300,
+      width: 300,
       editable: (params) => params.data.id === 0,
       cellEditor: UserEditorGrid,
       cellEditorParams: {
@@ -416,16 +440,19 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     {
       field: "Role",
       headerName: "Role",
-      editable: user.isAdmin || user.isContractingFocal,
+      editable: user.isAdmin || user.isFocalWrite,
       cellEditor: "agSelectCellEditor",
       cellEditorParams: {
         values: ["APPFocal", "APPContractingFocal", "Admin", "APPFocal-Write"],
       },
-      flex: 1,
+      width: 180,
+      minWidth: 180,
     },
     {
       field: "IsActive",
       headerName: "Active",
+      width: 150,
+      minWidth: 150,
       filter: false,
       cellRenderer: (params) => {
         return (
@@ -441,23 +468,12 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       },
       flex: 0.8,
     },
-    // {
-    //   field: "Created_By",
-    //   headerName: "Created By",
-    //   editable: false,
-    //   flex: 1,
-    // },
-    // {
-    //   field: "Updated_By",
-    //   headerName: "Updated By",
-    //   editable: false,
-    //   flex: 1,
-    // },
 
     {
       field: "Actions",
       headerName: "Actions",
-      width: 120,
+      width: 150,
+      minWidth: 150,
       filter: false,
       cellRenderer: (params) => {
         return (
@@ -478,8 +494,22 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         );
       },
     },
+    // {
+    //   field: "Created_By",
+    //   headerName: "Created By",
+    //   editable: false,
+    //  width:130,
+    // },
+    // {
+    //   field: "Updated_By",
+    //   headerName: "Updated By",
+    //   editable: false,
+    //  width:130,
+    // },
   ];
+
   //-----------------------------------Filters Search--------------------------------------------//
+
   // const handleSearch = () => {
   //   if (!originalData.length) return;
 
@@ -536,7 +566,16 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
 
   return (
     <>
-      <Dialog open={open} maxWidth="x-lg" fullWidth>
+      <Dialog
+        open={open}
+        maxWidth="xl"
+        PaperProps={{
+          sx: {
+            width: "90%", // or any custom value
+            maxWidth: "none", // disable default maxWidth
+          },
+        }}
+      >
         <DialogTitle sx={{ position: "relative" }}>
           <Typography fontWeight={600}>Admin User Management</Typography>
 
@@ -649,6 +688,13 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
                 >
                   <SearchRounded fontSize="small" />
                 </IconButton> */}
+                <IconButton
+                  size="small"
+                  onClick={handleOpen}
+                  sx={{ p: 0.3, ml: 0.5 }}
+                >
+                  <InfoTwoTone fontSize="medium" />
+                </IconButton>
               </Stack>
             </Stack>
 
@@ -732,6 +778,51 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Popover
+        open={openPop}
+        anchorEl={anchorEl}
+        onClose={closePop}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        transformOrigin={{ vertical: "top", horizontal: "center" }}
+        PaperProps={{
+          sx: {
+            p: 3,
+            width: 400,
+            borderRadius: 2,
+            background: "linear-gradient(135deg, #f4f7f9ff 0%, #ecf6f9ff 100%)", // Gradient
+            color: "#0c0c0cff", // Text color
+            boxShadow: "0 8px 16px rgba(0,0,0,0.3)", // Shadow for depth
+          },
+        }}
+      >
+        <Typography fontWeight={700} mb={1} sx={{ color: "#08166aff" }}>
+          Role Access Information
+        </Typography>
+
+        <Box sx={{ fontSize: 13, lineHeight: 2 }}>
+          <Typography component="span" sx={{ color: "#d32f2f", fontSize: 14,fontWeight: "bold" }}>
+            Admin
+          </Typography>
+          – Full access, manage users, edit roles, delete, activate & deactivate
+          users.
+          <br />
+          <Typography component="span" sx={{ color: "#1976d2",fontSize: 14,fontWeight: "bold" }}>
+            APPContractingFocal
+          </Typography>
+          – Full access except Delete & change APP Focal user.
+          <br />
+          <Typography component="span" sx={{ color: "#388e3c",fontSize: 14,fontWeight: "bold" }}>
+            APPFocal
+          </Typography>
+          – View-only access and export.
+          <br />
+          <Typography component="span" sx={{ color: "#f57c00",fontSize: 14,fontWeight: "bold" }}>
+            APPFocal-Write
+          </Typography>
+          – Can update only APP Focal user and manage users.
+        </Box>
+      </Popover>
     </>
   );
 }
