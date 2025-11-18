@@ -17,6 +17,10 @@ import {
   Switch,
   IconButton,
   Popover,
+  Snackbar,
+  Alert,
+  MenuItem,
+  Select,
 } from "@mui/material";
 import { AgGridReact } from "ag-grid-react";
 
@@ -48,6 +52,13 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
   const [anchorEl, setAnchorEl] = useState(null);
   const openPop = Boolean(anchorEl);
   const closePop = () => setAnchorEl(null);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: "",
+    severity: "",
+  });
+  const isUnauthorizedFocalWrite = (role) =>
+    user.isFocalWrite && ["Admin", "APPContractingFocal"].includes(role);
 
   const initialConfirmdialog = {
     open: false,
@@ -308,28 +319,6 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
     onClose();
   };
 
-  // const handleRemove = async (params) => {
-  //   console.log("CLICKED CHANGE STATUS");
-  //   console.log(params.node.rowIndex);
-  //   if (params.data.id === 0) {
-  //     gridRef.current.api.applyTransaction({
-  //       remove: [params.data],
-  //     });
-  //     setChangedUsers((prev) => [
-  //       ...prev.filter((item) => item.id != params.data.id),
-  //     ]);
-  //     setRowData((prev) => [
-  //       ...prev.filter((item) => item.id != params.data.id),
-  //     ]);
-  //   } else {
-  //     if (
-  //       confirm("Are you sure to delete " + params.data.User_Name + " Role ?")
-  //     ) {
-  //       DeleteUser(params.data.NTID);
-  //     }
-  //   }
-  // };
-
   // ✅ Function 2: Remove User
   const handleRemove = async (params) => {
     console.log("CLICKED REMOVE");
@@ -437,17 +426,177 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         name: "Email_ID",
       },
     },
+    // {
+    //   field: "Role",
+    //   headerName: "Role",
+    //   singleClickEdit: true,
+    //   editable: (params) => {
+    //     if (user.isAdmin) return true;
+    //     if (user.isFocalWrite) {
+    //       return !["Admin", "APPContractingFocal"].includes(params.data.Role);
+    //     }
+    //     return false;
+    //   },
+    //   cellEditor: "agSelectCellEditor",
+    //   cellEditorParams: () => {
+    //     if (user.isAdmin) {
+    //       return {
+    //         values: [
+    //           "APPFocal",
+    //           "APPContractingFocal",
+    //           "Admin",
+    //           "APPFocal-Write",
+    //         ],
+    //       };
+    //     } else if (user.isFocalWrite) {
+    //       return { values: ["APPFocal", "APPFocal-Write"] };
+    //     }
+    //   },
+    //   onCellClicked: (params) => {
+    //     if (
+    //       user.isFocalWrite &&
+    //       ["Admin", "APPContractingFocal"].includes(params.data.Role)
+    //     ) {
+    //       // Trigger the snackbar
+    //       setSnackbar({
+    //         open: true,
+    //         message: "You are unauthorized to edit this role",
+    //         severity: "error",
+    //       });
+
+    //       // Optional: stop editing attempt
+    //       params.api.stopEditing();
+    //     }
+    //   },
+    //   width: 180,
+    // },
+
     {
       field: "Role",
       headerName: "Role",
-      editable: user.isAdmin || user.isFocalWrite,
-      cellEditor: "agSelectCellEditor",
-      cellEditorParams: {
-        values: ["APPFocal", "APPContractingFocal", "Admin", "APPFocal-Write"],
-      },
       width: 180,
-      minWidth: 180,
+      cellRenderer: (params) => {
+        const role = params.data.Role;
+
+        const isUnauthorizedForFocal =
+          user.isFocalWrite && ["Admin", "APPContractingFocal"].includes(role);
+
+        let allowedOptions = [];
+        if (user.isAdmin) {
+          allowedOptions = [
+            "APPFocal",
+            "APPContractingFocal",
+            "Admin",
+            "APPFocal-Write",
+          ];
+        } else if (user.isFocalWrite) {
+          allowedOptions = ["APPFocal", "APPFocal-Write"];
+        }
+
+        const dropdownOptions = [
+          role, // show current role first
+          ...allowedOptions.filter((opt) => opt !== role),
+        ];
+
+        return (
+          <div
+            onClick={() => {
+              if (isUnauthorizedForFocal) {
+                setSnackbar({
+                  open: true,
+                  message: "Unauthorized to change this role",
+                  severity: "error",
+                });
+              }
+            }}
+            style={{
+              cursor: isUnauthorizedForFocal ? "not-allowed" : "pointer",
+            }}
+          >
+            <Select
+              size="small"
+              value={role}
+              disabled={isUnauthorizedForFocal}
+              onChange={(e) => {
+                if (!isUnauthorizedForFocal) {
+                  params.node.setDataValue("Role", e.target.value);
+                }
+              }}
+              sx={{
+                height: "28px",
+                fontSize: "12px",
+                width: "100%",
+                opacity: isUnauthorizedForFocal ? 0.6 : 1,
+                pointerEvents: isUnauthorizedForFocal ? "none" : "auto",
+
+                // 🎯 Border styling: light grey
+                "& .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#e0e0e0", // Default state
+                },
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#7d7979ff", // Slightly darker on hover
+                },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  borderColor: "#bdbdbd", // Focus color
+                },
+              }}
+            >
+              {dropdownOptions.map((option) => (
+                <MenuItem sx={{ fontSize: 12 }} key={option} value={option}>
+                  {option}
+                </MenuItem>
+              ))}
+            </Select>
+          </div>
+        );
+      },
     },
+    // {
+    //   field: "IsActive",
+    //   headerName: "Active",
+    //   width: 150,
+    //   minWidth: 150,
+    //   filter: false,
+    //   cellRenderer: (params) => {
+    //     return (
+    //       <>
+    //         <Switch
+    //           checked={params.data.IsActive}
+    //           onChange={(e) => handleChangeActive(e, params)}
+    //           size="small"
+    //           color="primary"
+    //         />
+    //       </>
+    //     );
+    //   },
+    //   flex: 0.8,
+    // },
+
+    // {
+    //   field: "Actions",
+    //   headerName: "Actions",
+    //   width: 150,
+    //   minWidth: 150,
+    //   filter: false,
+    //   cellRenderer: (params) => {
+    //     return (
+    //       <Button
+    //         variant="outlined"
+    //         size="small"
+    //         color="error"
+    //         startIcon={<Delete />}
+    //         onClick={() => handleRemove(params)}
+    //         sx={{
+    //           height: "18px !important",
+    //           padding: "0px 5px !important",
+    //           fontSize: "10px !important",
+    //         }}
+    //       >
+    //         Delete
+    //       </Button>
+    //     );
+    //   },
+    // },
     {
       field: "IsActive",
       headerName: "Active",
@@ -455,20 +604,30 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       minWidth: 150,
       filter: false,
       cellRenderer: (params) => {
+        const role = params.data.Role;
+        const disabled = !user.isAdmin && isUnauthorizedFocalWrite(role); // disable switch
+
         return (
-          <>
-            <Switch
-              checked={params.data.IsActive}
-              onChange={(e) => handleChangeActive(e, params)}
-              size="small"
-              color="primary"
-            />
-          </>
+          <Switch
+            checked={params.data.IsActive}
+            onChange={(e) => {
+              if (disabled) {
+                setSnackbar({
+                  open: true,
+                  message: "Unauthorized to change status for this role",
+                  severity: "error",
+                });
+                return;
+              }
+              handleChangeActive(e, params);
+            }}
+            size="small"
+            color="primary"
+            disabled={disabled}
+          />
         );
       },
-      flex: 0.8,
     },
-
     {
       field: "Actions",
       headerName: "Actions",
@@ -476,18 +635,34 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       minWidth: 150,
       filter: false,
       cellRenderer: (params) => {
+        const role = params.data.Role;
+        const disabled = !user.isAdmin && isUnauthorizedFocalWrite(role);
+
         return (
           <Button
             variant="outlined"
             size="small"
             color="error"
             startIcon={<Delete />}
-            onClick={() => handleRemove(params)}
+            onClick={() => {
+              if (disabled) {
+                setSnackbar({
+                  open: true,
+                  message: "Unauthorized to delete user with this role",
+                  severity: "error",
+                });
+                return;
+              }
+              handleRemove(params);
+            }}
             sx={{
               height: "18px !important",
               padding: "0px 5px !important",
               fontSize: "10px !important",
+              opacity: disabled ? 0.5 : 1,
+              cursor: disabled ? "not-allowed" : "pointer",
             }}
+            disabled={disabled}
           >
             Delete
           </Button>
@@ -510,36 +685,6 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
 
   //-----------------------------------Filters Search--------------------------------------------//
 
-  // const handleSearch = () => {
-  //   if (!originalData.length) return;
-
-  //   let filtered = [...originalData];
-
-  //   // Filter by Role
-  //   if (filterForm.Roles.length > 0) {
-  //     filtered = filtered.filter((item) =>
-  //       filterForm.Roles.includes(item.Role)
-  //     );
-  //   }
-
-  //   // Filter by Status
-  //   if (filterForm.Status.length > 0) {
-  //     filtered = filtered.filter((item) =>
-  //       filterForm.Status.includes(item.IsActive)
-  //     );
-  //   }
-
-  //   setRowData(filtered);
-
-  //   // Optional: show toast if no results
-  //   if (filtered.length === 0) {
-  //     setNotification({
-  //       open: true,
-  //       message: "No users match the selected filters.",
-  //       type: "info",
-  //     });
-  //   }
-  // };
   const handleSearch = (filters = filterForm) => {
     let filtered = [...originalData];
 
@@ -563,6 +708,11 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
       });
     }
   };
+  const getRoleTitle = () => {
+    if (user.isAdmin) return "Admin View";
+    if (user.isFocalWrite) return "AppFocal-Write";
+    return "User";
+  };
 
   return (
     <>
@@ -577,7 +727,15 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         }}
       >
         <DialogTitle sx={{ position: "relative" }}>
-          <Typography fontWeight={600}>Admin User Management</Typography>
+          <Typography fontWeight="bold">
+            {getRoleTitle()} -{" "}
+            <Typography
+              component="span"
+              sx={{ color: "#777777ff", fontWeight: "bold" }}
+            >
+              Manage Users
+            </Typography>
+          </Typography>
 
           <Button
             onClick={handleClose}
@@ -667,33 +825,17 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
                   }}
                   popoverWidth={200}
                 />
-                {/* <IconButton
-                  size="small"
-                  onClick={handleSearch}
-                  aria-label="search"
-                  sx={{
-                    p: 1,
-                    backgroundColor: "primary.main",
-                    color: "#fff",
-                    borderRadius: "8px",
-                    width: 36,
-                    height: 36,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    "&:hover": {
-                      backgroundColor: "primary.dark",
-                    },
-                  }}
-                >
-                  <SearchRounded fontSize="small" />
-                </IconButton> */}
+
                 <IconButton
                   size="small"
                   onClick={handleOpen}
-                  sx={{ p: 0.3, ml: 0.5 }}
+                  sx={{
+                    p: 0.3,
+                    ml: 0.5,
+                    bgcolor: "#fff", // White background
+                  }}
                 >
-                  <InfoTwoTone fontSize="medium" />
+                  <InfoTwoTone fontSize="medium" sx={{ color: "#2c85abff" }} />
                 </IconButton>
               </Stack>
             </Stack>
@@ -719,6 +861,9 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
                 suppressMovableColumns
                 tooltipInteraction={true}
                 onCellValueChanged={onCellValueChanged}
+                rowClassRules={{
+                  "row-new": (params) => params.data?.isNew === true,
+                }}
                 // onGridReady={onGridReady}
                 // editType="fullRow"
               />
@@ -778,6 +923,20 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
           </Button>
         </DialogActions>
       </Dialog>
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={3000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+        anchorOrigin={{ vertical: "top", horizontal: "center" }}
+      >
+        <Alert
+          onClose={() => setSnackbar({ ...snackbar, open: false })}
+          severity={snackbar.severity || "error"}
+          sx={{ width: "100%" }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
 
       <Popover
         open={openPop}
@@ -801,26 +960,38 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
         </Typography>
 
         <Box sx={{ fontSize: 13, lineHeight: 2 }}>
-          <Typography component="span" sx={{ color: "#d32f2f", fontSize: 14,fontWeight: "bold" }}>
+          <Typography
+            component="span"
+            sx={{ color: "#d32f2f", fontSize: 14, fontWeight: "bold" }}
+          >
             Admin
           </Typography>
-          – Full access, manage users, edit roles, delete, activate & deactivate
+          : Full access, manage users, edit roles, delete, activate & deactivate
           users.
           <br />
-          <Typography component="span" sx={{ color: "#1976d2",fontSize: 14,fontWeight: "bold" }}>
+          <Typography
+            component="span"
+            sx={{ color: "#1976d2", fontSize: 14, fontWeight: "bold" }}
+          >
             APPContractingFocal
           </Typography>
-          – Full access except Delete & change APP Focal user.
+          : Full access except Delete & change APP Focal user.
           <br />
-          <Typography component="span" sx={{ color: "#388e3c",fontSize: 14,fontWeight: "bold" }}>
+          <Typography
+            component="span"
+            sx={{ color: "#388e3c", fontSize: 14, fontWeight: "bold" }}
+          >
             APPFocal
           </Typography>
-          – View-only access and export.
+          : View-only access and export.
           <br />
-          <Typography component="span" sx={{ color: "#f57c00",fontSize: 14,fontWeight: "bold" }}>
+          <Typography
+            component="span"
+            sx={{ color: "#f57c00", fontSize: 14, fontWeight: "bold" }}
+          >
             APPFocal-Write
           </Typography>
-          – Can update only APP Focal user and manage users.
+          : Can update AppFocal for any Vendors and manage user.
         </Box>
       </Popover>
     </>

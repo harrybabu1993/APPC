@@ -66,11 +66,13 @@ namespace appcAPI.Controllers
         public async Task<IActionResult> GetAllUserRoles()
         {
             using SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
+            string userID = await _unitOfWork.Users.GetUserID();
             try
             {
                 using SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_UserRoles_CRUD]", sqlConnection);
                 sqlCommand.CommandType = CommandType.StoredProcedure;
                 sqlCommand.Parameters.AddWithValue("@flag", "GETALL");
+                sqlCommand.Parameters.AddWithValue("@userID", userID);
                 SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
 
                 sqlConnection.Open();

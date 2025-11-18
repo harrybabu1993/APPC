@@ -18,7 +18,6 @@ namespace appcAPI.Services
             dic.Add("Active Status", "Status");
             dic.Add("Vendor Code", "VendorCode");
             dic.Add("Vendor Name", "VendorName");
-            dic.Add("Vendor Status", "VendorStatus");
             dic.Add("Plant", "Plant");
             dic.Add("Unique ID", "UniqueID");
             dic.Add("PACE/DASH Agreement", "pace_dash_agreement_signed");
@@ -48,6 +47,8 @@ namespace appcAPI.Services
             dic.Add("PACT Yes/No", "Pact");
             dic.Add("Contracting Comment", "Comments");
             dic.Add("APP Focal", "App_Focal");
+            dic.Add("Supplier APP Eligibility", "Supplier_Status_Eligibility");
+            dic.Add("Supplier Hierarchy Status", "VendorStatus");
             dic.Add("Strategy Segment", "Strategy_Segment");
             dic.Add("Created By", "Created_By");
             dic.Add("Created Date", "Created_Date");

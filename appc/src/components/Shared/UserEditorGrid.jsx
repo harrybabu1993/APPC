@@ -22,6 +22,7 @@ export default function UserEditorGrid(params) {
         size="small"
         sx={{
           height: 20,
+          backgroundColor: "#fff",
           "& input": {
             fontSize: "14px",
           },

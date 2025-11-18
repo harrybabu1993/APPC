@@ -529,5 +529,27 @@
 
 
 .ag-row-selected {
-  background-color: #d4eaf9 !important;  /* light blue */
+  background-color: #b1d5e7 !important;  /* light blue */
 }
+
+
+
+/* Highlight entire row on hover */
+
+
+.ag-row.ag-row-hover {
+    background-color: #def2fc !important;
+}
+
+.row-new{
+  background-color: #b1d5e7 !important;
+}
+
+
+.ag-tooltip-custom-error {
+  background-color: #ffcccc !important;
+  color: #d8000c !important;
+  font-weight: bold;
+  border: 1px solid #d8000c !important;
+}
+
