@@ -553,3 +553,15 @@
   border: 1px solid #d8000c !important;
 }
 
+/* 1) Hide AG Grid’s separate vertical scroll rail */
+/* .ag-theme-quartz .ag-body-vertical-scroll,
+.ag-theme-mygrid .ag-body-vertical-scroll {
+  display: none !important;
+} */
+
+/* 2) Make the main viewport scroll vertically instead, with overlay scrollbar */
+/* .ag-theme-quartz .ag-center-cols-viewport,
+.ag-theme-mygrid .ag-center-cols-viewport {
+  overflow-y: auto !important;    
+  scrollbar-gutter: stable both-edges; 
+} */

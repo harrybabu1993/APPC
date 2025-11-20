@@ -48,7 +48,7 @@ export default function Toolbar({
   GetAPPCSupplierList,
   handleResetDefault,
   filterForm,
-  setFilterForm
+  setFilterForm,
 }) {
   const theme = useTheme();
 
@@ -85,7 +85,6 @@ export default function Toolbar({
   //   },
   // }));
 
-  
   const user = useUser();
   const hasAccess = user.isAdmin || user.isContractingFocal;
   const canShowMassUpload = hasAccess || user.isFocalWrite;
@@ -274,9 +273,40 @@ export default function Toolbar({
                   label="Actions"
                   disabled={!hasAccess}
                   Icon={CheckBox}
-                  color="error"
                   onClick={onEnterBulkMode}
+                  sx={{
+                    color: "#C75000", // Default text color
+                    "& .MuiSvgIcon-root": {
+                      color: "#C75000", // Default icon color
+                    },
+                    "&:hover": {
+                      color: "#d85d0bff", // Hover text color
+                      "& .MuiSvgIcon-root": {
+                        color: "#d85e0dff", // Hover icon color
+                      },
+                    },
+                    "&:active": {
+                      color: "#C75000", // Active (click) text color
+                      "& .MuiSvgIcon-root": {
+                        color: "#C75000", // Active icon color
+                      },
+                    },
+                    "&.Mui-focusVisible": {
+                      color: "#C75000", // Focus state color
+                      "& .MuiSvgIcon-root": {
+                        color: "#C75000",
+                      },
+                    },
+                    "&.Mui-disabled": {
+                      color: "#C75000",
+                      opacity: 0.5,
+                      "& .MuiSvgIcon-root": {
+                        color: "#C75000",
+                      },
+                    },
+                  }}
                 />
+                
                 <IconLabelButton
                   label="Add"
                   disabled={!hasAccess}
@@ -555,10 +585,11 @@ export default function Toolbar({
               />
               <Button
                 variant="text"
-                color="secondary"
+                color="#4F840E"
                 onClick={handleReset}
                 sx={{
                   height: "auto",
+                  color: "#4F840E",
                   fontSize: "13px !important",
                   display: { xs: "flex", xl: "none" },
                   alignItems: "center",
@@ -622,11 +653,12 @@ export default function Toolbar({
 
             <Button
               variant="text"
-              color="secondary"
+              color="#4F840E"
               onClick={handleReset}
               sx={{
                 height: "auto",
                 fontSize: "13px !important",
+                color: "#4F840E",
                 display: { xs: "none", xl: "flex" },
                 alignItems: "center",
                 justifyContent: "flex-end",

@@ -861,6 +861,7 @@ export default function AdminPage({ open, onClose, currentUserRole }) {
                 suppressMovableColumns
                 tooltipInteraction={true}
                 onCellValueChanged={onCellValueChanged}
+                alwaysShowVerticalScroll={true}
                 rowClassRules={{
                   "row-new": (params) => params.data?.isNew === true,
                 }}

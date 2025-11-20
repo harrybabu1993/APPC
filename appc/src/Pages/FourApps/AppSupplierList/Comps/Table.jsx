@@ -112,7 +112,6 @@ const Table = forwardRef(function Table(
     getSelectedCount: () => gridApiRef.current?.getSelectedRows()?.length || 0,
   }));
 
-
   useEffect(() => {
     gridApiRef.current?.refreshHeader();
   }, [bulkMode]);
@@ -178,10 +177,11 @@ const Table = forwardRef(function Table(
           />
           <Button
             variant="text"
-            color="secondary"
+            color="#4F840E"
             sx={{
               textDecoration: "underline",
               fontSize: "12px !important",
+              color: "#4F840E",
               textTransform: "none",
               minHeight: 0,
               py: 0.5,
