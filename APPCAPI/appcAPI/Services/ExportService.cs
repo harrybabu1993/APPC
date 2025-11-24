@@ -23,7 +23,7 @@ namespace appcAPI.Services
             dic.Add("PACE/DASH Agreement", "pace_dash_agreement_signed");
             dic.Add("OA #", "OA");
             dic.Add("PACE SA #", "PaceSA");
-            dic.Add("PACE2 SA#", "PaceSA1");
+            dic.Add("PACE2 SA #", "PaceSA1");
             dic.Add("DASH SA #", "DashSA");
             dic.Add("4060 GST Agency Status", "GST_Agency_Status");
             dic.Add("APP Contracting Focal", "Pace_Dash_Contracting_Focal");
@@ -131,14 +131,7 @@ namespace appcAPI.Services
                 if (rowcnt > 0)
                 {
 
-                    List<string> currencyColumns = new List<string>()
-                    {
-
-                    };
-
-                    List<string> percentColumns = new List<string>()
-                    {
-                    };
+                   
                     ew.Cells["A1"].LoadFromDataTable(dataTable, true, OfficeOpenXml.Table.TableStyles.None);
 
                     ew.Cells[1, 1, 1, colcnt].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
@@ -152,21 +145,24 @@ namespace appcAPI.Services
                     {
                         string colName = ew.Cells[1, i].Text.Trim();
 
-                        if (currencyColumns.Contains(colName))
+                        // Format "Unique ID" as numeric without decimals
+                        if (colName == "Unique ID")
                         {
-                            ew.Column(i).Style.Numberformat.Format = "$#,##0.00;[Red]($#,##0.00)";
-                        }
-                        else if (percentColumns.Contains(colName))
-                        {
-                            ew.Column(i).Style.Numberformat.Format = "0.00%; [Red]-0.00%";
+                            ew.Column(i).Style.Numberformat.Format = "0"; // No decimals
+                            ew.Column(i).Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Left;
+
+                            // Force the values to be treated as numeric
                             for (int j = 2; j <= rowcnt + 1; j++)
                             {
-                                if (double.TryParse(ew.Cells[j, i].Value?.ToString(), out double val))
+                                if (double.TryParse(ew.Cells[j, i].Value?.ToString(), out double numericValue))
                                 {
-                                    ew.Cells[j, i].Value = val / 100;
+                                    ew.Cells[j, i].Value = numericValue;
                                 }
                             }
-
+                        }
+                        else 
+                        {
+                            ew.Column(i).Style.Numberformat.Format = "General";
                         }
                     }
 

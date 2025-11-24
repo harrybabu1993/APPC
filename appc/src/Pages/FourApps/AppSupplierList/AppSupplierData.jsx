@@ -238,7 +238,7 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       headerName: "OA #",
       field: "OA",
       cellStyle: singleLineStyle,
-      minWidth: headerMinWidth("OA #"),
+      minWidth: headerMinWidth("4300001959"),
       filter: true,
       floatingFilter: true,
     },
@@ -251,10 +251,10 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       floatingFilter: true,
     },
     {
-      headerName: "PACE2 SA#",
+      headerName: "PACE2 SA #",
       field: "PaceSA1",
       cellStyle: singleLineStyle,
-      minWidth: headerMinWidth("PACE2 SA#"),
+      minWidth: headerMinWidth("PACE2 SA #"),
       filter: true,
       floatingFilter: true,
     },
@@ -314,13 +314,8 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       headerName: "Region",
       field: "Region",
       cellStyle: singleLineStyle,
-      width: calculateOptimalWidth(
-        "Region",
-        ["APAC", "EMEA", "Americas"],
-        80,
-        120
-      ),
-      minWidth: 80,
+     
+      minWidth: 110,
       maxWidth: 120,
       resizable: true,
       filter: true,

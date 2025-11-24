@@ -91,7 +91,7 @@ export default function ReviewVendorDialog({
           [
             "PACE LT (checked plants)",
             clean(
-              values.Plant && values.paceLT
+              values.Plant && values.paceLT && values.Pace_CWID
                 ? Array.from(values.Plant)
                     .map((p) => {
                       const val = values.paceLT["_" + p];
@@ -105,7 +105,7 @@ export default function ReviewVendorDialog({
           [
             "DASH LT (checked plants)",
             clean(
-              values.Plant && values.dashLT
+              values.Plant && values.dashLT && values.Dash_CWID
                 ? Array.from(values.Plant)
                     .map((p) => {
                       const val = values.dashLT["_" + p];
