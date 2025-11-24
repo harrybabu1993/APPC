@@ -146,7 +146,8 @@ namespace appcAPI.Services
                         string colName = ew.Cells[1, i].Text.Trim();
 
                         // Format "Unique ID" as numeric without decimals
-                        if (colName == "Unique ID")
+                        if (colName == "Unique ID" || colName == "Vendor Code" || colName == "Plant" || colName == "PACE SA #" || colName == "DASH SA #" ||
+                            colName == "PACE2 SA #" || colName == "OA #" || colName == "PACE LT" || colName == "DASH LT")
                         {
                             ew.Column(i).Style.Numberformat.Format = "0"; // No decimals
                             ew.Column(i).Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Left;
@@ -165,6 +166,8 @@ namespace appcAPI.Services
                             ew.Column(i).Style.Numberformat.Format = "General";
                         }
                     }
+                    var ignored = ew.IgnoredErrors.Add(ew.Cells[2, 1, rowcnt + 1, colcnt]);
+                    ignored.NumberStoredAsText = true;
 
                 }
                 FileStream fileStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write);
