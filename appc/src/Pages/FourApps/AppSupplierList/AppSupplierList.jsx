@@ -128,6 +128,20 @@ export default function AppList() {
         }
         setRowData(data.supplierList); // bind to ag-Grid
         setExportFileName(data.exportFileName);
+        // 🔽 Highlight previously edited row
+        const lastID = localStorage.getItem("lastUpdatedRowID");
+
+        // Make sure gridApi is available
+        if (lastID && gridApiRef.current) {
+          setTimeout(() => {
+            gridApiRef.current.forEachNode((node) => {
+              if (node.data?.UniqueID === lastID) {
+                node.setSelected(true, true);
+                gridApiRef.current.ensureIndexVisible(node.rowIndex, "middle");
+              }
+            });
+          }, 0);
+        }
       } else {
         const text = await response.text();
         setRowData([]);

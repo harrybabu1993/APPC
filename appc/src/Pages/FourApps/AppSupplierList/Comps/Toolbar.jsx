@@ -191,6 +191,7 @@ export default function Toolbar({
     if (GetAPPCSupplierList) {
       GetAPPCSupplierList(initialFilterForm);
     }
+    localStorage.removeItem("lastUpdatedRowID");
     handleResetDefault();
   };
 

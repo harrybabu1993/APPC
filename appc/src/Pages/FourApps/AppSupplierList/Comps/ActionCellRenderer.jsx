@@ -9,6 +9,11 @@ export default function ActionCellRenderer(props) {
 
   const onEdit = (e) => {
     e?.stopPropagation?.();
+
+    // Store the unique identifier of this row before editing
+    if (props?.data?.UniqueID) {
+      localStorage.setItem("lastUpdatedRowID", props.data.UniqueID);
+    } 
     // Invoke edit handler passed through grid context
     console.log("grid row data on edit:", props.data);
     if (props?.context?.onEdit) {
