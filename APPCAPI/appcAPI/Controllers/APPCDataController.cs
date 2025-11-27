@@ -730,7 +730,7 @@ namespace appcAPI.Controllers
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
                 var YesNovalidation = new HashSet<string> { "Yes", "No" };
 
-                var GSTAgencyValidation = new HashSet<string> { "Complete", "Not Required", "Pending" };
+                var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending" };
 
                 var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
 
@@ -950,7 +950,7 @@ namespace appcAPI.Controllers
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
                 var YesNovalidation = new HashSet<string> { "Yes", "No" };
 
-                var GSTAgencyValidation = new HashSet<string> { "Complete", "Not Required", "Pending" };
+                var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending" };
 
                 var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
 
