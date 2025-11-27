@@ -977,7 +977,7 @@ export default forwardRef(function VendorForm(
                   <option value="" disabled>
                     Select
                   </option>
-                  <option value="completed">Completed</option>
+                  <option value="complete">Complete</option>
                   <option value="not-required">Not Required</option>
                   <option value="pending">Pending</option>
                 </Box>

@@ -730,7 +730,7 @@ namespace appcAPI.Controllers
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
                 var YesNovalidation = new HashSet<string> { "Yes", "No" };
 
-                var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending" };
+                var GSTAgencyValidation = new HashSet<string> { "Complete", "Not Required", "Pending" };
 
                 var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
 
@@ -798,37 +798,37 @@ namespace appcAPI.Controllers
                         }
 
                         // Validate allowed values
-                        if (field.Equals("Plant*", StringComparison.OrdinalIgnoreCase) && !valiPlants.Contains(value))
+                        if (field.Equals("Plant *", StringComparison.OrdinalIgnoreCase) && !valiPlants.Contains(value))
                         {
                             return BadRequest($"Invalid Plant* value '{value}' at row {row}. Allowed values: {string.Join(", ", valiPlants)}");
                         }
 
-                        if (field.Equals("Docusign*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Docusign *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
                         {
                             return BadRequest($"Invalid Docusign value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
                         }
 
-                        if (field.Equals("PACE Workable Status*", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
+                        if (field.Equals("PACE Workable Status *", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
                         {
                             return BadRequest($"Invalid PACE Workable Status value '{value}' at row {row}. Allowed values: {string.Join(", ", WorkableStatusValidation)}");
                         }
 
-                        if (field.Equals("DASH  Workable Status*", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
+                        if (field.Equals("DASH  Workable Status *", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
                         {
                             return BadRequest($"Invalid DASH  Workable Status value '{value}' at row {row}. Allowed values: {string.Join(", ", WorkableStatusValidation)}");
                         }
 
-                        if (field.Equals("Global PACE Eligibility", StringComparison.OrdinalIgnoreCase) && !GolbalPcaeeligibleValidation.Contains(value))
+                        if (field.Equals("Global PACE Eligibility *", StringComparison.OrdinalIgnoreCase) && !GolbalPcaeeligibleValidation.Contains(value))
                         {
                             return BadRequest($"Invalid Global PACE Eligibility value '{value}' at row {row}. Allowed values: {string.Join(", ", GolbalPcaeeligibleValidation)}");
                         }
 
-                        if (field.Equals("Consigned*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Consigned *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
                         {
                             return BadRequest($"Invalid Consigned* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
                         }
 
-                        if (field.Equals("Serialization Supplier*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Serialization Supplier *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
                         {
                             return BadRequest($"Invalid Serialization Supplier* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
                         }
@@ -950,7 +950,7 @@ namespace appcAPI.Controllers
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
                 var YesNovalidation = new HashSet<string> { "Yes", "No" };
 
-                var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending" };
+                var GSTAgencyValidation = new HashSet<string> { "Complete", "Not Required", "Pending" };
 
                 var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
 
@@ -1016,37 +1016,37 @@ namespace appcAPI.Controllers
                         }
 
                         // Validate allowed values
-                        if (field.Equals("Plant*", StringComparison.OrdinalIgnoreCase) && !valiPlants.Contains(value))
+                        if (field.Equals("Plant *", StringComparison.OrdinalIgnoreCase) && !valiPlants.Contains(value))
                         {
                             return BadRequest($"Invalid Plant* value '{value}' at row {row}. Allowed values: {string.Join(", ", valiPlants)}");
                         }
 
-                        if (field.Equals("Docusign*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Docusign *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
                         {
                             return BadRequest($"Invalid Docusign value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
                         }
 
-                        if (field.Equals("PACE Workable Status*", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
+                        if (field.Equals("PACE Workable Status *", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
                         {
                             return BadRequest($"Invalid PACE Workable Status value '{value}' at row {row}. Allowed values: {string.Join(", ", WorkableStatusValidation)}");
                         }
 
-                        if (field.Equals("DASH  Workable Status*", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
+                        if (field.Equals("DASH  Workable Status *", StringComparison.OrdinalIgnoreCase) && !WorkableStatusValidation.Contains(value))
                         {
                             return BadRequest($"Invalid DASH  Workable Status value '{value}' at row {row}. Allowed values: {string.Join(", ", WorkableStatusValidation)}");
                         }
 
-                        if (field.Equals("Global PACE Eligibility", StringComparison.OrdinalIgnoreCase) && !GolbalPcaeeligibleValidation.Contains(value))
+                        if (field.Equals("Global PACE Eligibility *", StringComparison.OrdinalIgnoreCase) && !GolbalPcaeeligibleValidation.Contains(value))
                         {
                             return BadRequest($"Invalid Global PACE Eligibility value '{value}' at row {row}. Allowed values: {string.Join(", ", GolbalPcaeeligibleValidation)}");
                         }
 
-                        if (field.Equals("Consigned*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Consigned *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
                         {
-                            return BadRequest($"Invalid Consigned* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
+                            return BadRequest($"Invalid Consigned * value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
                         }
 
-                        if (field.Equals("Serialization Supplier*", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Serialization Supplier *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
                         {
                             return BadRequest($"Invalid Serialization Supplier* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
                         }

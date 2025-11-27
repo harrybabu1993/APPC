@@ -57,7 +57,7 @@ export default function EditVendorDrawer({
     const normalizeGstStatus = (val) => {
       if (!val) return "";
       const str = String(val).toLowerCase();
-      if (str.includes("complete") || str === "approved") return "completed";
+      if (str.includes("complete") || str === "approved") return "complete";
       if (str.includes("not required")) return "not-required";
       if (str.includes("pending")) return "pending";
       return "";

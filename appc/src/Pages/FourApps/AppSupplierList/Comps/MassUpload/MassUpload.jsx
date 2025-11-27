@@ -301,7 +301,14 @@ export default function MassUploadDialog({
           setStats({ total: result.length });
         }
       } else {
-        const data = await response.json();
+        let data;
+        const responseText = await response.text(); // 👈 Read only once
+
+        try {
+          data = JSON.parse(responseText); // Try if it's JSON
+        } catch {
+          data = { message: responseText }; // Not JSON → wrap as message
+        }
         const errMsg = (
           <>
             {data.message}
@@ -407,7 +414,14 @@ export default function MassUploadDialog({
           setStats({ total: result.length });
         }
       } else {
-        const data = await response.json();
+        let data;
+        const responseText = await response.text(); // 👈 Read only once
+
+        try {
+          data = JSON.parse(responseText); // Try if it's JSON
+        } catch {
+          data = { message: responseText }; // Not JSON → wrap as message
+        }
         const errMsg = (
           <>
             {data.message}
@@ -574,7 +588,7 @@ export default function MassUploadDialog({
     },
     "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
       backgroundColor: "#a7d0d9ff !important",
-       opacity: 1,
+      opacity: 1,
     },
     "& .MuiSwitch-thumb": {
       backgroundColor: "#347DA2",
@@ -688,7 +702,10 @@ export default function MassUploadDialog({
                           Update Vendor Details
                         </ToggleButton>
                       </ToggleButtonGroup> */}
-                      <Typography variant="caption" sx={{ fontWeight: 600, color:"#347DA2" }}>
+                      <Typography
+                        variant="caption"
+                        sx={{ fontWeight: 600, color: "#347DA2" }}
+                      >
                         Add New Vendor(s)
                       </Typography>
                       <AlwaysActiveSwitch
@@ -702,7 +719,10 @@ export default function MassUploadDialog({
                           setTemplateLocked(false);
                         }}
                       />
-                      <Typography variant="caption" sx={{ fontWeight: 600,color:"#347DA2"  }}>
+                      <Typography
+                        variant="caption"
+                        sx={{ fontWeight: 600, color: "#347DA2" }}
+                      >
                         Update Vendor Details
                       </Typography>
                     </Stack>
