@@ -94,9 +94,10 @@ export default function Toolbar({
   // const [filterForm, setFilterForm] = useState(initialFilterForm);
 
   const paceSupplierCount =
-    rowData?.filter((row) => !!row.Pace_CWID)?.length ?? 0;
+    rowData?.filter((row) => !!row.Pace_CWID?.trim())?.length ?? 0;
+
   const dashSupplierCount =
-    rowData?.filter((row) => !!row.Dash_CWID)?.length ?? 0;
+    rowData?.filter((row) => !!row.Dash_CWID?.trim())?.length ?? 0;
 
   // Dropdown options
   const vendorOptions = useMemo(() => {
@@ -307,7 +308,7 @@ export default function Toolbar({
                     },
                   }}
                 />
-                
+
                 <IconLabelButton
                   label="Add"
                   disabled={!hasAccess}

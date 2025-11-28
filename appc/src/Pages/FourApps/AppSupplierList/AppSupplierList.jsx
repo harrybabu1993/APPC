@@ -283,8 +283,8 @@ export default function AppList() {
       (item) =>
         (!quickFilter.isDeactive ? item.Status === "Active" : true) &&
         (quickFilter.isPACE || quickFilter.isDASH
-          ? (quickFilter.isPACE ? !!item.Pace_CWID : false) ||
-            (quickFilter.isDASH ? !!item.Dash_CWID : false)
+          ? (quickFilter.isPACE ? !!item.Pace_CWID?.trim() : false) ||
+            (quickFilter.isDASH ? !!item.Dash_CWID?.trim() : false)
           : true)
     );
   }, [rowData, quickFilter]);

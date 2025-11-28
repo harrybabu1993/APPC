@@ -98,8 +98,8 @@ export default function AgreementChipsRenderer(props) {
   const rowData = props?.data || {};
 
   // Determine visibility based on CWID data
-  const hasPace = !!rowData?.Pace_CWID;
-  const hasDash = !!rowData?.Dash_CWID;
+  const hasPace = !!rowData?.Pace_CWID.trim();
+  const hasDash = !!rowData?.Dash_CWID.trim();
 
   const styles = {
     container: {
