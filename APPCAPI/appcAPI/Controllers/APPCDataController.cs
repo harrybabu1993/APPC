@@ -11,6 +11,7 @@ using System.Net.Mail;
 using System;
 using OfficeOpenXml;
 using appcAPI.Services;
+using Microsoft.Identity.Client;
 
 namespace appcAPI.Controllers
 {
@@ -70,6 +71,44 @@ namespace appcAPI.Controllers
         //        return StatusCode(500, $"Error: {ex.Message}\n{ex.StackTrace}");
         //    }
         //}
+
+
+
+
+        [HttpPost]
+        public async Task<IActionResult> insertUserCount()
+        {
+            try
+            {
+                using SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
+                await sqlConnection.OpenAsync();
+                string userName = await _unitOfWork.Users.GetUserID();
+
+                using SqlCommand sqlCommand = new SqlCommand("[dbo].[usp_gscobi_apps_users_access_log]", sqlConnection)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+
+                // Required flag
+                sqlCommand.Parameters.AddWithValue("@QFlag", 2);
+                sqlCommand.Parameters.AddWithValue("@UserID", userName);
+                sqlCommand.Parameters.AddWithValue("@ApplicationName", "APPSL");
+                DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
+
+               
+
+
+                    return Ok();
+                
+               
+            }
+            catch (Exception ex)
+            {
+                // Log ex.StackTrace in real app
+                return StatusCode(500, "An unexpected error occurred while fetching supplier data.");
+            }
+        }
+
 
 
         [HttpPost]
