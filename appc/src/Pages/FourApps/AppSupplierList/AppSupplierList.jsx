@@ -37,6 +37,7 @@ import ConfirmDialog, {
   setLoading,
   setNotification,
   UpdateStatus,
+  InsertUserCount,
 } from "../../../Services/service";
 import { Server } from "../../../../public/Environment/Server";
 import { Urls } from "../../../../public/Environment/Urls";
@@ -246,6 +247,9 @@ export default function AppList() {
 
   useEffect(() => {
     GetAPPCSupplierList({}, false);
+  }, []);
+  useEffect(() => {
+    InsertUserCount(); //log user visit
   }, []);
 
   useEffect(() => {

@@ -162,3 +162,31 @@ export default function ConfirmDialog({
     </Dialog>
   );
 }
+
+export function InsertUserCount() {
+  setLoading(true);
+
+  const fetchData = async () => {
+    const response = await fetch(`${Server.URL}${Urls.APPCSupplierList.InsertUserCount}`, {
+      method: "POST",
+      credentials: "include",
+    });
+
+    if (response.statusText === "OK") {
+      setLoading(false);
+      response.text().then((data) => {
+        console.log("User count inserted successfully:", data);
+      });
+    } else {
+      setLoading(false);
+      response.text().then((data) => {
+        console.error("Failed to insert user count:", data);
+      });
+    }
+  };
+
+  fetchData().catch((e) => {
+    setLoading(false);
+    console.error("API error while inserting user count:", e);
+  });
+}

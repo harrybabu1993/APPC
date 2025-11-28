@@ -76,7 +76,7 @@ namespace appcAPI.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> insertUserCount()
+        public async Task<IActionResult> InsertUserCount()
         {
             try
             {
