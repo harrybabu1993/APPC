@@ -92,7 +92,7 @@ namespace appcAPI.Controllers
                 // Required flag
                 sqlCommand.Parameters.AddWithValue("@QFlag", 2);
                 sqlCommand.Parameters.AddWithValue("@UserID", userName);
-                sqlCommand.Parameters.AddWithValue("@ApplicationName", "APPSL");
+                sqlCommand.Parameters.AddWithValue("@ApplicationName", "APP Supplier List");
                 DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
 
                

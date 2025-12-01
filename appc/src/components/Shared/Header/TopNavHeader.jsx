@@ -234,6 +234,27 @@ const TopNavHeader = memo(() => {
                   Advanced Purchasing Program
                 </Typography>
               </Box>
+              <Stack sx={{paddingBottom:"20px"}}>
+                <h5
+                  style={{
+                    backgroundColor: "#fcf927ff",
+                    color: "black",
+                    fontSize: "14px",
+                  }}
+                >
+                  You are using QA version of this application. To see live data
+                  please click{" "}
+                  <a
+                    href="https://dca-wb-266/APPC/#/APPSL"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: "#fa0a0aff" }}
+                  >
+                    {" "}
+                    here
+                  </a>
+                </h5>
+              </Stack>
 
               <Stack
                 direction="row"
@@ -296,7 +317,7 @@ const TopNavHeader = memo(() => {
 
                     {screenMode === "adminOnly" && (
                       <>
-                        {(user?.isAdmin || user?.isFocalWrite) ? (
+                        {user?.isAdmin || user?.isFocalWrite ? (
                           <IconLabelButton
                             label="Admin"
                             Icon={AdminPanelSettings}
