@@ -92,12 +92,25 @@ export default function Toolbar({
 
   // State for filter form
   // const [filterForm, setFilterForm] = useState(initialFilterForm);
+  const getUniqueVendorCount = (data, cwidKey) => {
+    if (!data) return 0;
 
-  const paceSupplierCount =
-    rowData?.filter((row) => !!row.Pace_CWID?.trim())?.length ?? 0;
+    const uniqueVendors = new Set();
+    data.forEach((row) => {
+      if (row[cwidKey]?.trim()) {
+        uniqueVendors.add(row.VendorCode);
+      }
+    });
+    return uniqueVendors.size;
+  };
+  const paceSupplierCount = getUniqueVendorCount(rowData, "Pace_CWID");
+  const dashSupplierCount = getUniqueVendorCount(rowData, "Dash_CWID");
 
-  const dashSupplierCount =
-    rowData?.filter((row) => !!row.Dash_CWID?.trim())?.length ?? 0;
+  // const paceSupplierCount =
+  //   rowData?.filter((row) => !!row.Pace_CWID?.trim())?.length ?? 0;
+
+  // const dashSupplierCount =
+  //   rowData?.filter((row) => !!row.Dash_CWID?.trim())?.length ?? 0;
 
   // Dropdown options
   const vendorOptions = useMemo(() => {

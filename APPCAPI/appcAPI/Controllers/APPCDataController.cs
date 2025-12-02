@@ -321,7 +321,7 @@ namespace appcAPI.Controllers
                         : string.Empty;
 
 
-                    using (SqlCommand sqlCommand = new SqlCommand("[GSCA_SWP_APPS].[USP_APPC_Create_Update_Request]", sqlConnection))
+                    using (SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_Create_Update_Request]", sqlConnection))
                     {
                         sqlCommand.CommandType = CommandType.StoredProcedure;
                         sqlCommand.Parameters.AddWithValue("@flag", 1);
@@ -416,7 +416,7 @@ namespace appcAPI.Controllers
 
                 await sqlConnection.OpenAsync();
 
-                using SqlCommand sqlCommand = new SqlCommand("[GSCA_SWP_APPS].[USP_APPC_Create_Update_Request]", sqlConnection)
+                using SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_Create_Update_Request]", sqlConnection)
                 {
                     CommandType = CommandType.StoredProcedure
                 };
@@ -514,7 +514,7 @@ namespace appcAPI.Controllers
 
                 await sqlConnection.OpenAsync();
 
-                using SqlCommand sqlCommand = new SqlCommand("[GSCA_SWP_APPS].[USP_APPC_Create_Update_Request]", sqlConnection)
+                using SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_Create_Update_Request]", sqlConnection)
                 {
                     CommandType = CommandType.StoredProcedure
                 };
