@@ -54,7 +54,7 @@ namespace appcAPI.Services
             dic.Add("Created Date", "Created_Date");
             dic.Add("Updated By", "Updated_By");
             dic.Add("Updated Date", "Updated_Date");
-            dic.Add("Modify by Focal", "Modefied_By_Focal");
+            dic.Add("Location/Region/LT Modified by Focal", "Modefied_By_Focal");
             return dic;
         }
 
