@@ -414,7 +414,7 @@ export default function Toolbar({
                     color: "inherit",
                   }}
                 >
-                  PACE Supplier :
+                  PACE Supplier IDs :
                 </Typography>
               </Box>
 
@@ -478,7 +478,7 @@ export default function Toolbar({
                     color: "inherit",
                   }}
                 >
-                  DASH Supplier :
+                  DASH Supplier IDs :
                 </Typography>
               </Box>
 

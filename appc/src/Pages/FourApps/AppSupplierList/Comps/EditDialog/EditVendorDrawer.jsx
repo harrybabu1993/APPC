@@ -57,9 +57,19 @@ export default function EditVendorDrawer({
     const normalizeGstStatus = (val) => {
       if (!val) return "";
       const str = String(val).toLowerCase();
-      if (str.includes("complete") || str === "approved") return "completed";
-      if (str.includes("not required")) return "not-required";
-      if (str.includes("pending")) return "pending";
+      if (str === "completed") return "Completed";
+      if (str === "not required") return "Not Required";
+      if (str === "pending") return "Pending";
+      return "";
+    };
+
+    const normalizeWorkableStatus = (val) => {
+      if (!val) return "";
+      const str = String(val).toLowerCase();
+      if (str === "yes") return "Yes";
+      if (str === "no, new adds on hold") return "No, New Adds on Hold";
+      if (str === "no") return "No";
+      if (str === "yes, pending set up") return "Yes, Pending Set Up";
       return "";
     };
 
@@ -149,6 +159,14 @@ export default function EditVendorDrawer({
       return `PACE: ${pace}, DASH: ${dash}`;
     };
 
+    const parseAgreement = (value, r) => {
+      
+      return {
+        pace: r.Pace_CWID ? "Yes" : "No",
+        dash: r.Dash_CWID ? "Yes" : "No",
+      };
+    };
+
     return {
       UniqueID: r.UniqueID || "",
       VendorCode: r.VendorCode || r.VendorCode || "",
@@ -162,23 +180,21 @@ export default function EditVendorDrawer({
       Docusign: normalizeYesNo(r.Docusign || r.Docusign),
       Pace_CWID: r.Pace_CWID || r.Pace_CWID || "",
       Dash_CWID: r.Dash_CWID || r.Dash_CWID || "",
+      // pace_dash_agreement_signed: formatAgreementSigned(
+      //   r.pace_dash_agreement_signed ||
+      //     r.agreementSigned || {
+      //       pace: r.Pace_CWID ? "Yes" : "No",
+      //       dash: r.Dash_CWID ? "Yes" : "No",
+      //     }
+      // ),
       pace_dash_agreement_signed: formatAgreementSigned(
-        r.pace_dash_agreement_signed ||
-          r.agreementSigned || {
-            pace: r.Pace_CWID ? "Yes" : "No",
-            dash: r.Dash_CWID ? "Yes" : "No",
-          }
+        parseAgreement(r.pace_dash_agreement_signed || r.agreementSigned, r)
       ),
-      GST_Agency_Status: normalizeGstStatus(
-        r.GST_Agency_Status || r.gstStatus || r.GST_Agency_Status
-      ),
+      GST_Agency_Status: normalizeGstStatus(r.GST_Agency_Status),
       APP_Contracting_Focal:
         r.APP_Contracting_Focal || r.Pace_Dash_Contracting_Focal || "",
-      Pace_Workable_Status: r.Pace_Workable_Status || "",
-      Dash_Workable_Status: r.Dash_Workable_Status || "",
-      // Global_Pace_Eligibility:
-      //   r.Global_Pace_Eligibility || r.Global_Pace_Eligibility || "",
-      // Global_Pace_Eligibility: parseLT(r.Global_Pace_Eligibility),
+      Pace_Workable_Status: normalizeWorkableStatus(r.Pace_Workable_Status),
+      Dash_Workable_Status: normalizeWorkableStatus(r.Dash_Workable_Status),
       Global_Pace_Eligibility: parseLT(
         r.Global_Pace_Eligibility,
         normalizedPlant

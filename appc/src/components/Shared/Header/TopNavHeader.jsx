@@ -234,7 +234,7 @@ const TopNavHeader = memo(() => {
                   Advanced Purchasing Program
                 </Typography>
               </Box>
-              <Stack sx={{paddingBottom:"20px"}}>
+              {/* <Stack sx={{paddingBottom:"20px"}}>
                 <h5
                   style={{
                     backgroundColor: "#fcf927ff",
@@ -254,7 +254,7 @@ const TopNavHeader = memo(() => {
                     here
                   </a>
                 </h5>
-              </Stack>
+              </Stack> */}
 
               <Stack
                 direction="row"

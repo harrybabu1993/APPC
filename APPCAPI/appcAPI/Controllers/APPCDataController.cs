@@ -118,6 +118,8 @@ namespace appcAPI.Controllers
             {
                 using SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
                 await sqlConnection.OpenAsync();
+                string userID = await _unitOfWork.Users.GetUserID();
+
 
                 using SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_GetAPPCSupplierList]", sqlConnection)
                 {
@@ -126,6 +128,8 @@ namespace appcAPI.Controllers
 
                 // Required flag
                 sqlCommand.Parameters.AddWithValue("@Flag", 1);
+                sqlCommand.Parameters.AddWithValue("@NTID", userID);
+
 
                 // Send filters as | separated strings, or NULL if empty
                 sqlCommand.Parameters.AddWithValue("@VendorCodes", filters.VendorCodes != null && filters.VendorCodes.Any()
@@ -175,10 +179,21 @@ namespace appcAPI.Controllers
                         .Select(row => dataTable.Columns.Cast<DataColumn>()
                             .ToDictionary(col => col.ColumnName, col => row[col])
                         ).ToList();
-                    dataTable.Columns.Remove("Created_By");
-                    dataTable.Columns.Remove("Created_Date");
-                    dataTable.Columns.Remove("Updated_By");
-                    dataTable.Columns.Remove("Updated_Date");
+                    if (string.IsNullOrWhiteSpace(result) || result == "APPFocal")
+                    {
+
+                        //dataTable.Columns.Remove("Created_By");
+                        //dataTable.Columns.Remove("Created_Date");
+                        dataTable.Columns.Remove("Updated_By");
+                        dataTable.Columns.Remove("Updated_Date");
+                        dataTable.Columns.Remove("Comments");
+                        dataTable.Columns.Remove("Modefied_By_Focal");
+
+                    }
+                    else if (result == "APPFocal-Write")
+                    {
+                        dataTable.Columns.Remove("Modefied_By_Focal");
+                    }
                     ExportService exportService = new ExportService(_unitOfWork);
                     string fileName = await exportService.CreateExport(dataTable, "APP Supplier List");
                     // Convert DataTable to clean JSON array

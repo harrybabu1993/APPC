@@ -1,5 +1,6 @@
 ﻿using appcAPI.UnitWork;
 using OfficeOpenXml;
+using OfficeOpenXml.Style;
 using System.Data;
 
 namespace appcAPI.Services
@@ -20,7 +21,7 @@ namespace appcAPI.Services
             dic.Add("Vendor Name", "VendorName");
             dic.Add("Plant", "Plant");
             dic.Add("Unique ID", "UniqueID");
-            dic.Add("PACE/DASH Agreement", "pace_dash_agreement_signed");
+            dic.Add("PACE/DASH Agreement Signed", "pace_dash_agreement_signed");
             dic.Add("OA #", "OA");
             dic.Add("PACE SA #", "PaceSA");
             dic.Add("PACE2 SA #", "PaceSA1");
@@ -160,6 +161,20 @@ namespace appcAPI.Services
                                     ew.Cells[j, i].Value = numericValue;
                                 }
                             }
+                        }
+                        else if (colName == "Created Date" || colName == "Updated Date")
+                        {
+                            ew.Column(i).Style.Numberformat.Format = "MM/dd/yyyy";
+                            ew.Column(i).Style.HorizontalAlignment = ExcelHorizontalAlignment.Right;
+                            for (int j = 2; j <= rowcnt + 1; j++)
+                            {
+                                if (DateTime.TryParse(ew.Cells[j, i].Value?.ToString(), out DateTime numericValue))
+                                {
+                                    ew.Cells[j, i].Value = numericValue;
+                                }
+                            }
+
+
                         }
                         else 
                         {

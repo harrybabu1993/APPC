@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import { gridTheme } from "../../../../Styles/GridTheme";
 import ActionCellRenderer from "./ActionCellRenderer";
+import CustomTooltip from "../../../../Styles/TooltipCellRenderer";
 
 // Custom header
 const HeaderSelectAllRenderer = (props) => {

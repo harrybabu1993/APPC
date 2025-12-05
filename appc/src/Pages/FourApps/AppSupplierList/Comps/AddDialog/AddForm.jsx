@@ -977,9 +977,9 @@ export default forwardRef(function VendorForm(
                   <option value="" disabled>
                     Select
                   </option>
-                  <option value="completed">Completed</option>
-                  <option value="not-required">Not Required</option>
-                  <option value="pending">Pending</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Not Required">Not Required</option>
+                  <option value="Pending">Pending</option>
                 </Box>
 
                 {form.Plant.has("4060") &&

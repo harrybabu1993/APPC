@@ -525,7 +525,14 @@ export default function MassUploadDialog({
           setStats({ total: result.length });
         }
       } else {
-        const data = await response.json();
+        let data;
+        const responseText = await response.text(); // 👈 Read only once
+
+        try {
+          data = JSON.parse(responseText); // Try if it's JSON
+        } catch {
+          data = { message: responseText }; // Not JSON → wrap as message
+        }
         const errMsg = (
           <>
             {data.message}
@@ -610,7 +617,7 @@ export default function MassUploadDialog({
             sx={{ borderRadius: 3 }}
             disabled={selectedRows.length === 0}
           >
-            {updateMode ? "Update" : "Add"}
+            {updateMode && templateLocked ? "Update" : "Add"}
           </Button>,
           <Button
             key="reset"
