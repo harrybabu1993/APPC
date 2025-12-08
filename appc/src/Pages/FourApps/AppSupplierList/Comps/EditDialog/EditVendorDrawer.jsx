@@ -150,20 +150,26 @@ export default function EditVendorDrawer({
       return empty;
     };
 
+    const isValidCWID = (val) => {
+      if (typeof val !== "string") return false;
+      const trimmed = val.trim();
+      // Must have at least one alphanumeric character
+      return trimmed.length > 0 && /[A-Za-z0-9]/.test(trimmed);
+    };
+
     // Helper to format agreementSigned object for display
     const formatAgreementSigned = (agreementData) => {
       if (!agreementData || typeof agreementData !== "object") return "";
-      // Format for "PACE: Yes, DASH: No"
-      const pace = agreementData.pace || "N/A";
-      const dash = agreementData.dash || "N/A";
+      // Normalize in case upstream passes other truthy strings
+      const pace = agreementData.pace === "Yes" ? "Yes" : "No";
+      const dash = agreementData.dash === "Yes" ? "Yes" : "No";
       return `PACE: ${pace}, DASH: ${dash}`;
     };
 
     const parseAgreement = (value, r) => {
-      
       return {
-        pace: r.Pace_CWID ? "Yes" : "No",
-        dash: r.Dash_CWID ? "Yes" : "No",
+        pace: isValidCWID(r.Pace_CWID) ? "Yes" : "No",
+        dash: isValidCWID(r.Dash_CWID) ? "Yes" : "No",
       };
     };
 
