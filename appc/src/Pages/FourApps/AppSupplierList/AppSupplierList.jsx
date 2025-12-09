@@ -695,7 +695,7 @@ export default function AppList() {
                   label: g,
                   value: g,
                 }))}
-                placeholder="Supplier Heirarchy Status"
+                placeholder="Supplier Hierarchy Status"
                 value={filterForm.VendorStatuses}
                 onChange={(val) =>
                   setFilterForm((prev) => ({

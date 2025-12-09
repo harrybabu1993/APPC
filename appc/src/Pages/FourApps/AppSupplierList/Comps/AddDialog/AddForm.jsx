@@ -1905,6 +1905,7 @@ export default forwardRef(function VendorForm(
                     </option>
                   ))}
                 </Box>
+                {/* disabled={user.user_Name === name && user.isFocalWrite} */}
               </FieldRow>
 
               <FieldRow label="Strategy Segment">

@@ -179,7 +179,12 @@ namespace appcAPI.Controllers
                         .Select(row => dataTable.Columns.Cast<DataColumn>()
                             .ToDictionary(col => col.ColumnName, col => row[col])
                         ).ToList();
-                    if (string.IsNullOrWhiteSpace(result) || result == "APPFocal")
+                   
+                    if (result == "APPFocal-Write")
+                    {
+                        dataTable.Columns.Remove("Modefied_By_Focal");
+                    }
+                    else if(string.IsNullOrWhiteSpace(result) || result == "APPFocal")
                     {
 
                         //dataTable.Columns.Remove("Created_By");
@@ -189,10 +194,6 @@ namespace appcAPI.Controllers
                         dataTable.Columns.Remove("Comments");
                         dataTable.Columns.Remove("Modefied_By_Focal");
 
-                    }
-                    else if (result == "APPFocal-Write")
-                    {
-                        dataTable.Columns.Remove("Modefied_By_Focal");
                     }
                     ExportService exportService = new ExportService(_unitOfWork);
                     string fileName = await exportService.CreateExport(dataTable, "APP Supplier List");

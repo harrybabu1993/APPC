@@ -33,6 +33,7 @@ export function getLoginUserDetails() {
       setLoading(false);
       await response.json().then((data) => {
         store.dispatch(actions.setUserDetails(data));
+        // store.dispatch(actions.setUserDetails({...data, user_Name:"Lexie Han"}));
       });
     } else {
       setLoading(false);
@@ -167,10 +168,13 @@ export function InsertUserCount() {
   setLoading(true);
 
   const fetchData = async () => {
-    const response = await fetch(`${Server.URL}${Urls.APPCSupplierList.InsertUserCount}`, {
-      method: "POST",
-      credentials: "include",
-    });
+    const response = await fetch(
+      `${Server.URL}${Urls.APPCSupplierList.InsertUserCount}`,
+      {
+        method: "POST",
+        credentials: "include",
+      }
+    );
 
     if (response.statusText === "OK") {
       setLoading(false);
