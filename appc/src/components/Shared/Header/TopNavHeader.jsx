@@ -62,8 +62,8 @@ const TopNavHeader = memo(() => {
   const id = openEmail ? "contact-popover" : undefined;
 
   // contact details
-  const contactName = "Sophia Li";
-  const contactEmail = "Sophia_Li@amat.com";
+  const contactName = "Ben Zhang";
+  const contactEmail = "Ben_Zhang@amat.com";
   const subject = "APPC Help!";
 
   // screenMode driven by exact window.innerWidth breakpoints
@@ -414,11 +414,8 @@ const TopNavHeader = memo(() => {
                         sx={{ textDecoration: "underline" }}
                       >
                         {contactName}
-                      </Link>
-                      .
-                      <br />
-                      If you want access to add vendor request.
-                      <br />
+                      </Link>{" "}
+                      for any queries.
                       <Typography
                         variant="caption"
                         sx={{
