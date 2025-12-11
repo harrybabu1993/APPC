@@ -1007,8 +1007,9 @@ namespace appcAPI.Controllers
 
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
                 var YesNovalidation = new HashSet<string> { "Yes", "No" };
+                var ConsignedandSeriealizationvalues = new HashSet<string> { "Yes", "No", "N/A, Non-PACE Supplier" };
 
-                var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending" };
+                var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending Sign" };
 
                 var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
 
@@ -1099,14 +1100,14 @@ namespace appcAPI.Controllers
                             return BadRequest($"Invalid Global PACE Eligibility value '{value}' at row {row}. Allowed values: {string.Join(", ", GolbalPcaeeligibleValidation)}");
                         }
 
-                        if (field.Equals("Consigned *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Consigned *", StringComparison.OrdinalIgnoreCase) && !ConsignedandSeriealizationvalues.Contains(value))
                         {
-                            return BadRequest($"Invalid Consigned * value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
+                            return BadRequest($"Invalid Consigned * value '{value}' at row {row}. Allowed values: {string.Join(", ", ConsignedandSeriealizationvalues)}");
                         }
 
-                        if (field.Equals("Serialization Supplier *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Serialization Supplier *", StringComparison.OrdinalIgnoreCase) && !ConsignedandSeriealizationvalues.Contains(value))
                         {
-                            return BadRequest($"Invalid Serialization Supplier* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
+                            return BadRequest($"Invalid Serialization Supplier* value '{value}' at row {row}. Allowed values: {string.Join(", ", ConsignedandSeriealizationvalues)}");
                         }
 
                     }

@@ -59,7 +59,7 @@ export default function EditVendorDrawer({
       const str = String(val).toLowerCase();
       if (str === "completed") return "Completed";
       if (str === "not required") return "Not Required";
-      if (str === "pending") return "Pending";
+      if (str === "pending sign") return "Pending Sign";
       return "";
     };
 
