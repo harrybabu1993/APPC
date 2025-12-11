@@ -12,6 +12,8 @@ using System;
 using OfficeOpenXml;
 using appcAPI.Services;
 using Microsoft.Identity.Client;
+using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Routing.Template;
 
 namespace appcAPI.Controllers
 {
@@ -785,6 +787,7 @@ namespace appcAPI.Controllers
                 var valiPlants = new HashSet<string> { "4060", "4070", "4030", "4020" };
                 var YesNovalidation = new HashSet<string> { "Yes", "No" };
 
+                var ConsignedandSeriealizationvalues = new HashSet<string> { "Yes", "No", "N/A, Non-PACE Supplier" };
                 var GSTAgencyValidation = new HashSet<string> { "Completed", "Not Required", "Pending" };
 
                 var WorkableStatusValidation = new HashSet<string> { "Yes", "No", "No, New Adds on Hold", "Yes, Pending Set Up" };
@@ -878,14 +881,14 @@ namespace appcAPI.Controllers
                             return BadRequest($"Invalid Global PACE Eligibility value '{value}' at row {row}. Allowed values: {string.Join(", ", GolbalPcaeeligibleValidation)}");
                         }
 
-                        if (field.Equals("Consigned *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Consigned *", StringComparison.OrdinalIgnoreCase) && !ConsignedandSeriealizationvalues.Contains(value))
                         {
-                            return BadRequest($"Invalid Consigned* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
+                            return BadRequest($"Invalid Consigned* value '{value}' at row {row}. Allowed values: {string.Join(", ", ConsignedandSeriealizationvalues)}");
                         }
 
-                        if (field.Equals("Serialization Supplier *", StringComparison.OrdinalIgnoreCase) && !YesNovalidation.Contains(value))
+                        if (field.Equals("Serialization Supplier *", StringComparison.OrdinalIgnoreCase) && !ConsignedandSeriealizationvalues.Contains(value))
                         {
-                            return BadRequest($"Invalid Serialization Supplier* value '{value}' at row {row}. Allowed values: {string.Join(", ", YesNovalidation)}");
+                            return BadRequest($"Invalid Serialization Supplier* value '{value}' at row {row}. Allowed values: {string.Join(", ", ConsignedandSeriealizationvalues)}");
                         }
 
                     }
@@ -1479,6 +1482,128 @@ namespace appcAPI.Controllers
             }
         }
 
+
+        [HttpGet("download-template")]
+        public async Task<IActionResult> DownloadTemplate([FromQuery] string type)
+        {
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+            string templateFileName = "";
+            string sheetName = string.Empty; // main sheet
+            string hiddenSheetName = string.Empty; // your template's hidden sheet name
+
+            // Identify template
+            if (type?.ToLower() == "appcontracting")
+            {
+                templateFileName = "Contracting Focal Template.xlsx";
+                sheetName = "Contracting Focal Template";
+                hiddenSheetName = "List for drop down menu";
+            }
+               
+            else if (type?.ToLower() == "appfocal")
+            {
+                templateFileName = "APP Focal Template.xlsx";
+                sheetName = "APP Focal Template";
+                hiddenSheetName = "List for drop down menu ";
+            }
+              
+            else
+                return BadRequest("Invalid template type");
+
+
+
+            FileInfo fileInfo = new FileInfo(_unitOfWork.TemplatePath + @"\" + templateFileName);
+
+            ExcelPackage package = new ExcelPackage(fileInfo);
+
+            ExcelWorksheet hiddenSheet = package.Workbook.Worksheets[hiddenSheetName];
+
+            ExcelWorksheet mainSheet = package.Workbook.Worksheets[sheetName];
+
+
+
+            // Clear old dropdown values
+            // hiddenSheet.Columns[3].Clear();  // Column C
+            //-------------------------------------------------------------------
+            // 1️⃣ APP CONTRACTING FOCAL TEMPLATE
+            //-------------------------------------------------------------------
+            if (type.ToLower() == "appcontracting")
+            {
+                DataTable contractingUsers = await GetAllUserRoles("APPContractingFocal");
+
+
+                // Write values into HiddenSheet COLUMN C
+                for (int i = 0; i < contractingUsers.Rows.Count; i++)
+                    hiddenSheet.Cells[i + 1, 3].Value = contractingUsers.Rows[i]["User_Name"];  // Col C = index 3
+
+               
+
+                // Set dropdown in main sheet column L (L2:L500)
+                var dv = mainSheet.DataValidations.AddListValidation("L2:L500");
+                dv.Formula.ExcelFormula = $"'{hiddenSheetName}'!$C$1:$C${contractingUsers.Rows.Count}";
+            }
+
+            //-------------------------------------------------------------------
+            // 2️⃣ APP FOCAL TEMPLATE
+            //-------------------------------------------------------------------
+            else if (type.ToLower() == "appfocal")
+            {
+                DataTable focalUsers = await GetAllUserRoles("APPFocal");
+              
+
+                // Write values into HiddenSheet COLUMN A
+                for (int i = 0; i < focalUsers.Rows.Count; i++)
+                    hiddenSheet.Cells[i + 1, 1].Value = focalUsers.Rows[i]["User_Name"];  // Col C = index 3
+
+                // Set dropdown in main sheet column C (C2:C500)
+                var dv = mainSheet.DataValidations.AddListValidation("C2:C500");
+                dv.Formula.ExcelFormula = $"'{hiddenSheetName}'!$A$1:$A${focalUsers.Rows.Count}";
+            }
+
+            //-------------------------------------------------------------------
+
+            return File(
+                package.GetAsByteArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                templateFileName
+            );
+        }
+
+
+        [HttpGet]
+        public async Task<DataTable> GetAllUserRoles( string UserRole)
+        {
+            using SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
+            string userID = await _unitOfWork.Users.GetUserID();
+            try
+            {
+                using SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_UserRoles_CRUD]", sqlConnection);
+                sqlCommand.CommandType = CommandType.StoredProcedure;
+                sqlCommand.Parameters.AddWithValue("@flag", UserRole);
+                sqlCommand.Parameters.AddWithValue("@userID", userID);
+                SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
+
+                sqlConnection.Open();
+
+
+                DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
+                string result = outflag?.Value?.ToString();
+
+                if (dataTable != null && dataTable.Rows.Count > 0)
+                {
+                    return dataTable;
+                }
+                else
+                {
+                    throw new Exception("No Data ");
+                }
+              
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
 
     }
 }

@@ -29,7 +29,8 @@ if (builder.Environment.IsDevelopment())
                                 builder.Configuration.GetConnectionString("APPC"),//DataBase Name
                                 builder.Configuration.GetConnectionString("DatabricksDSNQA"),
                                 builder.Configuration.GetValue<string>("ExportPath"),
-                                builder.Configuration.GetValue<string>("UploadPath")
+                                builder.Configuration.GetValue<string>("UploadPath"),
+                                builder.Configuration.GetValue<string>("TemplatePath")
                                 ));
 }
 else
@@ -39,7 +40,8 @@ else
                                 builder.Configuration.GetConnectionString("APPC"),
                                 builder.Configuration.GetConnectionString("DatabricksDSN"),
                                 builder.Configuration.GetValue<string>("ExportPath"),
-                                builder.Configuration.GetValue<string>("UploadPath")
+                                builder.Configuration.GetValue<string>("UploadPath"),
+                                builder.Configuration.GetValue<string>("TemplatePath")
                                 ));
 }
 builder.Services.AddMvc();

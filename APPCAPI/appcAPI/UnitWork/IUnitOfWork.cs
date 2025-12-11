@@ -8,6 +8,8 @@ namespace appcAPI.UnitWork
         string DatabricksDSN { get; }
         string ExportPath { get; }
         string UploadPath { get; }
+
+        string TemplatePath { get; }
         IUserRespository Users { get; }
         IDBRepository DB { get; }
     }
