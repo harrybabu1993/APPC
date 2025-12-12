@@ -62,8 +62,11 @@ const TopNavHeader = memo(() => {
   const id = openEmail ? "contact-popover" : undefined;
 
   // contact details
-  const contactName = "Lexie Han and Ben Zhang";
-  const contactEmail = "Ben_Zhang@amat.com;Lexie_Han@amat.com";
+  const contactName1 = "Lexie Han";
+  const contactName2 = "Ben Zhang";
+  const contactEmail1 = "Lexie_Han@amat.com";
+  const contactEmail2 = "Ben_Zhang@amat.com";
+
   const subject = "APPC Help!";
 
   // screenMode driven by exact window.innerWidth breakpoints
@@ -416,7 +419,7 @@ const openPdf = () => {
                     >
                       Please contact{" "}
                       <Link
-                        href={`mailto:${contactEmail}?subject=${encodeURIComponent(
+                        href={`mailto:${contactEmail1}?subject=${encodeURIComponent(
                           subject
                         )}`}
                         underline="hover"
@@ -424,7 +427,18 @@ const openPdf = () => {
                         color="primary"
                         sx={{ textDecoration: "underline" }}
                       >
-                        {contactName}
+                        {contactName1}
+                      </Link>{" "} and {" "}
+                       <Link
+                        href={`mailto:${contactEmail2}?subject=${encodeURIComponent(
+                          subject
+                        )}`}
+                        underline="hover"
+                        fontWeight={600}
+                        color="primary"
+                        sx={{ textDecoration: "underline" }}
+                      >
+                        {contactName2}
                       </Link>{" "}
                       for any queries.
                       <Typography
