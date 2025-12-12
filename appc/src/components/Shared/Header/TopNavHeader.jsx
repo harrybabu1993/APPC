@@ -62,8 +62,8 @@ const TopNavHeader = memo(() => {
   const id = openEmail ? "contact-popover" : undefined;
 
   // contact details
-  const contactName = "Ben Zhang";
-  const contactEmail = "Ben_Zhang@amat.com";
+  const contactName = "Lexie Han and Ben Zhang";
+  const contactEmail = "Ben_Zhang@amat.com;Lexie_Han@amat.com";
   const subject = "APPC Help!";
 
   // screenMode driven by exact window.innerWidth breakpoints
@@ -74,6 +74,12 @@ const TopNavHeader = memo(() => {
     if (w >= 1422) return "adminOnly";
     return "moreOnly";
   });
+
+// Using window.open (preferred for a new tab)
+const openPdf = () => {
+  // This will open the PDF in a new tab
+  window.open('./APP_Supplier_List_User_Guide.pdf', '_blank', 'noopener,noreferrer');
+};
 
   useEffect(() => {
     const onResize = () => {
@@ -116,10 +122,12 @@ const TopNavHeader = memo(() => {
     moreMenuItems.push(
       <MenuItem
         key="userguide"
-        onClick={() => {
-          setOpenSnackbar(true);
-          handleMoreClose();
-        }}
+        // onClick={() => {
+        //   // setOpenSnackbar(true);
+        //   // handleMoreClose();
+           
+        // }}
+        onClick={openPdf}
       >
         <ListItemIcon>
           <HelpOutlineIcon fontSize="small" />
@@ -136,6 +144,8 @@ const TopNavHeader = memo(() => {
             setAdminOpen(true);
             handleMoreClose();
           }}
+
+         
         >
           <ListItemIcon>
             <AdminPanelSettings fontSize="small" />
@@ -285,10 +295,11 @@ const TopNavHeader = memo(() => {
                           label="User Guide"
                           Icon={HelpOutlineIcon}
                           size="sm"
-                          onClick={() => {
-                            setOpenSnackbar(true);
-                            setTimeout(() => setOpenSnackbar(false), 3000);
-                          }}
+                          // onClick={() => {
+                          //   setOpenSnackbar(true);
+                          //   setTimeout(() => setOpenSnackbar(false), 3000);
+                          // }}
+                          onClick={openPdf}
                           sx={{
                             width: "3rem",
                             color: "#ffffffce",

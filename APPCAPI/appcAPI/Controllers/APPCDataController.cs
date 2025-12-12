@@ -1484,8 +1484,8 @@ namespace appcAPI.Controllers
         }
 
 
-        [HttpGet("download-template")]
-        public async Task<IActionResult> DownloadTemplate([FromQuery] string type)
+        [HttpGet("{type}")]
+        public async Task<IActionResult> DownloadTemplate(string type)
         {
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
@@ -1565,7 +1565,7 @@ namespace appcAPI.Controllers
 
             return File(
                 package.GetAsByteArray(),
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "application/octet-stream",
                 templateFileName
             );
         }

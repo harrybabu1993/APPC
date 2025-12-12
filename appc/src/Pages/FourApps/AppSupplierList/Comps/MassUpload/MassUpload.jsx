@@ -339,6 +339,120 @@ export default function MassUploadDialog({
     }
   };
 
+
+    const DownloadContractingFocalTemplate = async () => {
+    
+    // setFetching(true);
+
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.DownloadTemplate}/${"appcontracting"}`,
+        {
+          method: "GET",
+          credentials: "include",
+        }
+      );
+
+      if (response.ok) {
+        response.blob().then((blob) => {
+          console.log(blob);
+          if (blob.type === "application/octet-stream") {
+            let url = window.URL.createObjectURL(blob);
+            let a = document.createElement("a");
+            a.href = url;
+            a.download = "Contracting Focal Template.xlsx";
+            a.click();
+          } else {
+            setNotification({
+              open: true,
+              message: "Some error occured.",
+              type: "error",
+            });
+          }
+        });
+       
+      } else {
+        let data;
+        const responseText = await response.text(); // 👈 Read only once
+
+        try {
+          data = JSON.parse(responseText); // Try if it's JSON
+        } catch {
+          data = { message: responseText }; // Not JSON → wrap as message
+        }
+       
+        
+      }
+    } catch (err) {
+      console.error("Upload error:", err);
+      setNotification({
+        open: true,
+        message: err.message || "Something went wrong during upload.",
+        type: "error",
+      });
+    } finally {
+      setFetching(false);
+    }
+  };
+
+
+
+
+      const DownloadAPPFocalTemplate = async () => {
+    
+    // setFetching(true);
+
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.DownloadTemplate}/${"appfocal"}`,
+        {
+          method: "GET",
+          credentials: "include",
+        }
+      );
+
+      if (response.ok) {
+        response.blob().then((blob) => {
+          console.log(blob);
+          if (blob.type === "application/octet-stream") {
+            let url = window.URL.createObjectURL(blob);
+            let a = document.createElement("a");
+            a.href = url;
+            a.download = "APP Focal Template.xlsx";
+            a.click();
+          } else {
+            setNotification({
+              open: true,
+              message: "Some error occured.",
+              type: "error",
+            });
+          }
+        });
+       
+      } else {
+        let data;
+        const responseText = await response.text(); // 👈 Read only once
+
+        try {
+          data = JSON.parse(responseText); // Try if it's JSON
+        } catch {
+          data = { message: responseText }; // Not JSON → wrap as message
+        }
+       
+        
+      }
+    } catch (err) {
+      console.error("Upload error:", err);
+      setNotification({
+        open: true,
+        message: err.message || "Something went wrong during upload.",
+        type: "error",
+      });
+    } finally {
+      setFetching(false);
+    }
+  };
+
   //---------------------------MassUpload ADD --------------------------------------//
   const handleAddSelected = async () => {
     if (!selectedRows.length) return;
@@ -361,17 +475,9 @@ export default function MassUploadDialog({
       );
       if (response.ok) {
         setLoading(false);
-        response.text().then((text) => {
-          setNotification({ open: true, message: text, type: "success" });
-        });
-        handleClose();
-        handleReset();
-        GetAPPCSupplierList();
+      
       } else {
-        setLoading(false);
-        response.text().then((text) => {
-          setNotification({ open: true, message: text, type: "error" });
-        });
+   
       }
     } catch (error) {
       console.error(error);
@@ -758,11 +864,12 @@ export default function MassUploadDialog({
                           color="primary"
                         />
                         <MuiLink
-                          href="./Files/Contracting Focal Template.xlsx"
-                          download="Contracting Focal Template.xlsx"
+                          //href="./Files/Contracting Focal Template.xlsx"
+                          onClick={DownloadContractingFocalTemplate}
+                          // download="Contracting Focal Template.xlsx"
                           underline="always"
                           color="primary.main"
-                          sx={{ fontWeight: 600, fontSize: 12 }}
+                          sx={{ fontWeight: 600, fontSize: 12 ,cursor:"pointer"}}
                         >
                           Contracting Focal Template
                         </MuiLink>
@@ -791,16 +898,7 @@ export default function MassUploadDialog({
                             }
                           />
                           <MuiLink
-                            href={
-                              selectedTemplate === "Contracting"
-                                ? "./Files/Contracting Focal Template.xlsx"
-                                : undefined
-                            }
-                            download={
-                              selectedTemplate === "Contracting"
-                                ? "Contracting Focal Template.xlsx"
-                                : undefined
-                            }
+                             onClick={DownloadContractingFocalTemplate}
                             underline="always"
                             color={
                               selectedTemplate &&
@@ -809,6 +907,7 @@ export default function MassUploadDialog({
                                 : "primary.main"
                             }
                             sx={{
+                              cursor:"pointer",
                               fontWeight: 600,
                               fontSize: 12,
                               pointerEvents:
@@ -843,16 +942,7 @@ export default function MassUploadDialog({
                             }
                           />
                           <MuiLink
-                            href={
-                              selectedTemplate === "APP"
-                                ? "./Files/APP Focal Template.xlsx"
-                                : undefined
-                            }
-                            download={
-                              selectedTemplate === "APP"
-                                ? "APP Focal Template.xlsx"
-                                : undefined
-                            }
+                            onClick={DownloadAPPFocalTemplate}
                             underline="always"
                             color={
                               selectedTemplate && selectedTemplate !== "APP"
@@ -860,6 +950,7 @@ export default function MassUploadDialog({
                                 : "primary.main"
                             }
                             sx={{
+                              cursor:"pointer",
                               fontWeight: 600,
                               fontSize: 12,
                               pointerEvents:
@@ -881,11 +972,12 @@ export default function MassUploadDialog({
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <DownloadOutlinedIcon fontSize="small" color="primary" />
                     <MuiLink
-                      href="./Files/Contracting Focal Template.xlsx"
-                      download="Contracting Focal Template.xlsx"
+                      // href="./Files/Contracting Focal Template.xlsx"
+                      // download="Contracting Focal Template.xlsx"
+                       onClick={DownloadContractingFocalTemplate}
                       underline="always"
                       color="primary.main"
-                      sx={{ fontWeight: 600, fontSize: 12 }}
+                      sx={{ fontWeight: 600, fontSize: 12 ,cursor:"pointer"}}
                     >
                       Contracting Focal Template
                     </MuiLink>
@@ -897,11 +989,12 @@ export default function MassUploadDialog({
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <DownloadOutlinedIcon fontSize="small" color="primary" />
                     <MuiLink
-                      href="./Files/APP Focal Template.xlsx"
-                      download="APP Focal Template.xlsx"
+                      // href="./Files/APP Focal Template.xlsx"
+                      // download="APP Focal Template.xlsx"
+                      onClick={DownloadAPPFocalTemplate}
                       underline="always"
                       color="primary.main"
-                      sx={{ fontWeight: 600, fontSize: 12 }}
+                      sx={{ fontWeight: 600, fontSize: 12 ,cursor:"pointer"}}
                     >
                       APP Focal Template
                     </MuiLink>

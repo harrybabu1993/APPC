@@ -18,6 +18,7 @@ export const Urls = {
     APPFUpdateValidation: "APPCData/APPFUpdateValidation",
     DownloadExport: "APPCData/DownloadExport",
     InsertUserCount:"APPCData/InsertUserCount",
+    DownloadTemplate:"APPCData/DownloadTemplate"
   },
   Admin: {
     GetEmployeeDetails: "Admin/GetEmployeeDetails",
