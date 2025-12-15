@@ -302,6 +302,10 @@ export default function AppList() {
   };
 
   const handleEnterBulkMode = () => {
+    if (tableRef.current) {
+      tableRef.current.clearSelection();
+    }
+
     setBulkMode(true);
   };
 
@@ -335,6 +339,7 @@ export default function AppList() {
   };
 
   const handleToggleDeactivated = () => {
+    // localStorage.removeItem("lastUpdatedRowID");
     setQuickFilter((prev) => ({
       ...prev,
       isDeactive: !prev.isDeactive,
