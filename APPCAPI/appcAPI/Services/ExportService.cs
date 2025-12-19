@@ -48,7 +48,7 @@ namespace appcAPI.Services
             dic.Add("PACT Yes/No", "Pact");
             dic.Add("Contracting Comment", "Comments");
             dic.Add("APP Focal", "App_Focal");
-            dic.Add("Supplier APP Eligibility", "Supplier_Status_Eligibility");
+            dic.Add("Supplier Hierarchy Status Eligibility", "Supplier_Status_Eligibility");
             dic.Add("Supplier Hierarchy Status", "VendorStatus");
             dic.Add("Strategy Segment", "Strategy_Segment");
             dic.Add("Created By", "Created_By");

@@ -497,7 +497,7 @@ export const columnDefs = (GetAPPCSupplierList, user) => {
       floatingFilter: true,
     },
     {
-      headerName: "Supplier APP Eligibility",
+      headerName: "Supplier Hierarchy Status Eligibility",
       field: "Supplier_Status_Eligibility",
       cellStyle: singleLineStyle,
       minWidth: headerMinWidth("APP Eligibility"),

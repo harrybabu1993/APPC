@@ -1286,8 +1286,8 @@ export default forwardRef(function VendorForm(
                             <option value="Eligible but not onboarded">
                               Eligible but not onboarded
                             </option>
-                            <option value="Not Eligible,POR not aligned">
-                              Not Eligible,POR not aligned
+                            <option value="Not Eligible, POR not aligned">
+                              Not Eligible, POR not aligned
                             </option>
                             <option value="N/A, Non-PACE Supplier">
                               N/A, Non-PACE Supplier

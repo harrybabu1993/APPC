@@ -85,7 +85,7 @@ export default function AppList() {
   const globalPaceOptions = [
     "Eligible",
     "Eligible but not onboarded",
-    "Not Eligible,POR not aligned",
+    "Not Eligible, POR not aligned",
     "N/A, Non-PACE Supplier",
   ];
   const panelRef = useRef(null);
