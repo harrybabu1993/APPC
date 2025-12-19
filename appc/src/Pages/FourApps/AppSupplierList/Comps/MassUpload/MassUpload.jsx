@@ -82,7 +82,7 @@ export default function MassUploadDialog({
       (updateMode && selectedTemplate === "APP" && user.isAdmin) ||
       user.isFocalWrite
     ) {
-      handleUpdateMassUpload();
+      handleUpdateFocalMassUpload();
     }
     setConfirmOpen(false);
   };
@@ -339,14 +339,14 @@ export default function MassUploadDialog({
     }
   };
 
-
-    const DownloadContractingFocalTemplate = async () => {
-    
+  const DownloadContractingFocalTemplate = async () => {
     // setFetching(true);
 
     try {
       const response = await fetch(
-        `${Server.URL}${Urls.APPCSupplierList.DownloadTemplate}/${"appcontracting"}`,
+        `${Server.URL}${
+          Urls.APPCSupplierList.DownloadTemplate
+        }/${"appcontracting"}`,
         {
           method: "GET",
           credentials: "include",
@@ -370,7 +370,6 @@ export default function MassUploadDialog({
             });
           }
         });
-       
       } else {
         let data;
         const responseText = await response.text(); // 👈 Read only once
@@ -380,8 +379,6 @@ export default function MassUploadDialog({
         } catch {
           data = { message: responseText }; // Not JSON → wrap as message
         }
-       
-        
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -395,11 +392,7 @@ export default function MassUploadDialog({
     }
   };
 
-
-
-
-      const DownloadAPPFocalTemplate = async () => {
-    
+  const DownloadAPPFocalTemplate = async () => {
     // setFetching(true);
 
     try {
@@ -428,7 +421,6 @@ export default function MassUploadDialog({
             });
           }
         });
-       
       } else {
         let data;
         const responseText = await response.text(); // 👈 Read only once
@@ -438,8 +430,6 @@ export default function MassUploadDialog({
         } catch {
           data = { message: responseText }; // Not JSON → wrap as message
         }
-       
-        
       }
     } catch (err) {
       console.error("Upload error:", err);
@@ -475,9 +465,7 @@ export default function MassUploadDialog({
       );
       if (response.ok) {
         setLoading(false);
-      
       } else {
-   
       }
     } catch (error) {
       console.error(error);
@@ -571,6 +559,46 @@ export default function MassUploadDialog({
     try {
       const response = await fetch(
         `${Server.URL}${Urls.APPCSupplierList.UpdateMassUpload}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          credentials: "include",
+        }
+      );
+      if (response.ok) {
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "success" });
+        });
+        handleClose();
+        handleReset();
+        GetAPPCSupplierList();
+      } else {
+        response.text().then((text) => {
+          setNotification({ open: true, message: text, type: "error" });
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      setNotification({ open: true, message: error.message, type: "error" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  //----------------------APP Foal Update----------------------------//
+  const handleUpdateFocalMassUpload = async () => {
+    if (!selectedRows.length) return;
+
+    const body = {
+      TempIds: selectedRows?.map((row) => row.Temp_Id).join("|"),
+      GUID: selectedRows?.map((row) => row.GUID)[0],
+    };
+
+    setLoading(true);
+    try {
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.UpdateAPPFocalMassUpload}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -723,7 +751,7 @@ export default function MassUploadDialog({
             sx={{ borderRadius: 3 }}
             disabled={selectedRows.length === 0}
           >
-            {updateMode && templateLocked ? "Update" : "Add"}
+            {updateMode ? "Update" : "Add"}
           </Button>,
           <Button
             key="reset"
@@ -869,7 +897,11 @@ export default function MassUploadDialog({
                           // download="Contracting Focal Template.xlsx"
                           underline="always"
                           color="primary.main"
-                          sx={{ fontWeight: 600, fontSize: 12 ,cursor:"pointer"}}
+                          sx={{
+                            fontWeight: 600,
+                            fontSize: 12,
+                            cursor: "pointer",
+                          }}
                         >
                           Contracting Focal Template
                         </MuiLink>
@@ -898,7 +930,7 @@ export default function MassUploadDialog({
                             }
                           />
                           <MuiLink
-                             onClick={DownloadContractingFocalTemplate}
+                            onClick={DownloadContractingFocalTemplate}
                             underline="always"
                             color={
                               selectedTemplate &&
@@ -907,7 +939,7 @@ export default function MassUploadDialog({
                                 : "primary.main"
                             }
                             sx={{
-                              cursor:"pointer",
+                              cursor: "pointer",
                               fontWeight: 600,
                               fontSize: 12,
                               pointerEvents:
@@ -950,7 +982,7 @@ export default function MassUploadDialog({
                                 : "primary.main"
                             }
                             sx={{
-                              cursor:"pointer",
+                              cursor: "pointer",
                               fontWeight: 600,
                               fontSize: 12,
                               pointerEvents:
@@ -974,10 +1006,10 @@ export default function MassUploadDialog({
                     <MuiLink
                       // href="./Files/Contracting Focal Template.xlsx"
                       // download="Contracting Focal Template.xlsx"
-                       onClick={DownloadContractingFocalTemplate}
+                      onClick={DownloadContractingFocalTemplate}
                       underline="always"
                       color="primary.main"
-                      sx={{ fontWeight: 600, fontSize: 12 ,cursor:"pointer"}}
+                      sx={{ fontWeight: 600, fontSize: 12, cursor: "pointer" }}
                     >
                       Contracting Focal Template
                     </MuiLink>
@@ -994,7 +1026,7 @@ export default function MassUploadDialog({
                       onClick={DownloadAPPFocalTemplate}
                       underline="always"
                       color="primary.main"
-                      sx={{ fontWeight: 600, fontSize: 12 ,cursor:"pointer"}}
+                      sx={{ fontWeight: 600, fontSize: 12, cursor: "pointer" }}
                     >
                       APP Focal Template
                     </MuiLink>
