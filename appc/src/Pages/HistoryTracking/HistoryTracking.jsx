@@ -143,9 +143,9 @@ const HistoryTracking = ({ open, onClose }) => {
       maxWidth={false}
       PaperProps={{
         sx: {
-          width: "80vw",
-          height: "80vh",
-          maxWidth: "80vw",
+          width: "85vw",
+          height: "85vh",
+          maxWidth: "85vw",
           borderRadius: 2,
           bgcolor: theme.palette.custom?.paleBlue ?? "#e0f4fb",
         },
@@ -202,7 +202,7 @@ const HistoryTracking = ({ open, onClose }) => {
                   onChange={(event) => setQuery(event.target.value)}
                   fullWidth
                   multiline
-                  minRows={2}
+                  minRows={3}
                   maxRows={5}
                   error={Boolean(error)}
                   helperText={error || "Example: 0123456789, 9876543210"}
