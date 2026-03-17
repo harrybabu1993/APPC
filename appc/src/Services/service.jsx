@@ -49,6 +49,44 @@ export function getLoginUserDetails() {
   });
 }
 
+export async function getUserChangeLog(uniqueIds) {
+  if (!uniqueIds || uniqueIds.length === 0) return [];
+
+  setLoading(true);
+  try {
+    const response = await fetch(
+      `${Server.URL}${Urls.APPCSupplierList.GetUserChangeLog}`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ UniqueIds: uniqueIds }),
+      }
+    );
+
+    if (response.ok) {
+      const data = await response.json();
+      return Array.isArray(data) ? data : [];
+    }
+
+    const text = await response.text();
+    setNotification({
+      open: true,
+      message: text || "Failed to fetch change log.",
+      type: "error",
+    });
+    return [];
+  } catch (error) {
+    console.error(error);
+    setNotification({ open: true, message: error.message, type: "error" });
+    return [];
+  } finally {
+    setLoading(false);
+  }
+}
+
 export function UpdateStatus(newStatus, uniqueIDs, GetAPPCSupplierList) {
   if (!uniqueIDs) return;
 

@@ -32,6 +32,8 @@ import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import useUser from "../../../UserProvider/useUser";
 import AdminPage from "../../../Pages/Admin/Admin";
 import { AdminPanelSettings } from "@mui/icons-material";
+import TrackChangesIcon from "@mui/icons-material/TrackChanges";
+import HistoryTracking from "../../../Pages/HistoryTracking/HistoryTracking";
 import { useLocation, useNavigate } from "react-router";
 
 const tabNames = [
@@ -51,7 +53,9 @@ const TopNavHeader = memo(() => {
   const fullPath = useLocation().pathname.split("/");
   const location = fullPath[fullPath.length - 1].toLowerCase();
   const [adminOpen, setAdminOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [trackMenuAnchorEl, setTrackMenuAnchorEl] = useState(null);
 
   const [anchorEl, setAnchorEl] = useState(null);
 
@@ -60,6 +64,23 @@ const TopNavHeader = memo(() => {
 
   const openEmail = Boolean(anchorEl);
   const id = openEmail ? "contact-popover" : undefined;
+
+  const handleTrackChanges = () => {
+    setHistoryOpen(true);
+  };
+
+  const handleTrackMenuOpen = (event) => {
+    setTrackMenuAnchorEl(event.currentTarget);
+  };
+
+  const handleTrackMenuClose = () => {
+    setTrackMenuAnchorEl(null);
+  };
+
+  const handleTrackInProgress = () => {
+    setOpenSnackbar(true);
+    handleTrackMenuClose();
+  };
 
   // contact details
   const contactName1 = "Lexie Han";
@@ -78,11 +99,15 @@ const TopNavHeader = memo(() => {
     return "moreOnly";
   });
 
-// Using window.open (preferred for a new tab)
-const openPdf = () => {
-  // This will open the PDF in a new tab
-  window.open('./APP_Supplier_List_User_Guide.pdf', '_blank', 'noopener,noreferrer');
-};
+  // Using window.open (preferred for a new tab)
+  const openPdf = () => {
+    // This will open the PDF in a new tab
+    window.open(
+      "./APP_Supplier_List_User_Guide.pdf",
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
 
   useEffect(() => {
     const onResize = () => {
@@ -120,7 +145,7 @@ const openPdf = () => {
           <Email fontSize="small" />
         </ListItemIcon>
         <ListItemText>Contact</ListItemText>
-      </MenuItem>
+      </MenuItem>,
     );
     moreMenuItems.push(
       <MenuItem
@@ -128,7 +153,7 @@ const openPdf = () => {
         // onClick={() => {
         //   // setOpenSnackbar(true);
         //   // handleMoreClose();
-           
+
         // }}
         onClick={openPdf}
       >
@@ -136,7 +161,7 @@ const openPdf = () => {
           <HelpOutlineIcon fontSize="small" />
         </ListItemIcon>
         <ListItemText>User Guide</ListItemText>
-      </MenuItem>
+      </MenuItem>,
     );
   } else if (screenMode === "moreOnly") {
     if (user?.isAdmin || user?.isFocalWrite) {
@@ -147,14 +172,26 @@ const openPdf = () => {
             setAdminOpen(true);
             handleMoreClose();
           }}
-
-         
         >
           <ListItemIcon>
             <AdminPanelSettings fontSize="small" />
           </ListItemIcon>
           <ListItemText>Admin</ListItemText>
-        </MenuItem>
+        </MenuItem>,
+      );
+      moreMenuItems.push(
+        <MenuItem
+          key="changelog"
+          onClick={(event) => {
+            handleTrackMenuOpen(event);
+            handleMoreClose();
+          }}
+        >
+          <ListItemIcon>
+            <TrackChangesIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Track Log</ListItemText>
+        </MenuItem>,
       );
     }
     moreMenuItems.push(
@@ -169,7 +206,7 @@ const openPdf = () => {
           <HelpOutlineIcon fontSize="small" />
         </ListItemIcon>
         <ListItemText>User Guide</ListItemText>
-      </MenuItem>
+      </MenuItem>,
     );
     moreMenuItems.push(
       <MenuItem
@@ -183,7 +220,7 @@ const openPdf = () => {
           <Email fontSize="small" />
         </ListItemIcon>
         <ListItemText>Contact</ListItemText>
-      </MenuItem>
+      </MenuItem>,
     );
   }
 
@@ -312,19 +349,34 @@ const openPdf = () => {
                           }}
                         />
                         {(user?.isAdmin || user?.isFocalWrite) && (
-                          <IconLabelButton
-                            label="Admin"
-                            Icon={AdminPanelSettings}
-                            size="sm"
-                            sx={{
-                              width: "3rem",
-                              color: "#ffffffce",
-                              transition: "background-color 120ms ease",
-                              "&:hover": { color: "#fff" },
-                              "&:active": { color: "#fff", opacity: 0.9 },
-                            }}
-                            onClick={() => setAdminOpen(true)}
-                          />
+                          <>
+                            <IconLabelButton
+                              label="Admin"
+                              Icon={AdminPanelSettings}
+                              size="sm"
+                              sx={{
+                                width: "3rem",
+                                color: "#ffffffce",
+                                transition: "background-color 120ms ease",
+                                "&:hover": { color: "#fff" },
+                                "&:active": { color: "#fff", opacity: 0.9 },
+                              }}
+                              onClick={() => setAdminOpen(true)}
+                            />
+                            <IconLabelButton
+                              label="Track Log"
+                              Icon={TrackChangesIcon}
+                              size="sm"
+                              sx={{
+                                width: "3rem",
+                                color: "#ffffffce",
+                                transition: "background-color 120ms ease",
+                                "&:hover": { color: "#fff" },
+                                "&:active": { color: "#fff", opacity: 0.9 },
+                              }}
+                              onClick={handleTrackMenuOpen}
+                            />
+                          </>
                         )}
                       </>
                     )}
@@ -332,19 +384,34 @@ const openPdf = () => {
                     {screenMode === "adminOnly" && (
                       <>
                         {user?.isAdmin || user?.isFocalWrite ? (
-                          <IconLabelButton
-                            label="Admin"
-                            Icon={AdminPanelSettings}
-                            onClick={() => setAdminOpen(true)}
-                            size="sm"
-                            sx={{
-                              width: "3rem",
-                              color: "#ffffffce",
-                              transition: "background-color 120ms ease",
-                              "&:hover": { color: "#fff" },
-                              "&:active": { color: "#fff", opacity: 0.9 },
-                            }}
-                          />
+                          <>
+                            <IconLabelButton
+                              label="Admin"
+                              Icon={AdminPanelSettings}
+                              onClick={() => setAdminOpen(true)}
+                              size="sm"
+                              sx={{
+                                width: "3rem",
+                                color: "#ffffffce",
+                                transition: "background-color 120ms ease",
+                                "&:hover": { color: "#fff" },
+                                "&:active": { color: "#fff", opacity: 0.9 },
+                              }}
+                            />
+                            <IconLabelButton
+                              label="Track Log"
+                              Icon={TrackChangesIcon}
+                              onClick={handleTrackMenuOpen}
+                              size="sm"
+                              sx={{
+                                width: "3rem",
+                                color: "#ffffffce",
+                                transition: "background-color 120ms ease",
+                                "&:hover": { color: "#fff" },
+                                "&:active": { color: "#fff", opacity: 0.9 },
+                              }}
+                            />
+                          </>
                         ) : null}
                         <IconLabelButton
                           label="More"
@@ -420,7 +487,7 @@ const openPdf = () => {
                       Please contact{" "}
                       <Link
                         href={`mailto:${contactEmail1}?subject=${encodeURIComponent(
-                          subject
+                          subject,
                         )}`}
                         underline="hover"
                         fontWeight={600}
@@ -428,10 +495,11 @@ const openPdf = () => {
                         sx={{ textDecoration: "underline" }}
                       >
                         {contactName1}
-                      </Link>{" "} and {" "}
-                       <Link
+                      </Link>{" "}
+                      and{" "}
+                      <Link
                         href={`mailto:${contactEmail2}?subject=${encodeURIComponent(
-                          subject
+                          subject,
                         )}`}
                         underline="hover"
                         fontWeight={600}
@@ -459,6 +527,7 @@ const openPdf = () => {
                     open={openSnackbar}
                     autoHideDuration={5000}
                     anchorOrigin={{ vertical: "top", horizontal: "center" }}
+                    onClose={() => setOpenSnackbar(false)}
                   >
                     <Alert severity="info" sx={{ width: "100%" }}>
                       Development In Progress...
@@ -590,6 +659,83 @@ const openPdf = () => {
               onClose={() => setAdminOpen(false)}
               currentUserRole={user?.role}
             />
+            <HistoryTracking
+              open={historyOpen}
+              onClose={() => setHistoryOpen(false)}
+            />
+            <Menu
+              anchorEl={trackMenuAnchorEl}
+              open={Boolean(trackMenuAnchorEl)}
+              onClose={handleTrackMenuClose}
+              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+              transformOrigin={{ vertical: "top", horizontal: "right" }}
+              PaperProps={{
+                sx: {
+                  borderRadius: 2,
+                  mt: 1,
+                  minWidth: 260,
+                  boxShadow: "0 12px 24px rgba(0, 0, 0, 0.12)",
+                  border: "1px solid rgba(255, 255, 255, 0.12)",
+                  backdropFilter: "blur(6px)",
+                },
+              }}
+            >
+              <MenuItem
+                onClick={handleTrackInProgress}
+                sx={{
+                  borderRadius: 1,
+                  mx: 1,
+                  my: 0.5,
+                  "&:hover": {
+                    bgcolor: "rgba(9, 98, 132, 0.08)",
+                  },
+                }}
+              >
+                <ListItemText>APP Contracting Log</ListItemText>
+              </MenuItem>
+              <MenuItem
+                onClick={handleTrackInProgress}
+                sx={{
+                  borderRadius: 1,
+                  mx: 1,
+                  my: 0.5,
+                  "&:hover": {
+                    bgcolor: "rgba(9, 98, 132, 0.08)",
+                  },
+                }}
+              >
+                <ListItemText>PACE Contracting Log</ListItemText>
+              </MenuItem>
+              <MenuItem
+                onClick={handleTrackInProgress}
+                sx={{
+                  borderRadius: 1,
+                  mx: 1,
+                  my: 0.5,
+                  "&:hover": {
+                    bgcolor: "rgba(9, 98, 132, 0.08)",
+                  },
+                }}
+              >
+                <ListItemText>DASH Contracting Log</ListItemText>
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  handleTrackChanges();
+                  handleTrackMenuClose();
+                }}
+                sx={{
+                  borderRadius: 1,
+                  mx: 1,
+                  my: 0.5,
+                  "&:hover": {
+                    bgcolor: "rgba(9, 98, 132, 0.12)",
+                  },
+                }}
+              >
+                <ListItemText>APP Supplier List Log</ListItemText>
+              </MenuItem>
+            </Menu>
           </Stack>
         </Toolbar>
       </AppBar>

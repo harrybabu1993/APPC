@@ -20,6 +20,7 @@ export const Urls = {
     InsertUserCount: "APPCData/InsertUserCount",
     DownloadTemplate: "APPCData/DownloadTemplate",
     UpdateAPPFocalMassUpload: "APPCData/UpdateAPPFocalMassUpload",
+    GetUserChangeLog: "APPCData/GetUserChangeLog",
   },
   Admin: {
     GetEmployeeDetails: "Admin/GetEmployeeDetails",

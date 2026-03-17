@@ -211,7 +211,7 @@ namespace appcAPI.Controllers
                 }
                 else if (!string.IsNullOrWhiteSpace(result))
                 {
-                    return BadRequest(result);
+                    return BadRequest("No supplier data found.");
                 }
                 else
                 {
@@ -1665,5 +1665,59 @@ namespace appcAPI.Controllers
             }
         }
 
+
+        [HttpPost]
+        public async Task<IActionResult> GetUserChangeLog([FromBody] UserChangeLogRequest request)
+        {
+            if (request == null || request.UniqueIds == null || !request.UniqueIds.Any())
+            {
+                return BadRequest("At least one UniqueId is required.");
+            }
+
+            using SqlConnection sqlConnection = new SqlConnection(_unitOfWork.SqlConnectionString);
+            try
+            {
+                using SqlCommand sqlCommand = new SqlCommand("[dbo].[USP_APPC_GetUserChangeLog]", sqlConnection);
+                sqlCommand.CommandType = CommandType.StoredProcedure;
+                
+                sqlCommand.Parameters.AddWithValue("@UniqueIDs", request.UniqueIds != null && request.UniqueIds.Any()
+                    ? string.Join("|", request.UniqueIds)
+                    : (object)DBNull.Value);
+                sqlCommand.Parameters.AddWithValue("@flag", 1);
+
+                SqlParameter outflag = sqlCommand.Parameters.Add("@outflag", SqlDbType.NVarChar, 4000);
+                outflag.Direction = ParameterDirection.Output;
+
+                await sqlConnection.OpenAsync();
+                DataTable dataTable = await _unitOfWork.DB.GetDataTable(sqlCommand);
+                string result = outflag?.Value?.ToString();
+
+                if (dataTable != null && dataTable.Rows.Count > 0)
+                {
+                    var changeLogData = dataTable.AsEnumerable()
+                        .Select(row => dataTable.Columns.Cast<DataColumn>()
+                            .ToDictionary(col => col.ColumnName, col => row[col])
+                        ).ToList();
+
+                    return Ok(changeLogData);
+                }
+                else if (!string.IsNullOrWhiteSpace(result))
+                {
+                    return BadRequest(result);
+                }
+                else
+                {
+                    return NotFound("No change log data found for the specified UniqueId(s).");
+                }
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred while fetching change log data: {ex.Message}");
+            }
+            finally
+            {
+                sqlConnection.Close();
+            }
+        }
     }
 }
