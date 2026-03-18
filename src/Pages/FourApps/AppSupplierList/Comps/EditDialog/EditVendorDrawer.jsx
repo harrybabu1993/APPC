@@ -1,0 +1,373 @@
+import React, { useRef, useState, useMemo, useEffect } from "react";
+import BigDrawer from "../../../../../components/Shared/BigDrawer";
+import VendorForm from "../AddDialog/AddForm";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Typography,
+} from "@mui/material";
+import ReviewEditChangesDialog from "./ReviewEditChangesDialog";
+import { Urls } from "../../../../../../public/Environment/Urls";
+import { Server } from "../../../../../../public/Environment/Server";
+import { setLoading, setNotification } from "../../../../../Services/service";
+import { CheckCircleOutline } from "@mui/icons-material";
+
+export default function EditVendorDrawer({
+  open,
+  row,
+  onClose,
+  onApply,
+  GetAPPCSupplierList,
+}) {
+  const formRef = useRef(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [successDialog, setSuccessDialog] = useState(false);
+
+  const originalValues = useMemo(() => {
+    if (!row?.data) return null;
+    const r = row.data;
+
+    // Debug: Log the raw row data to see actual DB values
+    console.log("EditVendorDrawer - Raw row.data:", r);
+    console.log("EditVendorDrawer - Raw Pace_LT:", r.Pace_LT);
+    console.log("EditVendorDrawer - Raw Dash_LT:", r.Dash_LT);
+    console.log("EditVendorDrawer - Raw paceLT:", r.paceLT);
+    console.log("EditVendorDrawer - Raw dashLT:", r.dashLT);
+
+    // Helper to normalize Yes/No to yes/no for radio buttons
+    const normalizeYesNo = (val) => {
+      if (!val) return "";
+      const str = String(val).toLowerCase();
+      if (str === "yes") return "Yes";
+      if (str === "no") return "No";
+      return "";
+    };
+    // Helper to normalize plant data - handle both string and array
+    const normalizePlants = (plantData) => {
+      if (plantData instanceof Set) return plantData;
+      if (Array.isArray(plantData)) return new Set(plantData);
+      if (typeof plantData === "string") {
+        // Split comma-separated or space-separated values
+        const values = plantData.split(/[,\s]+/).filter(Boolean);
+        return new Set(values);
+      }
+      return plantData ? new Set([String(plantData)]) : new Set();
+    };
+
+    // Helper to normalize GST status to match radio button values
+    const normalizeGstStatus = (val) => {
+      if (!val) return "";
+      const str = String(val).toLowerCase();
+      if (str.includes("complete") || str === "approved") return "completed";
+      if (str.includes("not required")) return "not-required";
+      if (str.includes("pending")) return "pending";
+      return "";
+    };
+
+    // Helper to parse Lead Time objects
+    const parseLT = (ltData) => {
+      if (!ltData) return { _4060: "", _4070: "", _4030: "", _4020: "" };
+
+      // If it's a number or string number, apply to all plants
+      if (typeof ltData === "number" || !isNaN(Number(ltData))) {
+        const val = String(ltData);
+        return { _4060: val, _4070: val, _4030: val, _4020: val };
+      }
+
+      // If it's a stringified object, parse it
+      if (typeof ltData === "string") {
+        try {
+          const parsed = JSON.parse(ltData);
+          if (typeof parsed === "object" && parsed !== null) return parsed;
+        } catch {
+          return { _4060: "", _4070: "", _4030: "", _4020: "" };
+        }
+      }
+
+      // If already an object
+      if (typeof ltData === "object") return ltData;
+
+      return { _4060: "", _4070: "", _4030: "", _4020: "" };
+    };
+
+    // Helper to format agreementSigned object for display
+    const formatAgreementSigned = (agreementData) => {
+      if (!agreementData || typeof agreementData !== "object") return "";
+      // Format for "PACE: Yes, DASH: No"
+      const pace = agreementData.pace || "N/A";
+      const dash = agreementData.dash || "N/A";
+      return `PACE: ${pace}, DASH: ${dash}`;
+    };
+
+    return {
+      UniqueID: r.UniqueID || "",
+      VendorCode: r.VendorCode || r.VendorCode || "",
+      vendorName: r.VendorName || r.vendorName || "",
+      vendorStatus: r.VendorStatus || r.vendorStatus || "",
+      Plant: r.Plant ? normalizePlants(r.Plant) : normalizePlants(r.Plant),
+      Region: r.Region || r.Region || "",
+      Location: r.Supplier_shipping_location || r.Location || "",
+      Short_name_for_amendement:
+        r.Short_name_for_ammendement || r.Short_name_for_amendement || "",
+      Docusign: normalizeYesNo(r.Docusign || r.Docusign),
+      Pace_CWID: r.Pace_CWID || r.Pace_CWID || "",
+      Dash_CWID: r.Dash_CWID || r.Dash_CWID || "",
+      pace_dash_agreement_signed: formatAgreementSigned(
+        r.pace_dash_agreement_signed ||
+          r.agreementSigned || {
+            pace: r.Pace_CWID ? "Yes" : "No",
+            dash: r.Dash_CWID ? "Yes" : "No",
+          }
+      ),
+      GST_Agency_Status: normalizeGstStatus(
+        r.GST_Agency_Status || r.gstStatus || r.GST_Agency_Status
+      ),
+      APP_Contracting_Focal:
+        r.APP_Contracting_Focal ||
+        r.Pace_Dash_Contracting_Focal ||
+        "",
+      Pace_Workable_Status:
+        r.Pace_Workable_Status ||
+        r.Pace_Workable_Status ||
+        r.Pace_Workable_Status ||
+        "",
+      Dash_Workable_Status:
+        r.Dash_Workable_Status ||
+        r.Dash_Workable_Status ||
+        r.Dash_Workable_Status ||
+        "",
+      Global_Pace_Eligibility:
+        r.Global_Pace_Eligibility || r.Global_Pace_Eligibility || "",
+      Consigned: normalizeYesNo(r.Consigned || r.Consigned),
+      Comments: r.Comments || r.Comments || "",
+      SAMEmail: r.SAM
+        ? `${r.SAM}@appliedmaterials.com`
+        : r.sam
+        ? `${r.sam}@appliedmaterials.com`
+        : "",
+      SBMEmail: r.SBM
+        ? `${r.SBM}@appliedmaterials.com`
+        : r.sbm
+        ? `${r.sbm}@appliedmaterials.com`
+        : "",
+      Pace_liability_Term: r.Pace_liability_Term || r.Pace_liability_Term || "",
+      Dash_liability_Term: r.Dash_liability_Term || r.Dash_liability_Term || "",
+      paceLT: parseLT(r.Pace_LT || r.paceLT),
+      dashLT: parseLT(r.Dash_LT || r.dashLT),
+      Serialization_Supplier: normalizeYesNo(
+        r.Serialization_Supplier || r.Serialization_Supplier
+      ),
+      App_Focal: r.App_Focal || r.App_Focal || "",
+      Strategy_Segment: r.Strategy_Segment || r.Strategy_Segment || "",
+    };
+  }, [row]);
+
+  // Debug: Log the originalValues to console
+  useEffect(() => {
+    if (originalValues) {
+      console.log("EditVendorDrawer - Original Values:", originalValues);
+      console.log("PACE LT:", originalValues.paceLT);
+      console.log("DASH LT:", originalValues.dashLT);
+    }
+  }, [originalValues]);
+
+  const computeDiff = () => {
+    if (!formRef.current || !originalValues) return {};
+    const current = formRef.current.getValues();
+    const diff = {};
+    Object.keys(originalValues).forEach((k) => {
+      if (k === "UniqueID") return;
+      let origVal = originalValues[k];
+      let curVal = current[k];
+      if (k === "Plant") {
+        const origSet = new Set(Array.from(origVal || []));
+        const curSet = new Set(Array.from(curVal || []));
+        if (
+          origSet.size !== curSet.size ||
+          [...origSet].some((x) => !curSet.has(x))
+        ) {
+          diff[k] = {
+            from: [...origSet].join(", "),
+            to: [...curSet].join(", "),
+          };
+        }
+        return;
+      }
+      if (
+        typeof origVal === "object" &&
+        origVal &&
+        typeof curVal === "object"
+      ) {
+        try {
+          if (JSON.stringify(origVal) !== JSON.stringify(curVal)) {
+            diff[k] = {
+              from: JSON.stringify(origVal),
+              to: JSON.stringify(curVal),
+            };
+          }
+        } catch {
+          if (origVal !== curVal)
+            diff[k] = { from: String(origVal), to: String(curVal) };
+        }
+        return;
+      }
+      if (origVal !== curVal) {
+        diff[k] = { from: origVal ?? "", to: curVal ?? "" };
+      }
+    });
+    return diff;
+  };
+
+  //Fetch
+  const UpdateVendorRequest = async (patch) => {
+    if (!row?.data?.UniqueID) {
+      console.error("Missing UniqueID for update");
+      return;
+    }
+
+    try {
+      setLoading(true);
+
+      const response = await fetch(
+        `${Server.URL}${Urls.APPCSupplierList.UpdateVendorRequest}`,
+        {
+          method: "Post",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            UniqueID: row.data.UniqueID, // existing vendor’s unique ID
+            ...patch, // only updated fields from computeDiff
+          }),
+        }
+      );
+
+      const data = await response.json();
+      if (response.ok) {
+        setNotification("success", "Vendor updated successfully!");
+        onApply?.(data);
+        onClose?.();
+      } else {
+        console.error("Update failed:", data);
+        setNotification("error", data.message || "Failed to update vendor");
+      }
+      setSuccessDialog(true);
+      GetAPPCSupplierList();
+    } catch (err) {
+      console.error("Error updating vendor:", err);
+      setNotification("error", "Something went wrong while updating");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenReview = () => {
+    if (formRef.current) {
+      const { valid, errors } = formRef.current.validate();
+      if (!valid) {
+        setNotification({
+          open: true,
+          message: "Please fill required fields.",
+          type: "warning",
+        });
+        return;
+      }
+    }
+    setReviewOpen(true);
+  };
+  const handleConfirm = () => {
+    const diff = computeDiff();
+    const patch = {};
+    Object.entries(diff).forEach(([k, v]) => {
+      patch[k] = k === "paceLT" || k === "dashLT" ? JSON.parse(v.to) : v.to;
+    });
+
+    if (patch.SAMEmail) patch.sam = patch.SAMEmail.split("@")[0];
+    if (patch.SBMEmail) patch.sbm = patch.SBMEmail.split("@")[0];
+    ["SAMEmail", "SBMEmail", "Plant"].forEach((k) => {
+      if (k in patch) delete patch[k];
+    });
+    console.log(patch);
+    UpdateVendorRequest(patch);
+    setReviewOpen(false);
+  };
+
+  const actions = [
+    <Button key="save" variant="contained" onClick={handleOpenReview}>
+      Save
+    </Button>,
+    <Button key="close" variant="outlined" onClick={onClose}>
+      Cancel
+    </Button>,
+  ];
+
+  return (
+    <>
+      <BigDrawer
+        open={open}
+        onClose={onClose}
+        title="Edit Vendor"
+        actions={actions}
+      >
+        <VendorForm
+          readOnly={true}
+          ref={formRef}
+          initialValues={originalValues}
+          isEdit={true}
+        />
+      </BigDrawer>
+      <ReviewEditChangesDialog
+        open={reviewOpen}
+        diff={computeDiff()}
+        onBack={() => setReviewOpen(false)}
+        onConfirm={handleConfirm}
+        onClose={() => setReviewOpen(false)}
+      />
+
+      <Dialog
+        open={successDialog}
+        onClose={() => setSuccessDialog(false)}
+        maxWidth="xs"
+        fullWidth
+      >
+        <DialogTitle
+          sx={{
+            backgroundColor: "#519f4cff",
+            color: "#fff",
+            fontWeight: "bold",
+            display: "flex",
+            alignItems: "center",
+            gap: 1,
+          }}
+        >
+          <CheckCircleOutline sx={{ color: "#fff" }} />
+          Success
+        </DialogTitle>
+
+        <DialogContent>
+          <Typography variant="body1" color="success.main" sx={{ mt: 1 }}>
+            Your vendor request has been updated successfully!
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            variant="contained"
+            color="white"
+            onClick={() => {
+              setReviewOpen(false);
+              setSuccessDialog(false);
+              onClose();
+            }}
+          >
+            OK
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}

@@ -1,0 +1,528 @@
+/* Add cell border for floating filter header cells */
+.ag-theme-mygrid .ag-header-row.ag-floating-filter .ag-header-cell,
+.ag-theme-quartz .ag-header-row.ag-floating-filter .ag-header-cell {
+  border-right: 1px solid #d0d0d0 !important;
+  border-bottom: 1px solid #d0d0d0 !important;
+}
+/* Hide ag-header-cell-resize ::after pseudo-element to remove default handle visual */
+.ag-theme-mygrid .ag-header-cell-resize::after,
+.ag-theme-quartz .ag-header-cell-resize::after {
+  display: none !important;
+  content: none !important;
+}
+/* Make header resize handle look like a normal border */
+.ag-theme-mygrid .ag-header-cell-resize,
+.ag-theme-quartz .ag-header-cell-resize {
+  background: none !important;
+  width: 1px !important;
+  border-right: 1px solid #d0d0d0;
+  cursor: col-resize !important;
+  opacity: 1 !important;
+  right: 0;
+  top: 0;
+  bottom: 0;
+}
+@font-face {
+  /* icons */
+  font-family: "ag-grid-icons";
+  src: url("https://unpkg.com/ag-grid-community@30.0.6/styles/fonts/ag-grid-icons/ag-grid-icons.woff")
+    format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.ag-theme-mygrid .ag-icon {
+  font-family: "ag-grid-icons" !important;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+}
+
+/* fallback */
+.ag-theme-mygrid .ag-icon {
+  font-family: "ag-grid-icons", "Segoe UI Symbol", "Arial Unicode MS",
+    sans-serif !important;
+}
+
+.ag-theme-mygrid .ag-icon.ag-icon-sort-ascending,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-ascending,
+.ag-theme-mygrid .ag-icon.ag-icon-asc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-asc,
+.ag-theme-mygrid .ag-icon.ag-icon-sort-asc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-asc {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='18 15 12 9 6 15'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-size: 12px 12px;
+  text-indent: -9999px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* desc */
+.ag-theme-mygrid .ag-icon.ag-icon-sort-descending,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-descending,
+.ag-theme-mygrid .ag-icon.ag-icon-desc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-desc,
+.ag-theme-mygrid .ag-icon.ag-icon-sort-desc,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-sort-desc {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-size: 12px 12px;
+  text-indent: -9999px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* filter */
+.ag-theme-mygrid .ag-icon.ag-icon-filter,
+.ag-theme-mygrid .ag-header-cell-label .ag-icon.ag-icon-filter {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='22 3 2 3 10 12 10 19 14 21 14 12 22 3'/></svg>");
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  background-size: 12px 12px;
+  text-indent: -9999px;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* theme */
+.ag-theme-mygrid {
+  /* Keep font family and misc container styles; sizing/colors come from GridTheme.jsx */
+  --ag-font-size: 12px;
+  --ag-font-family: "Open Sans", sans-serif;
+  overflow: hidden;
+  font-family: var(--ag-font-family);
+
+  /* Override ag-Grid checkbox colors to use MUI theme primary color */
+  --ag-checkbox-checked-background-color: #2b6b99;
+  --ag-checkbox-checked-border-color: #2b6b99;
+  --ag-checkbox-indeterminate-background-color: #2b6b99;
+  --ag-checkbox-indeterminate-border-color: #2b6b99;
+  --ag-checkbox-unchecked-background-color: transparent;
+  --ag-checkbox-unchecked-border-color: #2b6b99;
+}
+
+.ag-theme-quartz {
+  /* Override ag-Grid checkbox colors for quartz theme */
+  --ag-checkbox-checked-background-color: #2b6b99 !important;
+  --ag-checkbox-checked-border-color: #2b6b99 !important;
+  --ag-checkbox-indeterminate-background-color: #2b6b99 !important;
+  --ag-checkbox-indeterminate-border-color: #2b6b99 !important;
+  --ag-checkbox-unchecked-background-color: transparent !important;
+  --ag-checkbox-unchecked-border-color: #2b6b99 !important;
+}
+
+/* header */
+
+/* Header background, height, and border are controlled via GridTheme.jsx */
+
+/* header */
+.ag-theme-mygrid .ag-header-cell-label {
+  padding: 0 8px !important;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.ag-theme-mygrid .ag-header-icon {
+  margin-left: 4px;
+}
+
+/* Remove header column separators and borders */
+.ag-theme-quartz .ag-header,
+.ag-theme-mygrid .ag-header {
+  border: none !important;
+}
+
+.ag-theme-quartz .ag-header-row,
+.ag-theme-mygrid .ag-header-row {
+  border: none !important;
+}
+
+.ag-theme-quartz .ag-header-cell,
+.ag-theme-mygrid .ag-header-cell {
+  border: none !important;
+}
+
+/* Some themes paint a divider pseudo-element */
+.ag-theme-quartz .ag-header-cell::after,
+.ag-theme-mygrid .ag-header-cell::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* Floating filter (2nd row of header) */
+
+.ag-theme-mygrid .ag-header-row.ag-floating-filter,
+.ag-theme-quartz .ag-header-row.ag-floating-filter,
+.ag-theme-mygrid .ag-floating-filter,
+.ag-theme-quartz .ag-floating-filter {
+  background-color: #ededed !important;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: none !important;
+  box-sizing: border-box;
+}
+
+.ag-theme-quartz .ag-floating-filter-body,
+.ag-theme-mygrid .ag-floating-filter-body {
+  padding: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+/* Add padding on each floating filter header cell itself */
+.ag-theme-quartz .ag-header-cell.ag-floating-filter,
+.ag-theme-mygrid .ag-header-cell.ag-floating-filter {
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-right: 1px solid #d0d0d0 !important;
+}
+
+/* Ensure pinned left/right floating filter cells inherit same background and height */
+.ag-theme-mygrid .ag-pinned-left-header .ag-header-row.ag-floating-filter,
+.ag-theme-mygrid .ag-pinned-right-header .ag-header-row.ag-floating-filter,
+.ag-theme-quartz .ag-pinned-left-header .ag-header-row.ag-floating-filter,
+.ag-theme-quartz .ag-pinned-right-header .ag-header-row.ag-floating-filter {
+  background-color: #ededed !important;
+  height: 30px;
+}
+
+.ag-theme-mygrid .ag-floating-filter-input,
+.ag-theme-quartz .ag-floating-filter-input {
+  width: 100% !important;
+  background: transparent;
+}
+
+.ag-theme-mygrid .ag-floating-filter-input {
+  height: 22px;
+  font-size: 12px;
+  padding: 2px 6px;
+}
+
+/* Hide floating filter button */
+.ag-theme-quartz .ag-floating-filter-button,
+.ag-theme-mygrid .ag-floating-filter-button {
+  display: none !important;
+}
+
+/* Floating filter input appearance */
+.ag-theme-quartz .ag-floating-filter,
+.ag-theme-mygrid .ag-floating-filter {
+  --ag-input-background-color: #ffffff;
+  --ag-input-text-color: #333333;
+  --ag-input-border-radius: 3px;
+  --ag-input-border: 1px solid #a8b1b5;
+  --ag-input-height: 22px;
+  --ag-input-focus-background-color: #ffffff;
+  --ag-input-focus-border-color: #0d3f66;
+  --ag-focus-shadow: none;
+}
+
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input {
+  max-height: 22px !important;
+  padding: 2px 8px;
+  box-sizing: border-box;
+  border: 1px solid #a8b1b5 !important;
+  border-radius: 3px;
+}
+
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input:focus,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input:focus {
+  border: 1px solid #0d3f66 !important;
+}
+
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input:focus,
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input:focus-visible,
+.ag-theme-quartz .ag-floating-filter .ag-input-field-input:focus-within,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input:focus,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input:focus-visible,
+.ag-theme-mygrid .ag-floating-filter .ag-input-field-input:focus-within {
+  background-color: #ffffff !important;
+  color: #333333 !important;
+  border-color: #0d3f66 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Data rows */
+.ag-theme-mygrid .ag-row {
+  font-size: 12px;
+}
+
+/* Odd/Even row backgrounds inherit from theme; no hard overrides here */
+
+/* Cell padding */
+.ag-theme-mygrid .ag-cell {
+  padding: 8px;
+}
+
+/* Lighter row borders - only horizontal lines */
+.ag-theme-quartz .ag-row,
+.ag-theme-mygrid .ag-row {
+  border-bottom: 1px solid #f0f0f0 !important;
+}
+
+/* Remove vertical borders between cells */
+.ag-theme-quartz .ag-cell,
+.ag-theme-mygrid .ag-cell {
+  border-right: none !important;
+}
+
+/* Pagination panel */
+.ag-theme-mygrid .ag-paging-panel {
+  background-color: #F8FAFC !important;
+}
+
+.ag-theme-quartz .ag-paging-panel {
+  background-color: #F8FAFC !important;
+}
+
+.ag-theme-quartz .ag-paging-panel,
+.ag-theme-mygrid .ag-paging-panel {
+  height: 40px;
+  min-height: 40px;
+  line-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+/* Checkbox indeterminate state override - prevent disabled grey color */
+.ag-theme-quartz .ag-checkbox-input-wrapper.ag-indeterminate,
+.ag-theme-mygrid .ag-checkbox-input-wrapper.ag-indeterminate {
+  background-color: #2b6b99 !important;
+  border-color: #2b6b99 !important;
+}
+
+:where(.ag-theme-checkboxStyle-4)
+  .ag-checkbox-input-wrapper:where(.ag-indeterminate) {
+  background-color: #2b6b99 !important;
+  border-color: #2b6b99 !important;
+}
+
+/* MUI Checkbox styling for header select-all */
+.ag-theme-quartz .MuiCheckbox-root,
+.ag-theme-mygrid .MuiCheckbox-root {
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  border-radius: 4px !important;
+  color: #2b6b99 !important;
+}
+
+.ag-theme-quartz .MuiCheckbox-root .MuiSvgIcon-root,
+.ag-theme-mygrid .MuiCheckbox-root .MuiSvgIcon-root {
+  font-size: 18px !important;
+  color: #2b6b99 !important;
+}
+
+.ag-theme-quartz .MuiCheckbox-root,
+.ag-theme-mygrid .MuiCheckbox-root,
+.ag-theme-quartz .MuiCheckbox-root .MuiSvgIcon-root,
+.ag-theme-mygrid .MuiCheckbox-root .MuiSvgIcon-root {
+  border-color: #2b6b99 !important;
+}
+
+/* Checkbox checked state */
+.ag-theme-quartz .MuiCheckbox-root.Mui-checked,
+.ag-theme-mygrid .MuiCheckbox-root.Mui-checked {
+  color: #2b6b99 !important;
+}
+
+.ag-theme-quartz .MuiCheckbox-root.Mui-checked .MuiSvgIcon-root,
+.ag-theme-mygrid .MuiCheckbox-root.Mui-checked .MuiSvgIcon-root {
+  color: #2b6b99 !important;
+}
+
+/* Checkbox indeterminate state for MUI components */
+.ag-theme-quartz .MuiCheckbox-root.MuiCheckbox-indeterminate,
+.ag-theme-mygrid .MuiCheckbox-root.MuiCheckbox-indeterminate {
+  color: #2b6b99 !important;
+}
+
+.ag-theme-quartz .MuiCheckbox-root.MuiCheckbox-indeterminate .MuiSvgIcon-root,
+.ag-theme-mygrid .MuiCheckbox-root.MuiCheckbox-indeterminate .MuiSvgIcon-root {
+  color: #2b6b99 !important;
+}
+
+/* First column zero padding (LTR only)
+   Override default LTR padding calc for the first visible column.
+   Handles center columns and pinned-left columns, plus full-width group rows. */
+:where(
+    .ag-theme-mygrid.ag-ltr:not(.is-bulk-mode),
+    .ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  )
+  .ag-center-cols-container
+  .ag-row
+  .ag-cell[aria-colindex="1"]:not(.ag-cell-inline-editing),
+:where(
+    .ag-theme-mygrid.ag-ltr:not(.is-bulk-mode),
+    .ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  )
+  .ag-pinned-left-cols-container
+  .ag-row
+  .ag-cell[aria-colindex="1"]:not(.ag-cell-inline-editing) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Full width rows (group/row grouping) - first cell wrapper */
+:where(
+    .ag-theme-mygrid.ag-ltr:not(.is-bulk-mode),
+    .ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  )
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Robust override: zero padding for FIRST VISIBLE COLUMN using ag-column-first (LTR) */
+.ag-theme-mygrid.ag-ltr:not(.is-bulk-mode)
+  .ag-cell.ag-column-first:not(.ag-cell-inline-editing),
+.ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  .ag-cell.ag-column-first:not(.ag-cell-inline-editing) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Full-width rows (grouped) first wrapper zero padding (LTR) */
+.ag-theme-mygrid.ag-ltr:not(.is-bulk-mode)
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child,
+.ag-theme-quartz.ag-ltr:not(.is-bulk-mode)
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Fallback: zero padding for first visible column regardless of LTR container placement */
+.ag-theme-mygrid:not(.is-bulk-mode)
+  .ag-cell.ag-column-first:not(.ag-cell-inline-editing),
+.ag-theme-quartz:not(.is-bulk-mode)
+  .ag-cell.ag-column-first:not(.ag-cell-inline-editing) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Fallback for full-width grouped rows */
+.ag-theme-mygrid:not(.is-bulk-mode)
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child,
+.ag-theme-quartz:not(.is-bulk-mode)
+  .ag-full-width-row
+  .ag-cell-wrapper.ag-row-group:first-child {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* Show actions icon only on hovered row (non-bulk mode) */
+/* Hidden by default with a short transition for quick hover feedback */
+.ag-theme-quartz:not(.is-bulk-mode) .ag-row .ag-cell.action-col .row-edit-btn,
+.ag-theme-mygrid:not(.is-bulk-mode) .ag-row .ag-cell.action-col .row-edit-btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.98);
+  transition: opacity 80ms ease, transform 80ms ease;
+  will-change: opacity, transform;
+}
+/* Become visible when AG Grid applies its row hover class or when the row is hovered */
+.ag-theme-quartz:not(.is-bulk-mode)
+  .ag-row-hover
+  .ag-cell.action-col
+  .row-edit-btn,
+.ag-theme-mygrid:not(.is-bulk-mode)
+  .ag-row-hover
+  .ag-cell.action-col
+  .row-edit-btn,
+.ag-theme-quartz:not(.is-bulk-mode)
+  .ag-row:hover
+  .ag-cell.action-col
+  .row-edit-btn,
+.ag-theme-mygrid:not(.is-bulk-mode)
+  .ag-row:hover
+  .ag-cell.action-col
+  .row-edit-btn {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+/* Pinned-left drop shadow when horizontally scrolled */
+/* The container gets .has-h-scroll-left from Table.jsx onBodyScroll */
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-header,
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-cols-container,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-header,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-cols-container {
+  position: relative;
+  z-index: 5;
+}
+/* Crisp seam line exactly at the boundary */
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-header::before,
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-cols-container::before,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-header::before,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-cols-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 100%;
+  background: #d0d0d0;
+  pointer-events: none;
+}
+/* Outside drop shadow to the right of pinned area */
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-header::after,
+.ag-theme-quartz.has-h-scroll-left .ag-pinned-left-cols-container::after,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-header::after,
+.ag-theme-mygrid.has-h-scroll-left .ag-pinned-left-cols-container::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -14px; /* Place shadow outside pinned area */
+  width: 16px; /* Wider for more visible shadow */
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.18),
+    rgba(0, 0, 0, 0.08) 45%,
+    rgba(0, 0, 0, 0)
+  );
+}
+
+/* Remove duplicate right border on the last pinned-left header cell */
+.ag-theme-quartz .ag-pinned-left-header .ag-header-cell.ag-last-left-pinned,
+.ag-theme-quartz
+  .ag-pinned-left-header
+  .ag-header-row.ag-floating-filter
+  .ag-header-cell.ag-last-left-pinned,
+.ag-theme-mygrid .ag-pinned-left-header .ag-header-cell.ag-last-left-pinned,
+.ag-theme-mygrid
+  .ag-pinned-left-header
+  .ag-header-row.ag-floating-filter
+  .ag-header-cell.ag-last-left-pinned {
+  border-right: none !important;
+}
