@@ -1,0 +1,548 @@
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Stack,
+  Box,
+  Tabs,
+  Tab,
+  Popover,
+  Link,
+  Snackbar,
+  Alert,
+  Menu,
+  MenuItem,
+  ListItemIcon,
+  ListItemText,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import { memo, useState, useEffect } from "react";
+import { Button } from "@mui/material";
+import PersonIcon from "@mui/icons-material/Person";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import UserProfile from "../UserProfile";
+import IconLabelButton from "../Buttons/IconLabelButton";
+import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import SpeedOutlinedIcon from "@mui/icons-material/SpeedOutlined";
+import FlashOnOutlinedIcon from "@mui/icons-material/FlashOnOutlined";
+import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
+import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
+import { Email, PersonPinCircleOutlined } from "@mui/icons-material";
+import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
+import useUser from "../../../UserProvider/useUser";
+import AdminPage from "../../../Pages/Admin/Admin";
+import { AdminPanelSettings } from "@mui/icons-material";
+
+const tabNames = [
+  "APP Contracting",
+  "PACE Contracting",
+  "DASH Contracting",
+  "APP Supplier List",
+];
+
+// Tab rendering is controlled by parent (App.jsx)
+
+const TopNavHeader = memo(({ selectedTab, onTabChange }) => {
+  const theme = useTheme();
+  // const [user, setUser] = useState(null);
+  const user = useUser();
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [openSnackbar, setOpenSnackbar] = useState(false);
+
+  const [anchorEl, setAnchorEl] = useState(null);
+
+  const handleClick = (event) => setAnchorEl(event.currentTarget);
+  const handleClose = () => setAnchorEl(null);
+
+  const openEmail = Boolean(anchorEl);
+  const id = openEmail ? "contact-popover" : undefined;
+
+  // contact details
+  const contactName = "Sophia Li";
+  const contactEmail = "Sophia_Li@amat.com";
+  const subject = "APPC Help!";
+
+  // screenMode driven by exact window.innerWidth breakpoints
+  const [screenMode, setScreenMode] = useState(() => {
+    if (typeof window === "undefined") return "all";
+    const w = window.innerWidth;
+    if (w >= 1600) return "all";
+    if (w >= 1422) return "adminOnly";
+    return "moreOnly";
+  });
+
+  useEffect(() => {
+    const onResize = () => {
+      const w = window.innerWidth;
+      if (w >= 1600) setScreenMode("all");
+      else if (w >= 1422) setScreenMode("adminOnly");
+      else setScreenMode("moreOnly");
+    };
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const [moreAnchorEl, setMoreAnchorEl] = useState(null);
+  const handleMoreOpen = (e) => setMoreAnchorEl(e.currentTarget);
+  const handleMoreClose = () => setMoreAnchorEl(null);
+
+  // build Menu children as an array to avoid passing a Fragment directly to MUI Menu
+  const moreMenuItems = [];
+  if (screenMode === "adminOnly") {
+    moreMenuItems.push(
+      <MenuItem
+        key="contact"
+        onClick={(e) => {
+          handleClick(e);
+          handleMoreClose();
+        }}
+      >
+        <ListItemIcon>
+          <Email fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>Contact</ListItemText>
+      </MenuItem>
+    );
+    moreMenuItems.push(
+      <MenuItem
+        key="userguide"
+        onClick={() => {
+          setOpenSnackbar(true);
+          handleMoreClose();
+        }}
+      >
+        <ListItemIcon>
+          <HelpOutlineIcon fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>User Guide</ListItemText>
+      </MenuItem>
+    );
+  } else if (screenMode === "moreOnly") {
+    if (user?.isAdmin) {
+      moreMenuItems.push(
+        <MenuItem
+          key="admin"
+          onClick={() => {
+            setAdminOpen(true);
+            handleMoreClose();
+          }}
+        >
+          <ListItemIcon>
+            <AdminPanelSettings fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>Admin</ListItemText>
+        </MenuItem>
+      );
+    }
+    moreMenuItems.push(
+      <MenuItem
+        key="userguide2"
+        onClick={() => {
+          setOpenSnackbar(true);
+          handleMoreClose();
+        }}
+      >
+        <ListItemIcon>
+          <HelpOutlineIcon fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>User Guide</ListItemText>
+      </MenuItem>
+    );
+    moreMenuItems.push(
+      <MenuItem
+        key="contact2"
+        onClick={(e) => {
+          handleClick(e);
+          handleMoreClose();
+        }}
+      >
+        <ListItemIcon>
+          <Email fontSize="small" />
+        </ListItemIcon>
+        <ListItemText>Contact</ListItemText>
+      </MenuItem>
+    );
+  }
+
+  return (
+    <>
+      <AppBar
+        position="static"
+        sx={{
+          background: theme.palette.custom.headerGradient,
+          overflow: "visible",
+        }}
+      >
+        <Toolbar sx={{ paddingX: "10px !important", overflow: "visible" }}>
+          <Stack direction="column" width={"100%"}>
+            {/* Header Row 1 */}
+            <Stack
+              direction="row"
+              sx={{
+                justifyContent: "space-between",
+                alignItems: "center",
+                width: "100%",
+                height: "44px",
+              }}
+            >
+              {/* Left Section - Logo, Separator, Title */}
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 2,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {/* Logo */}
+                <img
+                  src={AppliedIcon}
+                  alt="AMAT Logo"
+                  style={{
+                    height: 30,
+                  }}
+                />
+
+                {/* Vertical Separator */}
+                <Box
+                  sx={{
+                    width: "1.5px",
+                    height: "20px",
+                    backgroundColor: "white",
+                    opacity: "0.2",
+                  }}
+                />
+
+                {/* Title */}
+                <Typography
+                  sx={{
+                    fontSize: "16px",
+                    fontWeight: "bold",
+                    fontFamily: "Inter, sans-serif",
+                  }}
+                >
+                  Advanced Purchasing Program
+                </Typography>
+              </Box>
+
+              <Stack
+                direction="row"
+                spacing={2}
+                alignItems="center"
+                marginTop={"1.25rem"}
+              >
+                {/* Top global links - responsive per requested widths */}
+
+                <Stack direction="row" spacing={3} alignItems="center">
+                  <Stack direction="row" spacing={3} alignItems="center">
+                    {screenMode === "all" && (
+                      <>
+                        <IconLabelButton
+                          label="Contact"
+                          Icon={Email}
+                          onClick={handleClick}
+                          size="sm"
+                          sx={{
+                            width: "3rem",
+                            color: "#ffffffce",
+                            transition: "background-color 120ms ease",
+                            "&:hover": { color: "#fff" },
+                            "&:active": { color: "#fff", opacity: 0.9 },
+                          }}
+                        />
+                        <IconLabelButton
+                          label="User Guide"
+                          Icon={HelpOutlineIcon}
+                          size="sm"
+                          onClick={() => {
+                            setOpenSnackbar(true);
+                            setTimeout(() => setOpenSnackbar(false), 3000);
+                          }}
+                          sx={{
+                            width: "3rem",
+                            color: "#ffffffce",
+                            transition: "background-color 120ms ease",
+                            "&:hover": { color: "#fff" },
+                            "&:active": { color: "#fff", opacity: 0.9 },
+                          }}
+                        />
+                        {user?.isAdmin && (
+                          <IconLabelButton
+                            label="Admin"
+                            Icon={AdminPanelSettings}
+                            size="sm"
+                            sx={{
+                              width: "3rem",
+                              color: "#ffffffce",
+                              transition: "background-color 120ms ease",
+                              "&:hover": { color: "#fff" },
+                              "&:active": { color: "#fff", opacity: 0.9 },
+                            }}
+                            onClick={() => setAdminOpen(true)}
+                          />
+                        )}
+                      </>
+                    )}
+
+                    {screenMode === "adminOnly" && (
+                      <>
+                        {user?.isAdmin ? (
+                          <IconLabelButton
+                            label="Admin"
+                            Icon={AdminPanelSettings}
+                            onClick={() => setAdminOpen(true)}
+                            size="sm"
+                            sx={{
+                              width: "3rem",
+                              color: "#ffffffce",
+                              transition: "background-color 120ms ease",
+                              "&:hover": { color: "#fff" },
+                              "&:active": { color: "#fff", opacity: 0.9 },
+                            }}
+                          />
+                        ) : null}
+                        <IconLabelButton
+                          label="More"
+                          Icon={MoreHorizIcon}
+                          onClick={handleMoreOpen}
+                          size="sm"
+                          sx={{
+                            width: "3rem",
+                            color: "#ffffffce",
+                            transition: "background-color 120ms ease",
+                            "&:hover": { color: "#fff" },
+                            "&:active": { color: "#fff", opacity: 0.9 },
+                          }}
+                        />
+                      </>
+                    )}
+
+                    {screenMode === "moreOnly" && (
+                      <IconLabelButton
+                        label="More"
+                        Icon={MoreHorizIcon}
+                        onClick={handleMoreOpen}
+                        size="sm"
+                        sx={{
+                          width: "3rem",
+                          color: "#ffffffce",
+                          transition: "background-color 120ms ease",
+                          "&:hover": { color: "#fff" },
+                          "&:active": { color: "#fff", opacity: 0.9 },
+                        }}
+                      />
+                    )}
+
+                    <Menu
+                      anchorEl={moreAnchorEl}
+                      open={Boolean(moreAnchorEl)}
+                      onClose={handleMoreClose}
+                      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                      transformOrigin={{ vertical: "top", horizontal: "right" }}
+                    >
+                      {moreMenuItems.length ? moreMenuItems : null}
+                    </Menu>
+                  </Stack>
+
+                  {/* Popover and Snackbar remain available for direct buttons as before */}
+                  <Popover
+                    id={id}
+                    open={openEmail}
+                    anchorEl={anchorEl}
+                    onClose={handleClose}
+                    anchorOrigin={{
+                      vertical: "bottom",
+                      horizontal: "center",
+                    }}
+                    transformOrigin={{
+                      vertical: "top",
+                      horizontal: "center",
+                    }}
+                    PaperProps={{
+                      sx: {
+                        p: 1.5,
+                        borderRadius: 2,
+                        boxShadow: 3,
+                        bgcolor: "#f9f9f9",
+                        minWidth: 200,
+                      },
+                    }}
+                  >
+                    <Typography
+                      variant="body2"
+                      sx={{ lineHeight: 1.5, maxWidth: 300 }}
+                    >
+                      Please contact{" "}
+                      <Link
+                        href={`mailto:${contactEmail}?subject=${encodeURIComponent(
+                          subject
+                        )}`}
+                        underline="hover"
+                        fontWeight={600}
+                        color="primary"
+                        sx={{ textDecoration: "underline" }}
+                      >
+                        {contactName}
+                      </Link>
+                      .
+                      <br />
+                      If you want access to add vendor request.
+                      <br />
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: "error.main",
+                          display: "block",
+                          marginTop: 1,
+                        }}
+                      >
+                        Please don’t create a help-desk ticket because this tool
+                        is not supported by GIS.
+                      </Typography>
+                    </Typography>
+                  </Popover>
+
+                  <Snackbar
+                    open={openSnackbar}
+                    autoHideDuration={5000}
+                    anchorOrigin={{ vertical: "top", horizontal: "center" }}
+                  >
+                    <Alert severity="info" sx={{ width: "100%" }}>
+                      Development In Progress...
+                    </Alert>
+                  </Snackbar>
+                </Stack>
+
+                {/* Divider */}
+                <Box
+                  aria-hidden
+                  sx={{
+                    width: "1px",
+                    alignSelf: "stretch",
+                    bgcolor: "#fff",
+                    opacity: 0.2,
+                  }}
+                />
+
+                {/* Right - User Info */}
+                {user ? (
+                  <UserProfile name={user.user_Name} role={user.role} />
+                ) : (
+                  <Typography variant="body2">Loading...</Typography>
+                )}
+              </Stack>
+            </Stack>
+
+            {/* Header Row 2 */}
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                width: "100%",
+                marginTop: "-20px",
+                overflow: "visible",
+              }}
+            >
+              <Tabs
+                value={selectedTab}
+                onChange={(_, v) => onTabChange?.(v)}
+                TabIndicatorProps={{ style: { display: "none" } }}
+                sx={{
+                  background: "#ddeaef36",
+                  borderRadius: "10px 10px 0 0",
+                  boxShadow:
+                    "0 -6px 24px 0 rgb(0 0 0 / 6%), 1px -5px 7px 0px rgb(0 0 0 / 6%)",
+                  minHeight: 40,
+                  overflow: "visible",
+                  "& .MuiTabs-scroller": {
+                    overflow: "visible !important",
+                  },
+                  "& .MuiTab-root": {
+                    color: theme.palette.custom.paleBlue,
+                    textTransform: "none",
+                    fontSize: "12px",
+                    minHeight: 40,
+                    minWidth: 0,
+                    borderRadius: "10px 10px 0 0",
+                    fontWeight: 700,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 0.5,
+                    background: "none",
+                    position: "relative",
+                  },
+                  "& .MuiTab-root svg": {
+                    color: theme.palette.custom.paleBlue,
+                  },
+                  "& .MuiTab-root:not(:first-of-type)::before": {
+                    content: '""',
+                    position: "absolute",
+                    left: 0,
+                    top: "25%",
+                    height: "50%",
+                    width: "1px",
+                    background: theme.palette.custom.paleBlue,
+                    opacity: 0.1,
+                  },
+                  // Hide the vertical line on the selected tab
+                  "& .Mui-selected::before": {
+                    display: "none",
+                  },
+                  "& .Mui-selected + .MuiTab-root::before": {
+                    display: "none",
+                  },
+                  "& .Mui-selected": {
+                    color: theme.palette.primary.main,
+                    background: theme.palette.custom.paleBlue,
+                    borderTopLeftRadius: 10,
+                    borderTopRightRadius: 10,
+                    zIndex: 1,
+                    "& svg": {
+                      color: theme.palette.primary.main,
+                    },
+                  },
+                }}
+              >
+                {tabNames.map((tabName, index) => {
+                  const icon =
+                    index === 0 ? (
+                      <AssignmentOutlinedIcon
+                        sx={{ mr: 0.5 }}
+                        fontSize="small"
+                      />
+                    ) : index === 1 ? (
+                      <SpeedOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
+                    ) : index === 2 ? (
+                      <FlashOnOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
+                    ) : index === 3 ? (
+                      <ListAltOutlinedIcon sx={{ mr: 0.5 }} fontSize="small" />
+                    ) : null;
+                  return (
+                    <Tab
+                      key={index}
+                      disableRipple
+                      icon={icon}
+                      iconPosition="start"
+                      label={tabName}
+                    />
+                  );
+                })}
+              </Tabs>
+            </Box>
+            {/* Admin modal (moved from UserProfile) */}
+            <AdminPage
+              open={adminOpen}
+              onClose={() => setAdminOpen(false)}
+              currentUserRole={user?.role}
+            />
+          </Stack>
+        </Toolbar>
+      </AppBar>
+      {/* Tab Content is rendered by parent */}
+    </>
+  );
+});
+
+export default TopNavHeader;
