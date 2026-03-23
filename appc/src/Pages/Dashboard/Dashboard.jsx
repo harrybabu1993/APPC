@@ -334,7 +334,12 @@ export default function Dashboard({ onNavigate }) {
   const [filters, setFilters] = useState({
     bu: [],
     commodity: [],
+    commodityDetail: [],
     supplier: [],
+    parentSupplier: [],
+    supplierSite: [],
+    vendorName: [],
+    vendorCode: "",
   });
 
   const handleFilterChange = useCallback((field, value) => {
@@ -342,7 +347,16 @@ export default function Dashboard({ onNavigate }) {
   }, []);
 
   const handleResetFilters = useCallback(() => {
-    setFilters({ bu: [], commodity: [], supplier: [] });
+    setFilters({
+      bu: [],
+      commodity: [],
+      commodityDetail: [],
+      supplier: [],
+      parentSupplier: [],
+      supplierSite: [],
+      vendorName: [],
+      vendorCode: "",
+    });
   }, []);
 
   return (

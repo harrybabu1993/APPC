@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Autocomplete,
   Box,
@@ -31,20 +31,41 @@ const BU_OPTIONS = [
   "VSE",
 ];
 
-const COMMODITY_OPTIONS = [
-  { label: "Bearings", value: "bearings" },
-  { label: "Cables & Connectors", value: "cables" },
-  { label: "Ceramics", value: "ceramics" },
-  { label: "Chemicals", value: "chemicals" },
-  { label: "Electronics", value: "electronics" },
-  { label: "Forgings", value: "forgings" },
-  { label: "Machining", value: "machining" },
-  { label: "Metals", value: "metals" },
-  { label: "Plastics", value: "plastics" },
-  { label: "Valves", value: "valves" },
+const COMMODITY_CATEGORIES = [
+  "OEM",
+  "ADVANCE MATERIALS",
+  "BTP",
+  "CHEMICAL DELIVERY",
+  "CONTRACT MANUFACTURING",
+  "UNKNOWN COMMODITY-MGMT",
 ];
 
-const SUPPLIER_OPTIONS = [
+const COMMODITY_SUBFILTERS = {
+  OEM: ["OEM - Direct", "OEM - Indirect", "OEM - Spare"],
+  "ADVANCE MATERIALS": ["Ceramics", "Metals", "Plastics"],
+  BTP: ["BTP - Category A", "BTP - Category B"],
+  "CHEMICAL DELIVERY": ["Gases", "Liquids", "Bulk"],
+  "CONTRACT MANUFACTURING": ["Machining", "Assembly", "Testing"],
+  "UNKNOWN COMMODITY-MGMT": ["Unassigned", "Review Needed"],
+};
+
+const PARENT_SUPPLIER_OPTIONS = [
+  { label: "Applied Materials", value: "applied" },
+  { label: "Ferrotec", value: "ferrotec" },
+  { label: "Fujikin", value: "fujikin" },
+  { label: "MKS Instruments", value: "mks" },
+  { label: "Parker Hannifin", value: "parker" },
+];
+
+const SUPPLIER_SITE_OPTIONS = [
+  { label: "Austin, TX", value: "austin" },
+  { label: "Santa Clara, CA", value: "santa_clara" },
+  { label: "San Jose, CA", value: "san_jose" },
+  { label: "Singapore", value: "singapore" },
+  { label: "Tokyo, JP", value: "tokyo" },
+];
+
+const VENDOR_NAME_OPTIONS = [
   { label: "Applied Ceramics", value: "applied_ceramics" },
   { label: "Ferrotec", value: "ferrotec" },
   { label: "Fujikin", value: "fujikin" },
@@ -63,7 +84,7 @@ const SUPPLIER_OPTIONS = [
 const FILTER_CATEGORIES = [
   { key: "bu", label: "BU" },
   { key: "commodity", label: "Commodity" },
-  { key: "supplier", label: "Supplier" },
+  { key: "supplier", label: "Suppliers" },
 ];
 
 /* ──────────────────────────────────────────────────────────
@@ -116,20 +137,58 @@ export default function DashboardFilterBar({ filters, onFilterChange, onReset })
   const hasActiveFilters =
     filters.bu.length > 0 ||
     filters.commodity.length > 0 ||
-    filters.supplier.length > 0;
+    (filters.commodityDetail?.length ?? 0) > 0 ||
+    filters.supplier.length > 0 ||
+    filters.parentSupplier?.length > 0 ||
+    filters.supplierSite?.length > 0 ||
+    filters.vendorName?.length > 0 ||
+    (filters.vendorCode ?? "").length > 0;
 
   /* count of active filters per category for badge display */
   const filterCounts = {
     bu: filters.bu.length,
-    commodity: filters.commodity.length,
-    supplier: filters.supplier.length,
+    commodity:
+      filters.commodity.length + (filters.commodityDetail?.length ?? 0),
+    supplier:
+      (filters.parentSupplier?.length ?? 0) +
+      (filters.supplierSite?.length ?? 0) +
+      (filters.vendorName?.length ?? 0) +
+      ((filters.vendorCode ?? "").length > 0 ? 1 : 0),
   };
+
+  const [activeCommodity, setActiveCommodity] = useState(null);
+
+  useEffect(() => {
+    if ((filters.commodity ?? []).length === 0) {
+      setActiveCommodity(null);
+    }
+  }, [filters.commodity]);
 
   const toggleBU = (bu) => {
     const next = filters.bu.includes(bu)
       ? filters.bu.filter((b) => b !== bu)
       : [...filters.bu, bu];
     onFilterChange("bu", next);
+  };
+
+  const toggleCommodity = (value) => {
+    const next = filters.commodity.includes(value)
+      ? filters.commodity.filter((v) => v !== value)
+      : [...filters.commodity, value];
+    onFilterChange("commodity", next);
+    if (!filters.commodity.includes(value)) {
+      setActiveCommodity(value);
+    } else if (activeCommodity === value) {
+      setActiveCommodity(next[0] ?? null);
+    }
+  };
+
+  const toggleCommodityDetail = (value) => {
+    const current = filters.commodityDetail ?? [];
+    const next = current.includes(value)
+      ? current.filter((v) => v !== value)
+      : [...current, value];
+    onFilterChange("commodityDetail", next);
   };
 
   return (
@@ -318,72 +377,228 @@ export default function DashboardFilterBar({ filters, onFilterChange, onReset })
 
         {/* Commodity — autocomplete */}
         {activeCategory === "commodity" && (
-          <Autocomplete
-            multiple
-            size="small"
-            disableCloseOnSelect
-            data-testid="filter-commodity"
-            options={COMMODITY_OPTIONS}
-            getOptionLabel={(opt) => opt.label}
-            value={COMMODITY_OPTIONS.filter((o) =>
-              filters.commodity.includes(o.value)
+          <Stack spacing={1.25}>
+            <Stack
+              direction="row"
+              spacing={0.5}
+              alignItems="center"
+              data-testid="filter-panel-commodity"
+              sx={{ flexWrap: "wrap", gap: 0.5 }}
+            >
+              {COMMODITY_CATEGORIES.map((commodity) => {
+                const selected = filters.commodity.includes(commodity);
+                return (
+                  <Chip
+                    key={commodity}
+                    label={commodity}
+                    size="small"
+                    data-testid={`filter-commodity-${commodity}`}
+                    onClick={() => toggleCommodity(commodity)}
+                    variant={selected ? "filled" : "outlined"}
+                    sx={{
+                      height: 28,
+                      fontSize: "11px",
+                      fontWeight: selected ? 600 : 400,
+                      cursor: "pointer",
+                      transition:
+                        "background-color 150ms, border-color 150ms, color 150ms",
+                      ...(selected
+                        ? {
+                            bgcolor: alpha(theme.palette.primary.main, 0.12),
+                            color: theme.palette.primary.dark,
+                            border: `1px solid ${alpha(
+                              theme.palette.primary.main,
+                              0.4
+                            )}`,
+                            "&:hover": {
+                              bgcolor: alpha(theme.palette.primary.main, 0.18),
+                            },
+                          }
+                        : {
+                            bgcolor: theme.palette.background.paper,
+                            color: theme.palette.text.secondary,
+                            borderColor: theme.palette.divider,
+                            "&:hover": {
+                              borderColor: alpha(
+                                theme.palette.primary.main,
+                                0.35
+                              ),
+                              bgcolor: alpha(theme.palette.primary.main, 0.04),
+                            },
+                          }),
+                    }}
+                  />
+                );
+              })}
+            </Stack>
+
+            {activeCommodity && (
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="center"
+                data-testid="filter-panel-commodity-sub"
+                sx={{ flexWrap: "wrap", gap: 0.5 }}
+              >
+                {(COMMODITY_SUBFILTERS[activeCommodity] ?? []).map((item) => {
+                  const selected = (filters.commodityDetail ?? []).includes(
+                    item
+                  );
+                  return (
+                    <Chip
+                      key={item}
+                      label={item}
+                      size="small"
+                      onClick={() => toggleCommodityDetail(item)}
+                      variant={selected ? "filled" : "outlined"}
+                      sx={{
+                        height: 26,
+                        fontSize: "10.5px",
+                        fontWeight: selected ? 600 : 400,
+                        cursor: "pointer",
+                        ...(selected
+                          ? {
+                              bgcolor: alpha(theme.palette.primary.main, 0.1),
+                              color: theme.palette.primary.dark,
+                              border: `1px solid ${alpha(
+                                theme.palette.primary.main,
+                                0.35
+                              )}`,
+                            }
+                          : {
+                              bgcolor: theme.palette.background.paper,
+                              color: theme.palette.text.secondary,
+                              borderColor: theme.palette.divider,
+                              "&:hover": {
+                                borderColor: alpha(
+                                  theme.palette.primary.main,
+                                  0.3
+                                ),
+                                bgcolor: alpha(
+                                  theme.palette.primary.main,
+                                  0.03
+                                ),
+                              },
+                            }),
+                      }}
+                    />
+                  );
+                })}
+              </Stack>
             )}
-            onChange={(_, newVal) =>
-              onFilterChange(
-                "commodity",
-                newVal.map((v) => v.value)
-              )
-            }
-            isOptionEqualToValue={(opt, val) => opt.value === val.value}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                placeholder={
-                  filters.commodity.length === 0
-                    ? "Search and select commodities..."
-                    : ""
-                }
-                variant="outlined"
-                size="small"
-              />
-            )}
-            sx={autocompleteSx(theme)}
-          />
+          </Stack>
         )}
 
         {/* Supplier — autocomplete */}
         {activeCategory === "supplier" && (
-          <Autocomplete
-            multiple
-            size="small"
-            disableCloseOnSelect
-            data-testid="filter-supplier"
-            options={SUPPLIER_OPTIONS}
-            getOptionLabel={(opt) => opt.label}
-            value={SUPPLIER_OPTIONS.filter((o) =>
-              filters.supplier.includes(o.value)
-            )}
-            onChange={(_, newVal) =>
-              onFilterChange(
-                "supplier",
-                newVal.map((v) => v.value)
-              )
-            }
-            isOptionEqualToValue={(opt, val) => opt.value === val.value}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                placeholder={
-                  filters.supplier.length === 0
-                    ? "Search and select suppliers..."
-                    : ""
-                }
-                variant="outlined"
-                size="small"
-              />
-            )}
-            sx={autocompleteSx(theme)}
-          />
+          <Stack direction={{ xs: "column", lg: "row" }} spacing={1.5}>
+            <Autocomplete
+              multiple
+              size="small"
+              disableCloseOnSelect
+              data-testid="filter-parent-supplier"
+              options={PARENT_SUPPLIER_OPTIONS}
+              getOptionLabel={(opt) => opt.label}
+              value={PARENT_SUPPLIER_OPTIONS.filter((o) =>
+                (filters.parentSupplier ?? []).includes(o.value)
+              )}
+              onChange={(_, newVal) =>
+                onFilterChange(
+                  "parentSupplier",
+                  newVal.map((v) => v.value)
+                )
+              }
+              isOptionEqualToValue={(opt, val) => opt.value === val.value}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  placeholder={
+                    (filters.parentSupplier ?? []).length === 0
+                      ? "Parent Supplier"
+                      : ""
+                  }
+                  variant="outlined"
+                  size="small"
+                />
+              )}
+              sx={autocompleteSx(theme)}
+            />
+
+            <Autocomplete
+              multiple
+              size="small"
+              disableCloseOnSelect
+              data-testid="filter-supplier-site"
+              options={SUPPLIER_SITE_OPTIONS}
+              getOptionLabel={(opt) => opt.label}
+              value={SUPPLIER_SITE_OPTIONS.filter((o) =>
+                (filters.supplierSite ?? []).includes(o.value)
+              )}
+              onChange={(_, newVal) =>
+                onFilterChange(
+                  "supplierSite",
+                  newVal.map((v) => v.value)
+                )
+              }
+              isOptionEqualToValue={(opt, val) => opt.value === val.value}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  placeholder={
+                    (filters.supplierSite ?? []).length === 0
+                      ? "Supplier Site"
+                      : ""
+                  }
+                  variant="outlined"
+                  size="small"
+                />
+              )}
+              sx={autocompleteSx(theme)}
+            />
+
+            <Autocomplete
+              multiple
+              size="small"
+              disableCloseOnSelect
+              data-testid="filter-vendor-name"
+              options={VENDOR_NAME_OPTIONS}
+              getOptionLabel={(opt) => opt.label}
+              value={VENDOR_NAME_OPTIONS.filter((o) =>
+                (filters.vendorName ?? []).includes(o.value)
+              )}
+              onChange={(_, newVal) =>
+                onFilterChange(
+                  "vendorName",
+                  newVal.map((v) => v.value)
+                )
+              }
+              isOptionEqualToValue={(opt, val) => opt.value === val.value}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  placeholder={
+                    (filters.vendorName ?? []).length === 0
+                      ? "Vendor Name"
+                      : ""
+                  }
+                  variant="outlined"
+                  size="small"
+                />
+              )}
+              sx={autocompleteSx(theme)}
+            />
+
+            <TextField
+              size="small"
+              label="Vendor Code"
+              placeholder="Vendor Code"
+              value={filters.vendorCode ?? ""}
+              onChange={(event) =>
+                onFilterChange("vendorCode", event.target.value)
+              }
+              sx={autocompleteSx(theme)}
+            />
+          </Stack>
         )}
       </Box>
     </Paper>
