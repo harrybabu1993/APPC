@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Box, Typography, Breadcrumbs, Divider } from "@mui/material";
+import { Box, Typography, Breadcrumbs, Divider, Link } from "@mui/material";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import { useTheme } from "@mui/material/styles";
 
@@ -59,6 +59,42 @@ const PageTitleBar = memo(({ title }) => {
           {title}
         </Typography>
       </Breadcrumbs>
+      <Box
+        sx={{
+          flex: 1,
+          display: "flex",
+          justifyContent: "center",
+        }}
+      >
+        <Box
+          sx={{
+            px: 1.5,
+            py: 0.5,
+            borderRadius: 1,
+            bgcolor: "#ffeb3b",
+          }}
+        >
+          <Typography
+            sx={{
+              fontSize: "11px",
+              color: "#000",
+              fontWeight: 700,
+            }}
+          >
+            The site you are in now is QA server. {""}
+            <Link
+              href="https://dca-wb-266/APPC/#/APPSL"
+              target="_blank"
+              rel="noopener noreferrer"
+              underline="always"
+              sx={{ color: "#0a7ea5", fontWeight: 700 }}
+            >
+              Click here
+            </Link>{" "}
+            for Prod.
+          </Typography>
+        </Box>
+      </Box>
     </Box>
   );
 });

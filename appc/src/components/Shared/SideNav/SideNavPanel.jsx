@@ -25,6 +25,7 @@ import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import AdminPanelSettingsOutlinedIcon from "@mui/icons-material/AdminPanelSettingsOutlined";
 import TrackChangesIcon from "@mui/icons-material/TrackChanges";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
 import KeyboardDoubleArrowRightIcon from "@mui/icons-material/KeyboardDoubleArrowRight";
 import AppliedIcon from "../../../assets/logoOnlyWhite.svg";
@@ -60,27 +61,44 @@ const NAV_ITEMS = [
   },
   {
     key: "supplier-list",
-    label: "Supplier List",
+    label: "APP Supplier List",
     icon: ListAltOutlinedIcon,
     tabIndex: 4,
   },
 ];
 
-const SUPPORT_ITEMS = [
-  { key: "contact", label: "Contact", icon: EmailOutlinedIcon },
-  { key: "userguide", label: "User Guide", icon: HelpOutlineIcon },
-  {
-    key: "tracklog",
-    label: "Track Log",
-    icon: TrackChangesIcon,
-    adminOnly: true,
-  },
+const ADMIN_NAV_ITEMS = [
   {
     key: "admin",
     label: "Admin",
     icon: AdminPanelSettingsOutlinedIcon,
     adminOnly: true,
   },
+  {
+    key: "tracklog",
+    label: "Track Log",
+    icon: TrackChangesIcon,
+    adminOnly: true,
+  },
+];
+
+const LINKS_ITEMS = [
+  {
+    links: [
+      "PFEP Spend Dashboard",
+      "Strategic Program Summary",
+      "Contracting Website",
+      "PACE Website",
+      "PACE Removal/Resourcing",
+      "DASH Removal/Resourcing",
+      "Quota (APP Dual)",
+    ],
+  },
+];
+
+const SUPPORT_ITEMS = [
+  { key: "contact", label: "Contact", icon: EmailOutlinedIcon },
+  { key: "userguide", label: "User Guide", icon: HelpOutlineIcon },
 ];
 
 function getInitials(name = "") {
@@ -379,6 +397,38 @@ const SideNavPanel = memo(
             </List>
           </Box>
 
+          {(user?.isAdmin || user?.isFocalWrite) && (
+            <Box sx={{ pb: 0.5 }}>
+              <Box
+                sx={{
+                  height: "1px",
+                  mx: collapsed ? 1 : 1.5,
+                  background:
+                    "linear-gradient(90deg, rgba(255,255,255,0.0) 0%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.0) 100%)",
+                  transition: `margin ${DUR} ${EASE}`,
+                }}
+              />
+              <SectionLabel label="Admin" collapsed={collapsed} />
+              <List
+                disablePadding
+                sx={{ display: "flex", flexDirection: "column", gap: "1px" }}
+              >
+                {ADMIN_NAV_ITEMS.map((item) => {
+                  if (item.key === "tracklog" && !user?.isAdmin) return null;
+                  return (
+                    <Item
+                      key={item.key}
+                      icon={item.icon}
+                      label={item.label}
+                      active={false}
+                      onClick={(e) => handleSupport(item.key, e)}
+                    />
+                  );
+                })}
+              </List>
+            </Box>
+          )}
+
           {/* ── Support ────────────────────────────────────── */}
           <Box sx={{ pb: 0.5 }}>
             <Box
@@ -409,6 +459,82 @@ const SideNavPanel = memo(
                 );
               })}
             </List>
+          </Box>
+
+          {/* ----------------------LINKS-------------------------- */}
+
+          <Box sx={{ pb: 0.5 }}>
+            <Box
+              sx={{
+                height: "1px",
+                mx: collapsed ? 1 : 1.5,
+                background:
+                  "linear-gradient(90deg, rgba(255,255,255,0.0) 0%, rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.0) 100%)",
+                transition: `margin ${DUR} ${EASE}`,
+              }}
+            />
+            <SectionLabel label="Links" collapsed={collapsed} />
+            {!collapsed && (
+              <List
+                disablePadding
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "4px",
+                  px: 1.25,
+                  pb: 0.5,
+                }}
+              >
+                {LINKS_ITEMS.flatMap((group) => group.links).map((label) => (
+                  <Box
+                    key={label}
+                    component="button"
+                    type="button"
+                    onClick={() => {}}
+                    title={`Open ${label}`}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 0.75,
+                      px: 0.5,
+                      py: 0.5,
+                      borderRadius: "6px",
+                      border: "none",
+                      bgcolor: "transparent",
+                      color: "rgba(255,255,255,0.82)",
+                      cursor: "pointer",
+                      textAlign: "left",
+                      font: "inherit",
+                      "&:hover": {
+                        bgcolor: "rgba(255,255,255,0.08)",
+                      },
+                      "&:focus-visible": {
+                        outline: "2px solid rgba(255,255,255,0.35)",
+                        outlineOffset: 2,
+                      },
+                    }}
+                  >
+                    <Typography
+                      sx={{
+                        fontSize: "11.5px",
+                        lineHeight: 1.35,
+                        textDecoration: "underline",
+                      }}
+                    >
+                      {label}
+                    </Typography>
+                    <OpenInNewIcon
+                      sx={{
+                        fontSize: 13,
+                        color: "rgba(255,255,255,0.55)",
+                        flexShrink: 0,
+                        ml: "auto",
+                      }}
+                    />
+                  </Box>
+                ))}
+              </List>
+            )}
           </Box>
 
           {/* ── User + collapse toggle ──────────────────────── */}

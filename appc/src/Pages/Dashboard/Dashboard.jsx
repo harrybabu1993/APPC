@@ -1383,7 +1383,7 @@ export default function Dashboard({ onNavigate }) {
           </DashCard>
 
           {/* External links */}
-          <DashCard>
+          {/* <DashCard>
             <CardHeader
               title="Resources & Links"
               subtitle="Data Refreshed on 07/02/2025"
@@ -1449,7 +1449,7 @@ export default function Dashboard({ onNavigate }) {
                 </Box>
               ))}
             </Stack>
-          </DashCard>
+          </DashCard> */}
         </Box>
       </Box>
     </Box>
