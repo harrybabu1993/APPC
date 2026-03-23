@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import {
   Box,
   Paper,
@@ -13,12 +13,15 @@ import {
 import { useTheme, alpha } from "@mui/material/styles";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import DashboardFilterBar from "./DashboardFilterBar";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import SpeedOutlinedIcon from "@mui/icons-material/SpeedOutlined";
 import FlashOnOutlinedIcon from "@mui/icons-material/FlashOnOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import {
   Bar,
+  BarChart,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -39,19 +42,14 @@ const SUMMARY_CARDS = [
     value: "$2,263M",
     subtitle: "active/signed",
     color: "#1B7D4B",
+    badge: { label: "EAU Spend %", value: "41.2%", color: "#D85A30" },
   },
   {
     label: "APP Distinct PN",
     value: "27,620",
     subtitle: "active/signed",
     color: "#E8A317",
-  },
-  { label: "APP EAU Spend %", value: "41.2%", color: "#D85A30" },
-  {
-    label: "APP Part %",
-    value: "38.6%",
-    subtitle: "active/signed",
-    color: "#0D3F66",
+    badge: { label: "Part %", value: "38.6%", color: "#0D3F66" },
   },
 ];
 
@@ -130,6 +128,12 @@ const DESIRED_STATE = [
 
 const CURRENT_TOTAL = { eauSpend: "$8.34M", pctSpend: "100%" };
 const DESIRED_TOTAL = { eauSpend: "$8.34M", pctSpend: "100%" };
+
+const DISTRIBUTION_CHART_DATA = [
+  { program: "PACE", current: 3.15, desired: 5.2 },
+  { program: "DASH", current: 0.0, desired: 3.0 },
+  { program: "PO", current: 5.19, desired: 0.15 },
+];
 
 const QUICK_LINKS = [
   { label: "APP Contracting", tabIndex: 1, icon: AssignmentOutlinedIcon },
@@ -326,6 +330,21 @@ function CustomTooltip({ active, payload, label }) {
 export default function Dashboard({ onNavigate }) {
   const theme = useTheme();
 
+  /* ── Dashboard-level filter state ─────────────────────── */
+  const [filters, setFilters] = useState({
+    bu: [],
+    commodity: [],
+    supplier: [],
+  });
+
+  const handleFilterChange = useCallback((field, value) => {
+    setFilters((prev) => ({ ...prev, [field]: value }));
+  }, []);
+
+  const handleResetFilters = useCallback(() => {
+    setFilters({ bu: [], commodity: [], supplier: [] });
+  }, []);
+
   return (
     <Box
       sx={{
@@ -340,6 +359,13 @@ export default function Dashboard({ onNavigate }) {
         "&::-webkit-scrollbar": { display: "none" },
       }}
     >
+      {/* ── Filter Bar ─────────────────────────────────────── */}
+      <DashboardFilterBar
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onReset={handleResetFilters}
+      />
+
       {/* ── Row 1: KPI Summary Cards ────────────────────────── */}
       <Box
         sx={{
@@ -355,47 +381,100 @@ export default function Dashboard({ onNavigate }) {
             sx={{
               flex: 1,
               minWidth: 0,
-              p: "12px 16px",
+              p: "14px 18px",
               borderRadius: "10px",
               border: `1px solid ${theme.palette.divider}`,
-              borderLeft: `3px solid ${card.color}`,
+              borderLeft: `3.5px solid ${card.color}`,
               bgcolor: theme.palette.background.paper,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 2,
+              transition: "box-shadow 0.2s ease, border-color 0.2s ease",
+              "&:hover": {
+                boxShadow: `0 2px 12px ${alpha(card.color, 0.1)}`,
+                borderColor: alpha(card.color, 0.25),
+              },
             }}
           >
-            <Typography
-              sx={{
-                fontSize: "10px",
-                fontWeight: 600,
-                color: theme.palette.text.secondary,
-                textTransform: "uppercase",
-                letterSpacing: "0.03em",
-                lineHeight: 1.2,
-                mb: 0.5,
-              }}
-            >
-              {card.label}
-            </Typography>
-            <Typography
-              sx={{
-                fontSize: "20px",
-                fontWeight: 700,
-                color: theme.palette.text.primary,
-                lineHeight: 1.2,
-                letterSpacing: "-0.02em",
-              }}
-            >
-              {card.value}
-            </Typography>
-            {card.subtitle && (
+            {/* Left: primary metric */}
+            <Box sx={{ minWidth: 0 }}>
               <Typography
                 sx={{
                   fontSize: "10px",
-                  color: theme.palette.text.disabled,
-                  mt: 0.25,
+                  fontWeight: 600,
+                  color: theme.palette.text.secondary,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.04em",
+                  lineHeight: 1.2,
+                  mb: 0.5,
                 }}
               >
-                {card.subtitle}
+                {card.label}
               </Typography>
+              <Typography
+                sx={{
+                  fontSize: "22px",
+                  fontWeight: 700,
+                  color: theme.palette.text.primary,
+                  lineHeight: 1.2,
+                  letterSpacing: "-0.02em",
+                }}
+              >
+                {card.value}
+              </Typography>
+              {card.subtitle && (
+                <Typography
+                  sx={{
+                    fontSize: "10px",
+                    color: theme.palette.text.disabled,
+                    mt: 0.25,
+                  }}
+                >
+                  {card.subtitle}
+                </Typography>
+              )}
+            </Box>
+
+            {/* Right: percentage badge */}
+            {card.badge && (
+              <Box
+                sx={{
+                  textAlign: "center",
+                  px: 1.5,
+                  py: 0.75,
+                  borderRadius: "8px",
+                  bgcolor: alpha(card.badge.color, 0.07),
+                  border: `1px solid ${alpha(card.badge.color, 0.15)}`,
+                  minWidth: 72,
+                  flexShrink: 0,
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontSize: "9px",
+                    fontWeight: 600,
+                    color: alpha(card.badge.color, 0.75),
+                    textTransform: "uppercase",
+                    letterSpacing: "0.04em",
+                    lineHeight: 1.2,
+                    mb: "2px",
+                  }}
+                >
+                  {card.badge.label}
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: "16px",
+                    fontWeight: 700,
+                    color: card.badge.color,
+                    lineHeight: 1.2,
+                    letterSpacing: "-0.01em",
+                  }}
+                >
+                  {card.badge.value}
+                </Typography>
+              </Box>
             )}
           </Paper>
         ))}
@@ -444,7 +523,7 @@ export default function Dashboard({ onNavigate }) {
                     lineHeight: 1.2,
                   }}
                 >
-                  EAU Spend & Coverage
+                  SPG APP spend ($M), Spend % & Part %
                 </Typography>
                 <Typography
                   sx={{
@@ -453,7 +532,7 @@ export default function Dashboard({ onNavigate }) {
                     mt: 0.25,
                   }}
                 >
-                  {`SPG APP spend ($M), Spend % & Part % with AOP target at ${AOP_TARGET}%`}
+                  {`Tracks APP EAU spend coverage and part number penetration against ${AOP_TARGET}% AOP target`}
                 </Typography>
               </Box>
               <FilterRow filters={["Fiscal Wk", "Month", "Commodity", "BU"]} />
@@ -696,7 +775,7 @@ export default function Dashboard({ onNavigate }) {
 
           {/* Quick access cards */}
           <DashCard>
-            <CardHeader title="Quick Access" />
+            <CardHeader title="My Favorites" />
             <Box
               sx={{
                 display: "grid",
@@ -802,7 +881,7 @@ export default function Dashboard({ onNavigate }) {
                     lineHeight: 1.2,
                   }}
                 >
-                  Current vs. Desired State
+                  APP Current vs. Desired State
                 </Typography>
                 <Typography
                   sx={{
@@ -817,222 +896,355 @@ export default function Dashboard({ onNavigate }) {
               <FilterRow filters={["Commodity", "BU", "Parent Supplier"]} />
             </Box>
 
-            {/* Compact unified table */}
-            <Box sx={{ px: 0.5 }}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow
-                    sx={{
-                      "& th": {
-                        fontSize: "10px",
-                        fontWeight: 600,
-                        color: theme.palette.text.disabled,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.04em",
-                        borderBottom: `1px solid ${theme.palette.divider}`,
-                        py: 0.75,
-                        lineHeight: 1.2,
-                      },
-                    }}
-                  >
-                    <TableCell>Program</TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}
-                    >
-                      Current $
-                    </TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}
-                    >
-                      %
-                    </TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ bgcolor: alpha(theme.palette.success.main, 0.06) }}
-                    >
-                      Desired $
-                    </TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ bgcolor: alpha(theme.palette.success.main, 0.06) }}
-                    >
-                      %
-                    </TableCell>
-                    <TableCell align="right">Delta</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {CURRENT_STATE.map((cur, i) => {
-                    const des = DESIRED_STATE[i];
-                    const curVal = parseFloat(
-                      cur.eauSpend.replace(/[$M,]/g, ""),
-                    );
-                    const desVal = parseFloat(
-                      des.eauSpend.replace(/[$M,]/g, ""),
-                    );
-                    const delta = desVal - curVal;
-                    const deltaStr = `${delta >= 0 ? "+" : ""}$${Math.abs(delta).toFixed(2)}M`;
-                    const progColor =
-                      PROGRAM_COLORS[cur.program] ||
-                      theme.palette.text.disabled;
-
-                    return (
-                      <TableRow
-                        key={cur.program}
-                        sx={{
-                          "& td": {
-                            py: 0.75,
-                            fontSize: "12px",
-                            borderBottom: `1px solid ${theme.palette.divider}`,
-                          },
-                        }}
-                      >
-                        <TableCell>
-                          <Box
-                            sx={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 0.75,
-                            }}
-                          >
-                            <Box
-                              sx={{
-                                width: 6,
-                                height: 6,
-                                borderRadius: "50%",
-                                bgcolor: progColor,
-                                flexShrink: 0,
-                              }}
-                            />
-                            <Typography
-                              sx={{ fontSize: "12px", fontWeight: 600 }}
-                            >
-                              {cur.program}
-                            </Typography>
-                          </Box>
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          sx={{
-                            fontWeight: 500,
-                            bgcolor: alpha(theme.palette.primary.main, 0.04),
-                          }}
-                        >
-                          {cur.eauSpend}
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          sx={{
-                            color: theme.palette.text.secondary,
-                            bgcolor: alpha(theme.palette.primary.main, 0.04),
-                          }}
-                        >
-                          {cur.pctSpend}
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          sx={{
-                            fontWeight: 500,
-                            bgcolor: alpha(theme.palette.success.main, 0.06),
-                          }}
-                        >
-                          {des.eauSpend}
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          sx={{
-                            color: theme.palette.text.secondary,
-                            bgcolor: alpha(theme.palette.success.main, 0.06),
-                          }}
-                        >
-                          {des.pctSpend}
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          sx={{
-                            fontWeight: 600,
-                            fontSize: "11px",
-                            color:
-                              delta >= 0
-                                ? theme.palette.success.main
-                                : theme.palette.error.main,
-                          }}
-                        >
-                          {deltaStr}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-
-                  {/* Total row */}
-                  <TableRow
-                    sx={{
-                      "& td": {
-                        py: 0.75,
-                        fontSize: "12px",
-                        fontWeight: 700,
-                        borderBottom: "none",
-                        bgcolor: alpha(theme.palette.text.primary, 0.02),
-                      },
-                    }}
-                  >
-                    <TableCell>
-                      <Typography sx={{ fontSize: "12px", fontWeight: 700 }}>
-                        Total
-                      </Typography>
-                    </TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}
-                    >
-                      {CURRENT_TOTAL.eauSpend}
-                    </TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ bgcolor: alpha(theme.palette.primary.main, 0.04) }}
-                    >
-                      {CURRENT_TOTAL.pctSpend}
-                    </TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ bgcolor: alpha(theme.palette.success.main, 0.06) }}
-                    >
-                      {DESIRED_TOTAL.eauSpend}
-                    </TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ bgcolor: alpha(theme.palette.success.main, 0.06) }}
-                    >
-                      {DESIRED_TOTAL.pctSpend}
-                    </TableCell>
-                    <TableCell
-                      align="right"
-                      sx={{ color: theme.palette.text.secondary }}
-                    >
-                      —
-                    </TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </Box>
-
-            {/* Inline distribution bars */}
+            {/* ── Side-by-side Current / Desired tables ── */}
             <Box
               sx={{
-                px: 2.25,
+                display: "flex",
+                alignItems: "stretch",
+                gap: 0,
+                px: 1.5,
                 pt: 1,
-                pb: 1.5,
-                borderTop: `1px solid ${theme.palette.divider}`,
+                pb: 0.5,
               }}
             >
+              {/* CURRENT table */}
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    color: theme.palette.primary.main,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                    mb: 0.5,
+                    px: 0.5,
+                  }}
+                >
+                  Current
+                </Typography>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow
+                      sx={{
+                        "& th": {
+                          fontSize: "10px",
+                          fontWeight: 600,
+                          color: theme.palette.primary.dark,
+                          textTransform: "uppercase",
+                          letterSpacing: "0.04em",
+                          bgcolor: alpha(theme.palette.primary.main, 0.08),
+                          borderBottom: `1px solid ${alpha(theme.palette.primary.main, 0.15)}`,
+                          py: 0.6,
+                          lineHeight: 1.2,
+                        },
+                      }}
+                    >
+                      <TableCell>Program</TableCell>
+                      <TableCell align="right">EAU Spend$</TableCell>
+                      <TableCell align="right">% of Spend</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {CURRENT_STATE.map((cur) => {
+                      const progColor =
+                        PROGRAM_COLORS[cur.program] ||
+                        theme.palette.text.disabled;
+                      return (
+                        <TableRow
+                          key={cur.program}
+                          sx={{
+                            "& td": {
+                              py: 0.6,
+                              fontSize: "12px",
+                              borderBottom: `1px solid ${theme.palette.divider}`,
+                            },
+                          }}
+                        >
+                          <TableCell>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 0.75,
+                              }}
+                            >
+                              <Box
+                                sx={{
+                                  width: 6,
+                                  height: 6,
+                                  borderRadius: "50%",
+                                  bgcolor: progColor,
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <Typography
+                                sx={{
+                                  fontSize: "12px",
+                                  fontWeight: 600,
+                                  color: theme.palette.primary.dark,
+                                }}
+                              >
+                                {cur.program}
+                              </Typography>
+                            </Box>
+                          </TableCell>
+                          <TableCell align="right" sx={{ fontWeight: 500 }}>
+                            {cur.eauSpend}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            sx={{ color: theme.palette.text.secondary }}
+                          >
+                            {cur.pctSpend}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                    <TableRow
+                      sx={{
+                        "& td": {
+                          py: 0.6,
+                          fontSize: "12px",
+                          fontWeight: 700,
+                          borderBottom: "none",
+                          bgcolor: alpha(theme.palette.primary.main, 0.04),
+                        },
+                      }}
+                    >
+                      <TableCell>
+                        <Typography
+                          sx={{ fontSize: "12px", fontWeight: 700 }}
+                        >
+                          Total
+                        </Typography>
+                      </TableCell>
+                      <TableCell align="right">
+                        {CURRENT_TOTAL.eauSpend}
+                      </TableCell>
+                      <TableCell align="right">
+                        {CURRENT_TOTAL.pctSpend}
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </Box>
+
+              {/* Chevron separator */}
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  px: 1,
+                  flexShrink: 0,
+                }}
+              >
+                <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: "row",
+                    color: alpha(theme.palette.text.disabled, 0.5),
+                  }}
+                >
+                  <ChevronRightIcon sx={{ fontSize: 20 }} />
+                  <ChevronRightIcon sx={{ fontSize: 20, ml: "-10px" }} />
+                  <ChevronRightIcon sx={{ fontSize: 20, ml: "-10px" }} />
+                </Box>
+              </Box>
+
+              {/* DESIRED table */}
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                  sx={{
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    color: theme.palette.success.main,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.06em",
+                    mb: 0.5,
+                    px: 0.5,
+                  }}
+                >
+                  Desired
+                </Typography>
+                <Table size="small">
+                  <TableHead>
+                    <TableRow
+                      sx={{
+                        "& th": {
+                          fontSize: "10px",
+                          fontWeight: 600,
+                          color: theme.palette.success.dark,
+                          textTransform: "uppercase",
+                          letterSpacing: "0.04em",
+                          bgcolor: alpha(theme.palette.success.main, 0.10),
+                          borderBottom: `1px solid ${alpha(theme.palette.success.main, 0.18)}`,
+                          py: 0.6,
+                          lineHeight: 1.2,
+                        },
+                      }}
+                    >
+                      <TableCell>Program</TableCell>
+                      <TableCell align="right">EAU Spend$</TableCell>
+                      <TableCell align="right">% of Spend</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {DESIRED_STATE.map((des) => {
+                      const progColor =
+                        PROGRAM_COLORS[des.program] ||
+                        theme.palette.text.disabled;
+                      return (
+                        <TableRow
+                          key={des.program}
+                          sx={{
+                            "& td": {
+                              py: 0.6,
+                              fontSize: "12px",
+                              borderBottom: `1px solid ${theme.palette.divider}`,
+                            },
+                          }}
+                        >
+                          <TableCell>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 0.75,
+                              }}
+                            >
+                              <Box
+                                sx={{
+                                  width: 6,
+                                  height: 6,
+                                  borderRadius: "50%",
+                                  bgcolor: progColor,
+                                  flexShrink: 0,
+                                }}
+                              />
+                              <Typography
+                                sx={{
+                                  fontSize: "12px",
+                                  fontWeight: 600,
+                                  color: theme.palette.success.dark,
+                                }}
+                              >
+                                {des.program}
+                              </Typography>
+                            </Box>
+                          </TableCell>
+                          <TableCell align="right" sx={{ fontWeight: 500 }}>
+                            {des.eauSpend}
+                          </TableCell>
+                          <TableCell
+                            align="right"
+                            sx={{ color: theme.palette.text.secondary }}
+                          >
+                            {des.pctSpend}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                    <TableRow
+                      sx={{
+                        "& td": {
+                          py: 0.6,
+                          fontSize: "12px",
+                          fontWeight: 700,
+                          borderBottom: "none",
+                          bgcolor: alpha(theme.palette.success.main, 0.06),
+                        },
+                      }}
+                    >
+                      <TableCell>
+                        <Typography
+                          sx={{ fontSize: "12px", fontWeight: 700 }}
+                        >
+                          Total
+                        </Typography>
+                      </TableCell>
+                      <TableCell align="right">
+                        {DESIRED_TOTAL.eauSpend}
+                      </TableCell>
+                      <TableCell align="right">
+                        {DESIRED_TOTAL.pctSpend}
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </Box>
+            </Box>
+
+            {/* Delta indicators */}
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "center",
+                gap: 2,
+                px: 2.25,
+                py: 0.75,
+                borderTop: `1px solid ${theme.palette.divider}`,
+                borderBottom: `1px solid ${theme.palette.divider}`,
+                bgcolor: alpha(theme.palette.text.primary, 0.015),
+              }}
+            >
+              {CURRENT_STATE.map((cur, i) => {
+                const des = DESIRED_STATE[i];
+                const curVal = parseFloat(cur.eauSpend.replace(/[$M,]/g, ""));
+                const desVal = parseFloat(des.eauSpend.replace(/[$M,]/g, ""));
+                const delta = desVal - curVal;
+                const isPositive = delta >= 0;
+                return (
+                  <Box
+                    key={cur.program}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 0.5,
+                    }}
+                  >
+                    <Box
+                      sx={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: "50%",
+                        bgcolor: PROGRAM_COLORS[cur.program],
+                        flexShrink: 0,
+                      }}
+                    />
+                    <Typography
+                      sx={{
+                        fontSize: "10px",
+                        fontWeight: 600,
+                        color: theme.palette.text.secondary,
+                      }}
+                    >
+                      {cur.program}
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        color: isPositive
+                          ? theme.palette.success.main
+                          : theme.palette.error.main,
+                      }}
+                    >
+                      {isPositive ? "+" : ""}${Math.abs(delta).toFixed(2)}M
+                    </Typography>
+                  </Box>
+                );
+              })}
+            </Box>
+
+            {/* ── Spend Distribution grouped bar chart ── */}
+            <Box sx={{ px: 2.25, pt: 1.25, pb: 1.5 }}>
               <Box
                 sx={{
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  mb: 0.75,
+                  mb: 1,
                 }}
               >
                 <Typography
@@ -1044,25 +1256,29 @@ export default function Dashboard({ onNavigate }) {
                     color: theme.palette.text.disabled,
                   }}
                 >
-                  Distribution shift
+                  Spend Distribution ($M)
                 </Typography>
                 <Box sx={{ display: "flex", gap: 1.5 }}>
                   {[
                     {
                       label: "Current",
-                      color: alpha(theme.palette.primary.main, 0.25),
+                      color: alpha(theme.palette.primary.main, 0.30),
                     },
                     { label: "Desired", color: theme.palette.primary.main },
                   ].map((l) => (
                     <Box
                       key={l.label}
-                      sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                      }}
                     >
                       <Box
                         sx={{
-                          width: 8,
-                          height: 6,
-                          borderRadius: "1px",
+                          width: 10,
+                          height: 8,
+                          borderRadius: "2px",
                           bgcolor: l.color,
                         }}
                       />
@@ -1078,68 +1294,91 @@ export default function Dashboard({ onNavigate }) {
                   ))}
                 </Box>
               </Box>
-              {["PACE", "DASH", "PO"].map((prog) => {
-                const curPct =
-                  parseInt(
-                    CURRENT_STATE.find((r) => r.program === prog)?.pctSpend,
-                  ) || 0;
-                const desPct =
-                  parseInt(
-                    DESIRED_STATE.find((r) => r.program === prog)?.pctSpend,
-                  ) || 0;
-                const progColor = PROGRAM_COLORS[prog];
-                return (
-                  <Box
-                    key={prog}
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                      mb: 0.5,
+              <ResponsiveContainer width="100%" height={180}>
+                <BarChart
+                  data={DISTRIBUTION_CHART_DATA}
+                  barCategoryGap="25%"
+                  barGap={3}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={alpha(theme.palette.divider, 0.6)}
+                    vertical={false}
+                  />
+                  <XAxis
+                    dataKey="program"
+                    tick={{
+                      fontSize: 11,
+                      fontWeight: 600,
+                      fill: theme.palette.text.secondary,
+                    }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tick={{
+                      fontSize: 10,
+                      fill: theme.palette.text.disabled,
+                    }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickFormatter={(v) => `$${v}M`}
+                  />
+                  <RTooltip
+                    contentStyle={{
+                      fontSize: 11,
+                      borderRadius: 6,
+                      border: `1px solid ${theme.palette.divider}`,
+                      boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
+                    }}
+                    formatter={(value, name) => [
+                      `$${value.toFixed(2)}M`,
+                      name === "current" ? "Current" : "Desired",
+                    ]}
+                  />
+                  <Bar
+                    dataKey="current"
+                    radius={[3, 3, 0, 0]}
+                    label={{
+                      position: "top",
+                      fontSize: 9,
+                      fill: theme.palette.text.disabled,
+                      formatter: (v) => `$${v}`,
                     }}
                   >
-                    <Typography
-                      sx={{
-                        fontSize: "10px",
-                        fontWeight: 600,
-                        width: 32,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {prog}
-                    </Typography>
-                    <Box
-                      sx={{ flex: 1, display: "flex", gap: "2px", height: 6 }}
-                    >
-                      <Box
-                        sx={{
-                          width: `${curPct}%`,
-                          bgcolor: alpha(progColor, 0.25),
-                          borderRadius: "2px 0 0 2px",
-                        }}
+                    {DISTRIBUTION_CHART_DATA.map((entry) => (
+                      <Cell
+                        key={entry.program}
+                        fill={alpha(
+                          PROGRAM_COLORS[entry.program] ||
+                            theme.palette.primary.main,
+                          0.30,
+                        )}
                       />
-                      <Box
-                        sx={{
-                          width: `${desPct}%`,
-                          bgcolor: progColor,
-                          borderRadius: "0 2px 2px 0",
-                        }}
+                    ))}
+                  </Bar>
+                  <Bar
+                    dataKey="desired"
+                    radius={[3, 3, 0, 0]}
+                    label={{
+                      position: "top",
+                      fontSize: 9,
+                      fill: theme.palette.text.secondary,
+                      formatter: (v) => `$${v}`,
+                    }}
+                  >
+                    {DISTRIBUTION_CHART_DATA.map((entry) => (
+                      <Cell
+                        key={entry.program}
+                        fill={
+                          PROGRAM_COLORS[entry.program] ||
+                          theme.palette.primary.main
+                        }
                       />
-                    </Box>
-                    <Typography
-                      sx={{
-                        fontSize: "10px",
-                        color: theme.palette.text.disabled,
-                        width: 52,
-                        textAlign: "right",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {curPct}→{desPct}%
-                    </Typography>
-                  </Box>
-                );
-              })}
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </Box>
           </DashCard>
 
