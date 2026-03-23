@@ -7,7 +7,7 @@ function getInitials(name = "") {
   const parts = name.trim().split(/\s+/);
   const first = parts[0]?.[0] || "";
   const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
-  return first.toUpperCase();
+  return (first + last).toUpperCase();
 }
 
 const UserProfile = ({ name, role, size = 36 }) => {
@@ -26,31 +26,38 @@ const UserProfile = ({ name, role, size = 36 }) => {
   })();
 
   return (
-    <Stack direction="row" mt={3} mr={1} spacing={1} alignItems="center">
+    <Stack direction="row" mr={1} spacing={1} alignItems="center">
       <Stack
         direction="column"
         sx={{
           color: "#fff",
           lineHeight: 1,
           textAlign: "right",
-          alignItems: "flex-start",
+          alignItems: "flex-end",
         }}
       >
         <Typography
           sx={{
-            fontWeight: 300,
-            fontSize: 14,
+            fontWeight: 500,
+            fontSize: 13,
             color: "#fff",
             wordWrap: "break-word",
             whiteSpace: "normal",
-            width: "100%", // or a specific width like '200px'
+            width: "100%",
+            textAlign: "right",
           }}
           title={name}
         >
           {displayName}
         </Typography>
         {role ? (
-          <Typography sx={{ fontWeight: 300, fontSize: 12, color: "#ffee58" }}>
+          <Typography
+            sx={{
+              fontWeight: 400,
+              fontSize: 11,
+              color: "rgba(255,255,255,0.65)",
+            }}
+          >
             {role} {!user.isActive && <>- Deactive</>}
           </Typography>
         ) : null}
@@ -59,11 +66,11 @@ const UserProfile = ({ name, role, size = 36 }) => {
         sx={{
           width: size,
           height: size,
-          bgcolor: "transparent",
+          bgcolor: "rgba(255,255,255,0.15)",
           color: "#fff",
           fontWeight: 700,
-          fontSize: 14,
-          border: "1px solid rgba(255,255,255,0.85)",
+          fontSize: 13,
+          border: "2px solid rgba(255,255,255,0.5)",
         }}
       >
         {initials}

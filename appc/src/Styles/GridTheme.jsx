@@ -8,12 +8,12 @@ export const gridTheme = themeQuartz.withPart(inputStyleUnderlined).withParams({
   borderRadius: 0,
   wrapperBorderRadius: 0,
   wrapperBorder: "none",
-  headerBackgroundColor: "#DDEAEF",
+  headerBackgroundColor: "#F1F5F9",
   headerHeight: 30,
   headerRowBorder: "none",
   rowHeight: 30,
 
-  tooltipBackgroundColor: "#bde3f9ff",
+  tooltipBackgroundColor: "#E0F2FE",
   tooltipTextColor: "#131212ff",
 
   inputHeight: 30,

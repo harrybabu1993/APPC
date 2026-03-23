@@ -1,16 +1,11 @@
 import "./App.css";
-import {
-  Typography,
-  Stack,
-  Box,
-  Paper,
-  Snackbar,
-  Alert,
-  Backdrop,
-} from "@mui/material";
+import { Box, Snackbar, Alert, Backdrop, IconButton } from "@mui/material";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import Copyright from "./components/Shared/copyright/Copyright";
-import TopNavHeader from "./components/Shared/Header/TopNavHeader";
-import { useState, useMemo, useEffect } from "react";
+import SideNavPanel from "./components/Shared/SideNav/SideNavPanel";
+import PageTitleBar from "./components/Shared/PageTitleBar/PageTitleBar";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import Dashboard from "./Pages/Dashboard/Dashboard";
 import AppContracting from "./Pages/FourApps/AppContracting/AppContracting";
 import PaceContracting from "./Pages/FourApps/PaceContracting/PaceContracting";
 import DashContracting from "./Pages/FourApps/DashContracting/DashContracting";
@@ -18,22 +13,43 @@ import AppSupplierList from "./Pages/FourApps/AppSupplierList/AppSupplierList";
 import { useSelector } from "react-redux";
 import { setNotification, getLoginUserDetails } from "./Services/service";
 import { BeatLoader } from "react-spinners";
-import { Route, Routes } from "react-router";
+
+const TAB_NAMES = [
+  "Dashboard",
+  "APP Contracting",
+  "PACE Contracting",
+  "DASH Contracting",
+  "APP Supplier List",
+];
 
 function App() {
-  const [selectedTab, setSelectedTab] = useState(3);
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [navState, setNavState] = useState("expanded"); // "expanded" | "collapsed" | "closed"
   const loading = useSelector((state) => state.loading);
 
   const tabComponents = useMemo(
-    () => [AppContracting, PaceContracting, DashContracting, AppSupplierList],
-    []
+    () => [
+      Dashboard,
+      AppContracting,
+      PaceContracting,
+      DashContracting,
+      AppSupplierList,
+    ],
+    [],
   );
   const notification = useSelector((state) => state.notification);
 
   function handleCloseNotification() {
     setNotification({ ...notification, open: false, message: "" });
   }
+
   const CurrentTabComponent = tabComponents[selectedTab];
+  const isDashboard = selectedTab === 0;
+
+  const handleNavStateChange = useCallback(
+    (newState) => setNavState(newState),
+    [],
+  );
 
   useEffect(() => {
     getLoginUserDetails();
@@ -41,34 +57,79 @@ function App() {
 
   return (
     <>
-      <Box
-        className="d-flex flex-column gap-2"
-        sx={{ height: "calc(100vh - 20px)" }}
-      >
-        {/* Header */}
-        <TopNavHeader selectedTab={selectedTab} onTabChange={setSelectedTab} />
-        {/* Tab content */}
+      <Box sx={{ display: "flex", height: "100vh", overflow: "hidden" }}>
+        {/* Side Navigation */}
+        <SideNavPanel
+          selectedTab={selectedTab}
+          onTabChange={setSelectedTab}
+          navState={navState}
+          onNavStateChange={handleNavStateChange}
+        />
+
+        {/* Floating reopen tag — visible only when sidebar is fully closed */}
         <Box
-          sx={(theme) => ({
-            flex: 1,
-            position: "relative",
-            zIndex: 2,
-            overflow: "hidden",
-            p: 1,
-            bgcolor: theme.palette.custom?.paleBlue ?? "#e0f4fb",
-            height: "calc(100vh - 64px - 16px)",
-          })}
+          onClick={() => handleNavStateChange("expanded")}
+          sx={{
+            position: "fixed",
+            left: 0,
+            top: "50%",
+            transform: `translateY(-50%) translateX(${navState === "closed" ? 0 : "-100%"})`,
+            zIndex: 1201,
+            width: 20,
+            height: 44,
+            bgcolor: "#0D3F66",
+            borderRadius: "0 8px 8px 0",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            opacity: navState === "closed" ? 1 : 0,
+            transition:
+              navState === "closed"
+                ? "transform 250ms cubic-bezier(0.4,0,0.2,1) 200ms, opacity 250ms cubic-bezier(0.4,0,0.2,1) 200ms"
+                : "transform 150ms cubic-bezier(0.4,0,0.2,1), opacity 150ms cubic-bezier(0.4,0,0.2,1)",
+            pointerEvents: navState === "closed" ? "auto" : "none",
+            "&:hover": { bgcolor: "#1a5a85" },
+          }}
         >
-          <Routes>
-            <Route path="/" element={<AppContracting />} index ></Route>
-            <Route path="/PACEC" element={<PaceContracting />}></Route>
-            <Route path="/DASHC" element={<DashContracting />}></Route>
-            <Route path="/APPSL" element={<AppSupplierList />}></Route>
-          </Routes>
+          <ChevronRightIcon sx={{ fontSize: 16, color: "#fff" }} />
+        </Box>
+
+        {/* Main content area */}
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            flex: 1,
+            minWidth: 0,
+            height: "100vh",
+            transition: "flex 280ms cubic-bezier(0.4,0,0.2,1)",
+          }}
+        >
+          {/* Page title bar */}
+          <PageTitleBar title={TAB_NAMES[selectedTab]} />
+
+          {/* Page content */}
+          <Box
+            sx={(t) => ({
+              flex: 1,
+              overflow: "hidden",
+              p: isDashboard ? "16px 16px 4px" : 1,
+              bgcolor: t.palette.custom.paleBlue,
+            })}
+          >
+            {isDashboard ? (
+              <Dashboard onNavigate={setSelectedTab} />
+            ) : (
+              <CurrentTabComponent />
+            )}
+          </Box>
+
+          {/* Copyright Footer */}
+          <Copyright />
         </Box>
       </Box>
-      {/* Copyright Footer */}
-      <Copyright />
+
       <Snackbar
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
         open={notification.open}
@@ -87,7 +148,7 @@ function App() {
       {loading > 0 && (
         <Backdrop
           open={loading > 0}
-          sx={{ color: "#fff", zIndex: 2000, direction: "column" }}
+          sx={{ color: "#fff", zIndex: 1000, direction: "column" }}
         >
           <BeatLoader color="#baf2f4" />
         </Backdrop>

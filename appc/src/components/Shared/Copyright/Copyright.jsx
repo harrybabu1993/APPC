@@ -5,24 +5,21 @@ export default function Footer() {
     <Box
       component="footer"
       sx={{
-        position: "fixed",
-        left: 0,
-        bottom: 0,
-        width: "100%",
-        height: "20px",
+        height: "16px",
+        minHeight: "16px",
         bgcolor: "transparent",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        zIndex: (theme) => theme.zIndex.appBar + 1,
+        flexShrink: 0,
       }}
     >
       <Typography
         sx={{
-          color: "#fff",
+          color: "#999",
           fontFamily: "Roboto, sans-serif",
           fontWeight: 300,
-          fontSize: "12px",
+          fontSize: "11px",
           lineHeight: 1,
         }}
       >
